@@ -900,10 +900,26 @@ def run_tool(tool_id, target, case_id=None, extra_args=None, timeout=600, no_pro
                   "HTTP_PROXY", "HTTPS_PROXY", "all_proxy", "ALL_PROXY"):
             env.pop(k, None)
         env["DRP_NO_PROXY"] = "1"
-    proc = subprocess.run(argv, capture_output=True, text=True, timeout=timeout, env=env)
+    term_log(t["id"], "$ " + " ".join(argv))
+    out_lines = []
+    proc = subprocess.Popen(argv, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                            text=True, env=env, bufsize=1)
+    try:
+        for line in proc.stdout:
+            line = line.rstrip("\n")
+            out_lines.append(line); term_log(t["id"], line)
+            if time.time() - started > timeout:
+                proc.kill(); raise TimeoutError(f"{t['name']} exceeded {timeout}s")
+        proc.wait(timeout=10)
+    except BaseException:
+        try: proc.kill()
+        except Exception: pass
+        raise
+    stdout = "\n".join(out_lines)
+    term_log(t["id"], f"[exit {proc.returncode} · {round(time.time()-started,2)}s]")
     raw = {"argv": argv, "returncode": proc.returncode, "seconds": round(time.time()-started, 2),
-           "stdout": proc.stdout[-100000:], "stderr": proc.stderr[-20000:]}
-    summary = f"{t['name']} exit {proc.returncode} in {raw['seconds']}s, {len(proc.stdout)} bytes stdout"
+           "stdout": stdout[-100000:], "stderr": ""}
+    summary = f"{t['name']} exit {proc.returncode} in {raw['seconds']}s, {len(stdout)} bytes stdout"
     return store_result(case_id, t["id"], target, detect_type(target), summary, raw, [])
 
 def pivots_for(entity_type):
@@ -914,6 +930,19 @@ def pivots_for(entity_type):
                    "risk": t.get("risk"), "installed": bool(which_tool(t.get("binary")))}
                   for t in catalog() if entity_type in (t.get("inputs") or [])],
     }
+
+# ---------------- TRUE LIVE terminal stream ----------------
+# Real output lines from real processes/modules, in order, as they happen.
+# The CRT in the UI is an illustrated display only; the text is not simulated.
+import collections as _collections
+TERM = _collections.deque(maxlen=2000)
+_TERM_SEQ = [0]
+def term_log(src, line):
+    _TERM_SEQ[0] += 1
+    TERM.append({"seq": _TERM_SEQ[0], "t": time.strftime("%H:%M:%S"),
+                 "src": src, "line": str(line)[:500]})
+def term_since(seq):
+    return {"lines": [x for x in TERM if x["seq"] > seq], "seq": _TERM_SEQ[0]}
 
 # ---------------- jobs / enumeration engine ----------------
 JOBS = {}
@@ -926,6 +955,7 @@ def new_job(kind, target, case_id):
     return JOBS[jid]
 
 def job_event(job, msg, done=None, total=None):
+    term_log("drp", msg)
     job["events"].append({"t": round(time.time()-job["started"], 2), "msg": msg})
     job["current"] = msg
     if done is not None: job["done_steps"] = done
@@ -1180,6 +1210,32 @@ body.loud-flash{animation:loudflash .5s steps(2) infinite}
 .frown-rain{position:fixed;top:-70px;z-index:9998;font-family:monospace;font-weight:bold;
  pointer-events:none;text-shadow:2px 2px 0 #000;animation:frownfall linear forwards}
 @keyframes frownfall{to{transform:translateY(115vh) rotate(340deg)}}
+
+.crt-bezel{background:linear-gradient(160deg,#3a332a,#241f18 60%,#171310);border:2px solid #4a4033;
+ border-radius:26px;padding:22px 22px 10px;box-shadow:inset 0 2px 0 #5a4f3d,0 10px 30px #000a;max-width:860px;margin:0 auto}
+.crt-screen{position:relative;background:radial-gradient(ellipse at 50% 42%,#2a1c05 0%,#170f02 62%,#0a0601 100%);
+ border-radius:18px/22px;overflow:hidden;height:340px;border:1px solid #000;
+ box-shadow:inset 0 0 60px #000,inset 0 0 18px #ffb30033}
+#crtText{position:absolute;inset:14px 18px;overflow:hidden;display:flex;flex-direction:column;
+ justify-content:flex-end;font-family:ui-monospace,Consolas,monospace;font-size:13px;line-height:1.45;
+ color:#ffb300;text-shadow:0 0 6px #ffb30099,0 0 2px #ffb300}
+#crtText .ln{white-space:pre-wrap;word-break:break-all;animation:crtin .35s ease-out}
+#crtText .src{color:#ff7847}
+#crtText .hb{color:#8a6a20}
+@keyframes crtin{from{opacity:0;transform:translateY(-8px);filter:brightness(2.4)}to{opacity:1;transform:none;filter:none}}
+.crt-scan{position:absolute;inset:0;pointer-events:none;
+ background:repeating-linear-gradient(0deg,#0006 0 1px,transparent 1px 3px)}
+.crt-vig{position:absolute;inset:0;pointer-events:none;border-radius:18px/22px;
+ background:radial-gradient(ellipse at 50% 50%,transparent 55%,#000c 100%)}
+.crt-tag{position:absolute;top:8px;right:12px;font-family:ui-monospace,monospace;font-size:10px;
+ letter-spacing:2px;color:#ff6b5e;text-shadow:0 0 6px #ff3b30}
+.crt-chin{display:flex;align-items:center;gap:10px;padding:10px 4px 4px;color:#a68f66;
+ font-family:ui-monospace,monospace;font-size:11px;letter-spacing:2px}
+.crt-led{width:9px;height:9px;border-radius:50%;background:#ff3b30;box-shadow:0 0 8px #ff3b30;animation:ledpulse 1.6s infinite}
+@keyframes ledpulse{50%{opacity:.35}}
+.crt-knob{width:18px;height:18px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#6b5c44,#2c251b);
+ border:1px solid #574a36;margin-left:auto}
+.crt-knob+.crt-knob{margin-left:0}
 </style></head><body>
 <header>
 <div class="topbar"><span>◉ DAY RUINER PROTOCOL // SIGNAL INTELLIGENCE</span>
@@ -1237,6 +1293,27 @@ body.loud-flash{animation:loudflash .5s steps(2) infinite}
   <input id="authAtt" style="flex:1" placeholder="attestation: I am authorized to test this scope">
   <button class="btn2" onclick="saveAuth()">Record authorization</button></div>
   <div id="authMsg" class="small"></div></details>
+ </div>
+
+ <div class="card">
+  <div class="row" style="justify-content:space-between">
+   <div><b>📺 TRUE LIVE terminal</b> <span class="pill" style="background:#3a0d0d;color:#ff6b5e">● TRUE LIVE</span></div>
+   <button class="btn2" id="crtBtn" onclick="toggleCRT()">Show CRT</button></div>
+  <p class="small mut">The monitor is an illustrated display — <b>the text is true live</b>: real output
+  lines from the real tools and modules, cascading as they happen, not a simulation. If a tool goes
+  quiet, the heartbeat shows how long since its last true line, so slow never looks dead. Display only — nothing to type.</p>
+  <div id="crtWrap" style="display:none">
+   <div class="crt-bezel">
+    <div class="crt-screen">
+     <div id="crtText"></div>
+     <div class="crt-scan"></div><div class="crt-vig"></div>
+     <div class="crt-tag">TRUE LIVE · REAL OUTPUT</div>
+    </div>
+    <div class="crt-chin"><span class="crt-led"></span> DAY RUINER CRT-86
+     <span class="crt-knob"></span><span class="crt-knob"></span>
+     <span id="crtHeart" class="small"></span></div>
+   </div>
+  </div>
  </div>
  <div class="card" id="jobCard" style="display:none">
   <div class="row" style="justify-content:space-between"><div><span class="pct" id="pct">0%</span>
@@ -1431,6 +1508,26 @@ async function loudRealAlert(target){
    body:JSON.stringify(body)});
   toast("🚨 LOUD alert sent", r.sent.join(" · ")); loudSound();
  }catch(e){ toast("LOUD alert failed", e.message); } }
+
+let crtOn=false,crtSeq=0,crtTimer=null,crtLastTrue=Date.now();
+function toggleCRT(){ crtOn=!crtOn;
+ $("crtWrap").style.display=crtOn?"block":"none";
+ $("crtBtn").textContent=crtOn?"Hide CRT":"Show CRT";
+ if(crtOn){ crtPoll(); crtTimer=setInterval(crtPoll,700); }
+ else clearInterval(crtTimer); }
+function crtLine(html,cls){ const box=$("crtText"); if(!box)return;
+ const d=document.createElement("div"); d.className="ln "+(cls||""); d.innerHTML=html;
+ box.appendChild(d); while(box.children.length>60)box.removeChild(box.firstChild); }
+async function crtPoll(){ try{
+ const r=await api("/api/term?since="+crtSeq);
+ (r.lines||[]).forEach(l=>{ crtSeq=Math.max(crtSeq,l.seq); crtLastTrue=Date.now();
+   crtLine(`<span class="src">[${esc(l.t)} ${esc(l.src)}]</span> ${esc(l.line)}`); });
+ const quiet=Math.round((Date.now()-crtLastTrue)/1000);
+ $("crtHeart").textContent=quiet<3?"● true live":"● true live · last true line "+quiet+"s ago (tool working quietly)";
+ if(quiet>0&&quiet%8===0&&r.lines&&!r.lines.length)
+   crtLine(`· heartbeat — still working, no new output for ${quiet}s ·`,"hb");
+ }catch(e){} }
+
 async function loudMode(target){
  if(!confirm("LOUD MODE is a self-test easter egg.\n\nConfirm: "+target+" is YOUR OWN username/email, and you want the full simulated notification storm (loud sounds included). No real emails or resets are sent to anyone."))
   return;
@@ -1801,6 +1898,8 @@ class Handler(BaseHTTPRequestHandler):
             elif u.path == "/api/cases": self.send_json(list_cases())
             elif u.path == "/api/catalog": self.send_json(catalog())
             elif u.path == "/api/recipes": self.send_json(RECIPES)
+            elif u.path == "/api/term":
+                self.send_json(term_since(int((q.get("since") or ["0"])[0])))
             elif u.path == "/api/proxies":
                 meta_p = PROXY_DIR / "proxies.json"
                 self.send_json(json.loads(meta_p.read_text()) if meta_p.exists()
