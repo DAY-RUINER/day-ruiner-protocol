@@ -44,11 +44,12 @@ def main():
         return str(dest), None
     inst.urllib.request.urlretrieve = fake_retrieve
     inst.download_sleuthkit_windows = lambda job=None: "simulated win32 zip -> tools/bin (84 files)"
+    inst.download_release = lambda tool, payload, job=None: f"simulated release asset from github.com/{payload} -> tools/bin"
     inst.ensure_msys2 = lambda job=None: r"C:\msys64\usr\bin\bash.exe"
     # masscan.exe existence check simulated via wrapper path
     orig_exists = pathlib.Path.exists
     def fake_exists(self):
-        if str(self).endswith("masscan.exe"): return True
+        if "msys64" in str(self) and str(self).endswith(".exe"): return True
         return orig_exists(self)
     pathlib.Path.exists = fake_exists
     results, failures = [], []

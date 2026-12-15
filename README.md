@@ -46,7 +46,7 @@ Functions: `enumeration dns rdap whois tls http email username ports subdomains 
 - **TRUE LIVE CRT terminal** — an illustrated old-school CRT monitor in the Enumerate tab. The monitor is a display; the text is **true live**: real output lines from real tools cascading as they happen, with a heartbeat showing time since the last true line so slow never looks dead. Knobs change phosphor color and cascade speed; toggle big/small text.
 - **Evidence packs** — every tool result filed individually: `evidence_packs/<case>/<tool>/<timestamp>_<id>/` with manifest, summary, raw output, discovered entities, and SHA-256. Viewable and downloadable as zip from the Workspace.
 - **Workspace** — draggable entity graph, entities-by-type donut, geo plot, catalog coverage, timeline, JSON/CSV/GraphML export.
-- **Catalog** — 86 tools with honest descriptors: what it replaces, how close it gets, what it *doesn't* do, license, OPSEC notes, risk, and health. Also exported as a standalone offline HTML file.
+- **Catalog** — 134 tools with honest descriptors: what it replaces, how close it gets, what it *doesn't* do, license, OPSEC notes, risk, and health. Also exported as a standalone offline HTML file.
 - **Glossary** — 142 terms, including every recipe, so nobody needs a Python background to follow along.
 - **Doctor** — tells you exactly which catalog tools are installed and which aren't. No pretending.
 - **Reverse image / face / geo** — top-10 reverse-image and facial-lookup pivots (Google Lens, Yandex, Bing, TinEye, SauceNAO, trace.moe, Lenso, PimEyes, FaceCheck, Search4Faces), pure-stdlib EXIF/GPS extraction, and geolocation links (OSM, Maps, Earth, SunCalc, PeakVisor, Mapillary, Sentinel).
@@ -68,7 +68,7 @@ drp-install-sleuthkit             :: one tool
 - pip tools go into isolated per-tool venvs with shims in `tools/bin/`; a pip package with no distribution for your Python falls back to git clone + requirements automatically.
 - Tools with no native Windows package get a real route, not a shrug: Sleuth Kit official win32 zip (EXE+DLL together into `tools/bin`), Suricata/Metasploit official MSI + shim, Zeek official Docker image + wrapper, Masscan MSYS2 package + wrapper with DLLs on PATH.
 - Docker stacks clone and pull images; services start only if you tick the box.
-- `python windows_install_audit.py` runs the whole installer in an emulated Windows environment and reports any tool that still dead-ends. Current score: **86/86**.
+- `python windows_install_audit.py` runs the whole installer in an emulated Windows environment and reports any tool that still dead-ends. Current score: **134/134**.
 
 ## 25 enumeration recipes
 
@@ -118,7 +118,7 @@ Each recipe ships with a fictional scenario in the app, the catalog gallery, and
 | **social-media** | 8 | yt-dlp, gallery-dl, Instaloader, ExifTool, GHunt, Osintgram … |
 
 <details>
-<summary><b>Full catalog — all 86 tools, what they replace, closeness score</b></summary>
+<summary><b>Full catalog — all 134 tools, what they replace, closeness score</b></summary>
 
 | Tool | Division | Open-source answer to | Closeness |
 |---|---|---|---:|

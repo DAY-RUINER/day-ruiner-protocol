@@ -106,6 +106,54 @@ SPECS = {
  "sentinel-hub": ("none","light",0,0,None),
  "google-earth": ("none","light",0,0,None),
  "geoguessr": ("none","light",0,0,None),
+ "blackbird": ("pip", "light", 60, 2, "blackbird-osint"),
+ "socialscan": ("pip", "light", 40, 1, "socialscan"),
+ "nexfil": ("pip", "light", 40, 1, "nexfil"),
+ "toutatis": ("pip", "light", 40, 1, "toutatis"),
+ "userrecon": ("git", "light", 20, 1, "https://github.com/issamelferkh/userrecon"),
+ "gobuster": ("go", "light", 40, 2, "github.com/OJ/gobuster/v3@latest"),
+ "feroxbuster": ("binary", "light", 30, 1, "epi052/feroxbuster"),
+ "nikto": ("git", "light", 40, 2, "https://github.com/sullo/nikto"),
+ "wpscan": ("docker", "medium", 400, 6, "https://github.com/wpscanteam/wpscan"),
+ "testssl": ("git", "light", 30, 1, "https://github.com/testssl/testssl.sh"),
+ "gitleaks": ("go", "light", 40, 2, "github.com/gitleaks/gitleaks/v8@latest"),
+ "trufflehog": ("binary", "medium", 80, 2, "trufflesecurity/trufflehog"),
+ "gau": ("go", "light", 30, 1, "github.com/lc/gau/v2/cmd/gau@latest"),
+ "waybackurls": ("go", "light", 20, 1, "github.com/tomnomnom/waybackurls@latest"),
+ "assetfinder": ("go", "light", 20, 1, "github.com/tomnomnom/assetfinder@latest"),
+ "rustscan": ("binary", "light", 30, 1, "RustScan/RustScan"),
+ "dalfox": ("go", "light", 40, 2, "github.com/hahwul/dalfox/v2@latest"),
+ "commix": ("git", "light", 40, 2, "https://github.com/commixproject/commix"),
+ "xsstrike": ("git", "light", 40, 2, "https://github.com/s0md3v/XSStrike"),
+ "twscrape": ("pip", "light", 50, 2, "twscrape"),
+ "mediainfo": ("os", "light", 30, 1, {"apt": "mediainfo", "winget": "MediaArea.MediaInfo", "brew": "mediainfo"}),
+ "hachoir": ("pip", "light", 30, 1, "hachoir"),
+ "picarta": ("none", "light", 0, 0, None),
+ "shadowmap": ("none", "light", 0, 0, None),
+ "torbot": ("git", "medium", 120, 4, "https://github.com/DedSecInside/TorBot"),
+ "darkdump": ("pip", "light", 40, 1, "darkdump"),
+ "blockchair": ("none", "light", 0, 0, None),
+ "mempool": ("none", "light", 0, 0, None),
+ "etherscan": ("none", "light", 0, 0, None),
+ "volatility3": ("pip", "medium", 150, 4, "volatility3"),
+ "binwalk": ("pip", "medium", 120, 3, "binwalk"),
+ "plaso": ("pip", "heavy", 500, 10, "plaso"),
+ "hayabusa": ("binary", "medium", 80, 2, "Yamato-Security/hayabusa"),
+ "chainsaw": ("binary", "light", 40, 1, "WithSecureLabs/chainsaw"),
+ "yara": ("os", "light", 30, 1, {"apt": "yara", "winget": "VirusTotal.YARA", "brew": "yara"}),
+ "capa": ("binary", "medium", 90, 2, "mandiant/capa"),
+ "floss": ("binary", "medium", 70, 2, "mandiant/flare-floss"),
+ "wireshark": ("os", "medium", 300, 5, {"apt": "tshark", "winget": "WiresharkFoundation.Wireshark", "brew": "wireshark"}),
+ "bettercap": ("go", "medium", 120, 4, "github.com/bettercap/bettercap@latest"),
+ "mitmproxy": ("pip", "medium", 120, 3, "mitmproxy"),
+ "certipy": ("pip", "medium", 100, 3, "certipy-ad"),
+ "bloodyad": ("pip", "light", 60, 2, "bloodyAD"),
+ "kerbrute": ("go", "light", 40, 2, "github.com/ropnop/kerbrute@latest"),
+ "enum4linux-ng": ("git", "light", 50, 2, "https://github.com/cddmp/enum4linux-ng"),
+ "hashcat": ("msys2", "medium", 200, 6, {"apt": "hashcat", "brew": "hashcat", "msys2": "mingw-w64-ucrt-x86_64-hashcat", "binary": "hashcat"}),
+ "john": ("msys2", "medium", 150, 5, {"apt": "john", "brew": "john-jumbo", "msys2": "mingw-w64-ucrt-x86_64-john", "binary": "john"}),
+ "hydra": ("msys2", "medium", 150, 5, {"apt": "hydra", "brew": "hydra", "msys2": "mingw-w64-ucrt-x86_64-hydra", "binary": "hydra"}),
+ "aircrack-ng": ("msys2", "medium", 150, 5, {"apt": "aircrack-ng", "brew": "aircrack-ng", "msys2": "mingw-w64-ucrt-x86_64-aircrack-ng", "binary": "aircrack-ng"}),
 }
 PRESETS = {
  "all": lambda t, s: s[0] not in ("dead",),
@@ -159,6 +207,7 @@ def commands_for(tool):
     if method == "msi": return ["Windows: download official MSI + silent install + tools/bin shim","Linux/macOS: apt/brew package"]
     if method == "zeek": return ["Windows: auto-install Docker if needed, pull official zeek/zeek image, tools/bin/zeek.bat wrapper","Linux/macOS: apt/brew zeek"]
     if method == "masscan": return ["Windows: auto-install MSYS2 if needed, pacman mingw masscan package, tools/bin/masscan.bat wrapper (DLLs via PATH)","Linux/macOS: apt/brew masscan"]
+    if method == "msys2": return [f"Windows: auto-install MSYS2 if needed, pacman {(payload or {}).get('msys2')} package, tools/bin wrapper (DLLs via PATH)","Linux/macOS: apt/brew package"]
     if method == "none": return ["nothing to install — API/web service, ready now"]
     if method == "dead": return ["DEAD upstream — installer refuses; see descriptor"]
     return [f"manual install — see {tool.get('repo')}"]
@@ -423,15 +472,22 @@ def install_one(tool, job=None, start_services=False):
             run_cmd(["sudo", "-n", "apt-get", "install", "-y", "sleuthkit"], job)
             return "apt installed sleuthkit"
         return download_sleuthkit_windows(job)
-    if method == "sleuthkit":
-        if platform.system() == "Windows":
-            return download_sleuthkit_windows(job)
-        if platform.system() == "Darwin" and shutil.which("brew"):
-            run_cmd(["brew", "install", "sleuthkit"], job); return "brew installed sleuthkit"
-        if shutil.which("apt-get"):
-            run_cmd(["sudo", "-n", "apt-get", "install", "-y", "sleuthkit"], job)
-            return "apt installed sleuthkit"
-        return download_sleuthkit_windows(job)
+    if method == "msys2":
+        if platform.system() != "Windows":
+            if platform.system() == "Darwin" and shutil.which("brew"):
+                run_cmd(["brew","install",payload["brew"]], job); return f"brew installed {payload['brew']}"
+            if shutil.which("apt-get"):
+                run_cmd(["sudo","-n","apt-get","install","-y",payload["apt"]], job); return f"apt installed {payload['apt']}"
+        bash = ensure_msys2(job)
+        pkg = payload["msys2"]; alt = pkg.replace("ucrt64","x86_64")
+        run_cmd([bash,"-lc",f"pacman -Sy --noconfirm {pkg} || pacman -Sy --noconfirm {alt}"], job, timeout=1800)
+        binary = payload.get("binary") or tool["id"]
+        for cand in (rf"C:\msys64\ucrt64\bin\{binary}.exe", rf"C:\msys64\mingw64\bin\{binary}.exe"):
+            if Path(cand).exists():
+                bindir = Path(cand).parent
+                _write_wrapper(binary, ["@echo off", f'set "PATH={bindir};%PATH%"', f'"{cand}" %*'])
+                return f"MSYS2 package installed; tools/bin/{binary}.bat wrapper -> {cand}"
+        raise RuntimeError(f"MSYS2 pacman ran but {binary}.exe not found — check pacman output in install.log")
     if method == "os":
         system = platform.system()
         if system == "Windows" and payload.get("winget") and shutil.which("winget"):

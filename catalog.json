@@ -3059,6 +3059,1568 @@
    "health": "cataloged",
    "last_verified": null,
    "api_key_note": "Some pretrained models need a Hugging Face token."
+  },
+  {
+   "id": "blackbird",
+   "name": "Blackbird",
+   "division": "identity",
+   "replaces": "WhatsMyName-style username search",
+   "closeness": 3,
+   "description": "Username search across 600+ sites with metadata extraction.",
+   "does_not": "Does not confirm identity ownership.",
+   "inputs": [
+    "username"
+   ],
+   "outputs": [
+    "account URLs",
+    "profile metadata"
+   ],
+   "creates": [
+    "url",
+    "username"
+   ],
+   "license": "MIT",
+   "repo": "https://github.com/p1ngul1n0/blackbird",
+   "install": "pip install blackbird-osint",
+   "binary": "blackbird",
+   "command_template": [
+    "blackbird",
+    "-u",
+    "{target}"
+   ],
+   "launch_note": null,
+   "api_key": false,
+   "api_key_note": "No API key required.",
+   "opsec": "Queries third-party sites or local files; your IP may be visible to services queried.",
+   "risk": "passive",
+   "health": "cataloged",
+   "last_verified": null
+  },
+  {
+   "id": "socialscan",
+   "name": "SocialScan",
+   "division": "identity",
+   "replaces": "username/email availability checkers",
+   "closeness": 3,
+   "description": "Checks username and email availability/registration across platforms.",
+   "does_not": "Availability is not proof of ownership.",
+   "inputs": [
+    "username",
+    "email"
+   ],
+   "outputs": [
+    "availability results"
+   ],
+   "creates": [
+    "username",
+    "email"
+   ],
+   "license": "MIT",
+   "repo": "https://github.com/iojw/socialscan",
+   "install": "pip install socialscan",
+   "binary": "socialscan",
+   "command_template": [
+    "socialscan",
+    "{target}"
+   ],
+   "launch_note": null,
+   "api_key": false,
+   "api_key_note": "No API key required.",
+   "opsec": "Queries third-party sites or local files; your IP may be visible to services queried.",
+   "risk": "passive",
+   "health": "cataloged",
+   "last_verified": null
+  },
+  {
+   "id": "nexfil",
+   "name": "Nexfil",
+   "division": "identity",
+   "replaces": "username search services",
+   "closeness": 3,
+   "description": "Finds profiles by username across many sites, fast.",
+   "does_not": "False positives need manual verification.",
+   "inputs": [
+    "username"
+   ],
+   "outputs": [
+    "account URLs"
+   ],
+   "creates": [
+    "url"
+   ],
+   "license": "MIT",
+   "repo": "https://github.com/thewhiteh4t/nexfil",
+   "install": "pip install nexfil",
+   "binary": "nexfil",
+   "command_template": [
+    "nexfil",
+    "-u",
+    "{target}"
+   ],
+   "launch_note": null,
+   "api_key": false,
+   "api_key_note": "No API key required.",
+   "opsec": "Queries third-party sites or local files; your IP may be visible to services queried.",
+   "risk": "passive",
+   "health": "cataloged",
+   "last_verified": null
+  },
+  {
+   "id": "toutatis",
+   "name": "Toutatis",
+   "division": "identity",
+   "replaces": "Instagram lookup services",
+   "closeness": 2,
+   "description": "Instagram profile info extraction. ACCOUNT REQUIRED: needs a logged-in Instagram session ID \u2014 use a burn account, never your main.",
+   "does_not": "Dormant upstream since Dec 2024; breaks when Instagram changes endpoints.",
+   "inputs": [
+    "username"
+   ],
+   "outputs": [
+    "profile info"
+   ],
+   "creates": [
+    "username",
+    "url"
+   ],
+   "license": "GPL-3.0",
+   "repo": "https://github.com/megadose/toutatis",
+   "install": "pip install toutatis",
+   "binary": "toutatis",
+   "command_template": null,
+   "launch_note": "Console/service/account tool \u2014 see https://github.com/megadose/toutatis",
+   "api_key": true,
+   "api_key_note": "Needs Instagram session ID (burn account).",
+   "opsec": "Your burn account is visible to Instagram; rate limits and bans apply.",
+   "risk": "active",
+   "health": "cataloged",
+   "last_verified": null
+  },
+  {
+   "id": "userrecon",
+   "name": "UserRecon",
+   "division": "identity",
+   "replaces": "username search services",
+   "closeness": 2,
+   "description": "Username reconnaissance across 75+ social networks.",
+   "does_not": "Shell script; Windows via Git Bash/MSYS2.",
+   "inputs": [
+    "username"
+   ],
+   "outputs": [
+    "account URLs"
+   ],
+   "creates": [
+    "url"
+   ],
+   "license": "MIT",
+   "repo": "https://github.com/issamelferkh/userrecon",
+   "install": "git clone https://github.com/issamelferkh/userrecon",
+   "binary": "userrecon",
+   "command_template": null,
+   "launch_note": "Console/service/account tool \u2014 see https://github.com/issamelferkh/userrecon",
+   "api_key": false,
+   "api_key_note": "No API key required.",
+   "opsec": "Queries third-party sites or local files; your IP may be visible to services queried.",
+   "risk": "passive",
+   "health": "cataloged",
+   "last_verified": null
+  },
+  {
+   "id": "gobuster",
+   "name": "Gobuster",
+   "division": "domain-attack-surface",
+   "replaces": "dir brute-force tools",
+   "closeness": 4,
+   "description": "Directory/DNS/vhost brute-forcing in Go.",
+   "does_not": "Needs a good wordlist; noisy against target.",
+   "inputs": [
+    "domain",
+    "url"
+   ],
+   "outputs": [
+    "discovered paths/hosts"
+   ],
+   "creates": [
+    "url",
+    "host"
+   ],
+   "license": "Apache-2.0",
+   "repo": "https://github.com/OJ/gobuster",
+   "install": "go install github.com/OJ/gobuster/v3@latest",
+   "binary": "gobuster",
+   "command_template": [
+    "gobuster",
+    "dir",
+    "-u",
+    "{target}",
+    "-w",
+    "wordlists/common.txt"
+   ],
+   "launch_note": null,
+   "api_key": false,
+   "api_key_note": "No API key required.",
+   "opsec": "Touches target directly; authorization required.",
+   "risk": "offensive",
+   "health": "cataloged",
+   "last_verified": null
+  },
+  {
+   "id": "feroxbuster",
+   "name": "Feroxbuster",
+   "division": "domain-attack-surface",
+   "replaces": "dir brute-force tools",
+   "closeness": 4,
+   "description": "Fast recursive content discovery in Rust.",
+   "does_not": "Noisy; recursion can explode scope.",
+   "inputs": [
+    "url"
+   ],
+   "outputs": [
+    "discovered paths"
+   ],
+   "creates": [
+    "url"
+   ],
+   "license": "MIT",
+   "repo": "https://github.com/epi052/feroxbuster",
+   "install": "download release binary",
+   "binary": "feroxbuster",
+   "command_template": [
+    "feroxbuster",
+    "-u",
+    "{target}",
+    "-w",
+    "wordlists/common.txt",
+    "--depth",
+    "1"
+   ],
+   "launch_note": null,
+   "api_key": false,
+   "api_key_note": "No API key required.",
+   "opsec": "Touches target directly; authorization required.",
+   "risk": "offensive",
+   "health": "cataloged",
+   "last_verified": null
+  },
+  {
+   "id": "nikto",
+   "name": "Nikto",
+   "division": "domain-attack-surface",
+   "replaces": "web server scanners",
+   "closeness": 3,
+   "description": "Classic web server misconfiguration/outdated-software scanner.",
+   "does_not": "Loud and slow; many false positives.",
+   "inputs": [
+    "url",
+    "domain"
+   ],
+   "outputs": [
+    "findings"
+   ],
+   "creates": [
+    "url"
+   ],
+   "license": "GPL-2.0",
+   "repo": "https://github.com/sullo/nikto",
+   "install": "git clone https://github.com/sullo/nikto",
+   "binary": "nikto",
+   "command_template": null,
+   "launch_note": "Console/service/account tool \u2014 see https://github.com/sullo/nikto",
+   "api_key": false,
+   "api_key_note": "No API key required.",
+   "opsec": "Touches target directly; authorization required.",
+   "risk": "offensive",
+   "health": "cataloged",
+   "last_verified": null
+  },
+  {
+   "id": "wpscan",
+   "name": "WPScan",
+   "division": "domain-attack-surface",
+   "replaces": "WordPress scanners",
+   "closeness": 4,
+   "description": "WordPress vulnerability scanner. Windows: Docker route. Vuln data needs a free WPScan API token (25 calls/day).",
+   "does_not": "Only WordPress; token limits vuln data.",
+   "inputs": [
+    "url"
+   ],
+   "outputs": [
+    "WordPress findings"
+   ],
+   "creates": [
+    "url"
+   ],
+   "license": "GPL-3.0",
+   "repo": "https://github.com/wpscanteam/wpscan",
+   "install": "docker pull wpscanteam/wpscan",
+   "binary": "wpscan",
+   "command_template": null,
+   "launch_note": "Console/service/account tool \u2014 see https://github.com/wpscanteam/wpscan",
+   "api_key": true,
+   "api_key_note": "Free API token for vuln data (25/day).",
+   "opsec": "Touches target directly; authorization required.",
+   "risk": "offensive",
+   "health": "cataloged",
+   "last_verified": null
+  },
+  {
+   "id": "testssl",
+   "name": "testssl.sh",
+   "division": "domain-attack-surface",
+   "replaces": "SSL/TLS scanners",
+   "closeness": 4,
+   "description": "Deep TLS configuration testing. No native Windows route \u2014 WSL/MSYS2/Cygwin only, labeled honestly.",
+   "does_not": "Shell script; Windows needs WSL/MSYS2.",
+   "inputs": [
+    "domain",
+    "url"
+   ],
+   "outputs": [
+    "TLS findings"
+   ],
+   "creates": [
+    "domain"
+   ],
+   "license": "GPL-2.0",
+   "repo": "https://github.com/testssl/testssl.sh",
+   "install": "git clone https://github.com/testssl/testssl.sh (run in WSL/MSYS2 on Windows)",
+   "binary": "testssl.sh",
+   "command_template": null,
+   "launch_note": "Console/service/account tool \u2014 see https://github.com/testssl/testssl.sh",
+   "api_key": false,
+   "api_key_note": "No API key required.",
+   "opsec": "Touches target directly.",
+   "risk": "active",
+   "health": "cataloged",
+   "last_verified": null
+  },
+  {
+   "id": "gitleaks",
+   "name": "Gitleaks",
+   "division": "domain-attack-surface",
+   "replaces": "secret scanners (GitGuardian etc.)",
+   "closeness": 4,
+   "description": "Finds hardcoded secrets in git repos and files.",
+   "does_not": "Pattern-based; false positives/negatives.",
+   "inputs": [
+    "file",
+    "url"
+   ],
+   "outputs": [
+    "secret findings"
+   ],
+   "creates": [
+    "hash"
+   ],
+   "license": "MIT",
+   "repo": "https://github.com/gitleaks/gitleaks",
+   "install": "go install github.com/gitleaks/gitleaks/v8@latest",
+   "binary": "gitleaks",
+   "command_template": [
+    "gitleaks",
+    "detect",
+    "--source",
+    "{target}"
+   ],
+   "launch_note": null,
+   "api_key": false,
+   "api_key_note": "No API key required.",
+   "opsec": "Queries third-party sites or local files; your IP may be visible to services queried.",
+   "risk": "passive",
+   "health": "cataloged",
+   "last_verified": null
+  },
+  {
+   "id": "trufflehog",
+   "name": "TruffleHog",
+   "division": "domain-attack-surface",
+   "replaces": "secret scanners",
+   "closeness": 4,
+   "description": "Secret scanning with live verification of found credentials.",
+   "does_not": "Verification touches third-party APIs.",
+   "inputs": [
+    "file",
+    "url"
+   ],
+   "outputs": [
+    "verified secrets"
+   ],
+   "creates": [
+    "hash"
+   ],
+   "license": "AGPL-3.0",
+   "repo": "https://github.com/trufflesecurity/trufflehog",
+   "install": "download release binary",
+   "binary": "trufflehog",
+   "command_template": [
+    "trufflehog",
+    "filesystem",
+    "{target}"
+   ],
+   "launch_note": null,
+   "api_key": false,
+   "api_key_note": "No API key required.",
+   "opsec": "Verification calls out to providers.",
+   "risk": "active",
+   "health": "cataloged",
+   "last_verified": null
+  },
+  {
+   "id": "gau",
+   "name": "GAU (getallurls)",
+   "division": "domain-attack-surface",
+   "replaces": "URL archive search",
+   "closeness": 4,
+   "description": "Fetches known URLs from Wayback/Common Crawl/URLScan.",
+   "does_not": "Historical URLs only.",
+   "inputs": [
+    "domain"
+   ],
+   "outputs": [
+    "URLs"
+   ],
+   "creates": [
+    "url"
+   ],
+   "license": "MIT",
+   "repo": "https://github.com/lc/gau",
+   "install": "go install github.com/lc/gau/v2/cmd/gau@latest",
+   "binary": "gau",
+   "command_template": [
+    "gau",
+    "{target}"
+   ],
+   "launch_note": null,
+   "api_key": false,
+   "api_key_note": "No API key required.",
+   "opsec": "Queries third-party sites or local files; your IP may be visible to services queried.",
+   "risk": "passive",
+   "health": "cataloged",
+   "last_verified": null
+  },
+  {
+   "id": "waybackurls",
+   "name": "Waybackurls",
+   "division": "domain-attack-surface",
+   "replaces": "URL archive search",
+   "closeness": 3,
+   "description": "Lists Wayback Machine URLs for a domain.",
+   "does_not": "Historical only.",
+   "inputs": [
+    "domain"
+   ],
+   "outputs": [
+    "URLs"
+   ],
+   "creates": [
+    "url"
+   ],
+   "license": "MIT",
+   "repo": "https://github.com/tomnomnom/waybackurls",
+   "install": "go install github.com/tomnomnom/waybackurls@latest",
+   "binary": "waybackurls",
+   "command_template": null,
+   "launch_note": "Console/service/account tool \u2014 see https://github.com/tomnomnom/waybackurls",
+   "api_key": false,
+   "api_key_note": "No API key required.",
+   "opsec": "Reads stdin; use via terminal.",
+   "risk": "passive",
+   "health": "cataloged",
+   "last_verified": null
+  },
+  {
+   "id": "assetfinder",
+   "name": "Assetfinder",
+   "division": "domain-attack-surface",
+   "replaces": "subdomain search",
+   "closeness": 3,
+   "description": "Finds domains/subdomains related to a target from public sources.",
+   "does_not": "Shallow source list.",
+   "inputs": [
+    "domain"
+   ],
+   "outputs": [
+    "subdomains"
+   ],
+   "creates": [
+    "domain",
+    "host"
+   ],
+   "license": "MIT",
+   "repo": "https://github.com/tomnomnom/assetfinder",
+   "install": "go install github.com/tomnomnom/assetfinder@latest",
+   "binary": "assetfinder",
+   "command_template": [
+    "assetfinder",
+    "--subs-only",
+    "{target}"
+   ],
+   "launch_note": null,
+   "api_key": false,
+   "api_key_note": "No API key required.",
+   "opsec": "Queries third-party sites or local files; your IP may be visible to services queried.",
+   "risk": "passive",
+   "health": "cataloged",
+   "last_verified": null
+  },
+  {
+   "id": "rustscan",
+   "name": "RustScan",
+   "division": "domain-attack-surface",
+   "replaces": "port scanners",
+   "closeness": 3,
+   "description": "Very fast port scanner that feeds results to nmap.",
+   "does_not": "Speed can trip defenses; needs nmap for depth.",
+   "inputs": [
+    "domain",
+    "ip"
+   ],
+   "outputs": [
+    "open ports"
+   ],
+   "creates": [
+    "host"
+   ],
+   "license": "GPL-3.0",
+   "repo": "https://github.com/RustScan/RustScan",
+   "install": "download release binary",
+   "binary": "rustscan",
+   "command_template": [
+    "rustscan",
+    "-a",
+    "{target}"
+   ],
+   "launch_note": null,
+   "api_key": false,
+   "api_key_note": "No API key required.",
+   "opsec": "Touches target directly; authorization required.",
+   "risk": "offensive",
+   "health": "cataloged",
+   "last_verified": null
+  },
+  {
+   "id": "dalfox",
+   "name": "Dalfox",
+   "division": "domain-attack-surface",
+   "replaces": "XSS scanners",
+   "closeness": 3,
+   "description": "Parameter analysis and XSS scanning.",
+   "does_not": "Active probing; false positives.",
+   "inputs": [
+    "url"
+   ],
+   "outputs": [
+    "XSS findings"
+   ],
+   "creates": [
+    "url"
+   ],
+   "license": "MIT",
+   "repo": "https://github.com/hahwul/dalfox",
+   "install": "go install github.com/hahwul/dalfox/v2@latest",
+   "binary": "dalfox",
+   "command_template": [
+    "dalfox",
+    "url",
+    "{target}"
+   ],
+   "launch_note": null,
+   "api_key": false,
+   "api_key_note": "No API key required.",
+   "opsec": "Touches target directly; authorization required.",
+   "risk": "offensive",
+   "health": "cataloged",
+   "last_verified": null
+  },
+  {
+   "id": "commix",
+   "name": "Commix",
+   "division": "domain-attack-surface",
+   "replaces": "injection scanners",
+   "closeness": 3,
+   "description": "Automated command-injection detection/exploitation.",
+   "does_not": "Exploitation features; lab/authorized only.",
+   "inputs": [
+    "url"
+   ],
+   "outputs": [
+    "injection findings"
+   ],
+   "creates": [
+    "url"
+   ],
+   "license": "GPL-3.0",
+   "repo": "https://github.com/commixproject/commix",
+   "install": "git clone https://github.com/commixproject/commix",
+   "binary": "commix",
+   "command_template": null,
+   "launch_note": "Console/service/account tool \u2014 see https://github.com/commixproject/commix",
+   "api_key": false,
+   "api_key_note": "No API key required.",
+   "opsec": "Touches target directly; authorization required.",
+   "risk": "offensive",
+   "health": "cataloged",
+   "last_verified": null
+  },
+  {
+   "id": "xsstrike",
+   "name": "XSStrike",
+   "division": "domain-attack-surface",
+   "replaces": "XSS scanners",
+   "closeness": 3,
+   "description": "Context-aware XSS detection with payload generation.",
+   "does_not": "Active probing.",
+   "inputs": [
+    "url"
+   ],
+   "outputs": [
+    "XSS findings"
+   ],
+   "creates": [
+    "url"
+   ],
+   "license": "GPL-3.0",
+   "repo": "https://github.com/s0md3v/XSStrike",
+   "install": "git clone https://github.com/s0md3v/XSStrike",
+   "binary": "xsstrike",
+   "command_template": null,
+   "launch_note": "Console/service/account tool \u2014 see https://github.com/s0md3v/XSStrike",
+   "api_key": false,
+   "api_key_note": "No API key required.",
+   "opsec": "Touches target directly; authorization required.",
+   "risk": "offensive",
+   "health": "cataloged",
+   "last_verified": null
+  },
+  {
+   "id": "twscrape",
+   "name": "twscrape",
+   "division": "social-media",
+   "replaces": "X/Twitter data APIs",
+   "closeness": 3,
+   "description": "X/Twitter scraping via GraphQL. ACCOUNT REQUIRED: needs logged-in X account cookies \u2014 use burn accounts, never your main.",
+   "does_not": "Breaks when X changes endpoints; ban risk for accounts used.",
+   "inputs": [
+    "username"
+   ],
+   "outputs": [
+    "tweets",
+    "profiles"
+   ],
+   "creates": [
+    "username",
+    "url"
+   ],
+   "license": "MIT",
+   "repo": "https://github.com/vladkens/twscrape",
+   "install": "pip install twscrape",
+   "binary": "twscrape",
+   "command_template": null,
+   "launch_note": "Console/service/account tool \u2014 see https://github.com/vladkens/twscrape",
+   "api_key": true,
+   "api_key_note": "Needs X account cookies (burn accounts).",
+   "opsec": "Your burn accounts are visible to X; bans apply.",
+   "risk": "active",
+   "health": "cataloged",
+   "last_verified": null
+  },
+  {
+   "id": "mediainfo",
+   "name": "MediaInfo",
+   "division": "media-audio",
+   "replaces": "media metadata tools",
+   "closeness": 4,
+   "description": "Technical metadata for audio/video files.",
+   "does_not": "Metadata only, no content analysis.",
+   "inputs": [
+    "file"
+   ],
+   "outputs": [
+    "media metadata"
+   ],
+   "creates": [
+    "file"
+   ],
+   "license": "BSD-2-Clause",
+   "repo": "https://github.com/MediaArea/MediaInfo",
+   "install": "winget install MediaArea.MediaInfo",
+   "binary": "mediainfo",
+   "command_template": [
+    "mediainfo",
+    "{target}"
+   ],
+   "launch_note": null,
+   "api_key": false,
+   "api_key_note": "No API key required.",
+   "opsec": "Queries third-party sites or local files; your IP may be visible to services queried.",
+   "risk": "passive",
+   "health": "cataloged",
+   "last_verified": null
+  },
+  {
+   "id": "hachoir",
+   "name": "Hachoir",
+   "division": "media-audio",
+   "replaces": "file metadata parsers",
+   "closeness": 3,
+   "description": "Parses metadata from many binary file formats.",
+   "does_not": "Format coverage varies.",
+   "inputs": [
+    "file"
+   ],
+   "outputs": [
+    "metadata"
+   ],
+   "creates": [
+    "file"
+   ],
+   "license": "GPL-2.0",
+   "repo": "https://github.com/vstinner/hachoir",
+   "install": "pip install hachoir",
+   "binary": "hachoir-metadata",
+   "command_template": [
+    "hachoir-metadata",
+    "{target}"
+   ],
+   "launch_note": null,
+   "api_key": false,
+   "api_key_note": "No API key required.",
+   "opsec": "Queries third-party sites or local files; your IP may be visible to services queried.",
+   "risk": "passive",
+   "health": "cataloged",
+   "last_verified": null
+  },
+  {
+   "id": "picarta",
+   "name": "Picarta",
+   "division": "geo-imagery",
+   "replaces": "AI geolocation services",
+   "closeness": 3,
+   "description": "AI photo geolocation prediction (web).",
+   "does_not": "Predictions are candidates, not proof.",
+   "inputs": [
+    "image"
+   ],
+   "outputs": [
+    "location candidates"
+   ],
+   "creates": [
+    "location"
+   ],
+   "license": "web service",
+   "repo": "https://picarta.ai",
+   "install": "web service, no install",
+   "binary": null,
+   "command_template": null,
+   "launch_note": "Console/service/account tool \u2014 see https://picarta.ai",
+   "api_key": false,
+   "api_key_note": "No API key required.",
+   "opsec": "Uploads image to third party.",
+   "risk": "active",
+   "health": "cataloged",
+   "last_verified": null
+  },
+  {
+   "id": "shadowmap",
+   "name": "ShadowMap",
+   "division": "geo-imagery",
+   "replaces": "shadow/chronolocation tools",
+   "closeness": 3,
+   "description": "3D shadow simulation for chronolocation checks (web).",
+   "does_not": "Needs correct location/date inputs.",
+   "inputs": [
+    "location"
+   ],
+   "outputs": [
+    "shadow simulation"
+   ],
+   "creates": [
+    "location"
+   ],
+   "license": "web service",
+   "repo": "https://app.shadowmap.org",
+   "install": "web service, no install",
+   "binary": null,
+   "command_template": null,
+   "launch_note": "Console/service/account tool \u2014 see https://app.shadowmap.org",
+   "api_key": false,
+   "api_key_note": "No API key required.",
+   "opsec": "Queries third-party sites or local files; your IP may be visible to services queried.",
+   "risk": "passive",
+   "health": "cataloged",
+   "last_verified": null
+  },
+  {
+   "id": "torbot",
+   "name": "TorBot",
+   "division": "dark-web",
+   "replaces": "dark web crawlers",
+   "closeness": 3,
+   "description": "Dark web crawler for .onion services.",
+   "does_not": "Slow; Tor required; content risks.",
+   "inputs": [
+    "url"
+   ],
+   "outputs": [
+    "crawl results"
+   ],
+   "creates": [
+    "url"
+   ],
+   "license": "GPL-3.0",
+   "repo": "https://github.com/DedSecInside/TorBot",
+   "install": "git clone https://github.com/DedSecInside/TorBot",
+   "binary": "torbot",
+   "command_template": null,
+   "launch_note": "Console/service/account tool \u2014 see https://github.com/DedSecInside/TorBot",
+   "api_key": false,
+   "api_key_note": "No API key required.",
+   "opsec": "Tor traffic; handle content carefully.",
+   "risk": "active",
+   "health": "cataloged",
+   "last_verified": null
+  },
+  {
+   "id": "darkdump",
+   "name": "Darkdump",
+   "division": "dark-web",
+   "replaces": "dark web search",
+   "closeness": 3,
+   "description": "Searches dark web indexes via Ahmia-style sources.",
+   "does_not": "Index coverage limited.",
+   "inputs": [
+    "username",
+    "email"
+   ],
+   "outputs": [
+    "dark web mentions"
+   ],
+   "creates": [
+    "url"
+   ],
+   "license": "MIT",
+   "repo": "https://github.com/josh0xA/darkdump",
+   "install": "pip install darkdump",
+   "binary": "darkdump",
+   "command_template": [
+    "darkdump",
+    "--query",
+    "{target}"
+   ],
+   "launch_note": null,
+   "api_key": false,
+   "api_key_note": "No API key required.",
+   "opsec": "Queries third-party sites or local files; your IP may be visible to services queried.",
+   "risk": "passive",
+   "health": "cataloged",
+   "last_verified": null
+  },
+  {
+   "id": "blockchair",
+   "name": "Blockchair",
+   "division": "crypto",
+   "replaces": "blockchain explorers",
+   "closeness": 4,
+   "description": "Multi-chain blockchain explorer and API (web).",
+   "does_not": "API limits without key.",
+   "inputs": [
+    "wallet",
+    "hash"
+   ],
+   "outputs": [
+    "transactions"
+   ],
+   "creates": [
+    "wallet",
+    "hash"
+   ],
+   "license": "web service",
+   "repo": "https://blockchair.com",
+   "install": "web service, no install",
+   "binary": null,
+   "command_template": null,
+   "launch_note": "Console/service/account tool \u2014 see https://blockchair.com",
+   "api_key": true,
+   "api_key_note": "Optional API key raises limits.",
+   "opsec": "Queries third-party sites or local files; your IP may be visible to services queried.",
+   "risk": "passive",
+   "health": "cataloged",
+   "last_verified": null
+  },
+  {
+   "id": "mempool",
+   "name": "Mempool.space",
+   "division": "crypto",
+   "replaces": "Bitcoin explorers",
+   "closeness": 4,
+   "description": "Bitcoin mempool/block explorer (web, self-hostable).",
+   "does_not": "Bitcoin-focused.",
+   "inputs": [
+    "wallet",
+    "hash"
+   ],
+   "outputs": [
+    "transactions"
+   ],
+   "creates": [
+    "wallet",
+    "hash"
+   ],
+   "license": "AGPL-3.0",
+   "repo": "https://github.com/mempool/mempool",
+   "install": "web service, no install",
+   "binary": null,
+   "command_template": null,
+   "launch_note": "Console/service/account tool \u2014 see https://github.com/mempool/mempool",
+   "api_key": false,
+   "api_key_note": "No API key required.",
+   "opsec": "Queries third-party sites or local files; your IP may be visible to services queried.",
+   "risk": "passive",
+   "health": "cataloged",
+   "last_verified": null
+  },
+  {
+   "id": "etherscan",
+   "name": "Etherscan",
+   "division": "crypto",
+   "replaces": "Ethereum explorers",
+   "closeness": 4,
+   "description": "Ethereum explorer: addresses, contracts, tokens (web).",
+   "does_not": "EVM chains only; API key for volume.",
+   "inputs": [
+    "wallet",
+    "hash"
+   ],
+   "outputs": [
+    "transactions",
+    "contracts"
+   ],
+   "creates": [
+    "wallet",
+    "hash"
+   ],
+   "license": "web service",
+   "repo": "https://etherscan.io",
+   "install": "web service, no install",
+   "binary": null,
+   "command_template": null,
+   "launch_note": "Console/service/account tool \u2014 see https://etherscan.io",
+   "api_key": true,
+   "api_key_note": "Optional API key raises limits.",
+   "opsec": "Queries third-party sites or local files; your IP may be visible to services queried.",
+   "risk": "passive",
+   "health": "cataloged",
+   "last_verified": null
+  },
+  {
+   "id": "volatility3",
+   "name": "Volatility 3",
+   "division": "forensics",
+   "replaces": "memory forensics (commercial)",
+   "closeness": 4,
+   "description": "Memory image forensics framework.",
+   "does_not": "Needs symbol tables; steep learning curve.",
+   "inputs": [
+    "file"
+   ],
+   "outputs": [
+    "memory artifacts"
+   ],
+   "creates": [
+    "file",
+    "host"
+   ],
+   "license": "Volatility Software License",
+   "repo": "https://github.com/volatilityfoundation/volatility3",
+   "install": "pip install volatility3",
+   "binary": "vol",
+   "command_template": [
+    "vol",
+    "-f",
+    "{target}",
+    "windows.info"
+   ],
+   "launch_note": null,
+   "api_key": false,
+   "api_key_note": "No API key required.",
+   "opsec": "Queries third-party sites or local files; your IP may be visible to services queried.",
+   "risk": "passive",
+   "health": "cataloged",
+   "last_verified": null
+  },
+  {
+   "id": "binwalk",
+   "name": "Binwalk",
+   "division": "forensics",
+   "replaces": "firmware analysis",
+   "closeness": 4,
+   "description": "Firmware image analysis and extraction.",
+   "does_not": "Extraction can be messy; carve carefully.",
+   "inputs": [
+    "file"
+   ],
+   "outputs": [
+    "embedded files"
+   ],
+   "creates": [
+    "file"
+   ],
+   "license": "MIT",
+   "repo": "https://github.com/ReFirmLabs/binwalk",
+   "install": "pip install binwalk",
+   "binary": "binwalk",
+   "command_template": [
+    "binwalk",
+    "{target}"
+   ],
+   "launch_note": null,
+   "api_key": false,
+   "api_key_note": "No API key required.",
+   "opsec": "Queries third-party sites or local files; your IP may be visible to services queried.",
+   "risk": "passive",
+   "health": "cataloged",
+   "last_verified": null
+  },
+  {
+   "id": "plaso",
+   "name": "Plaso (log2timeline)",
+   "division": "forensics",
+   "replaces": "timeline forensics",
+   "closeness": 4,
+   "description": "Super-timeline creation from disk images/logs.",
+   "does_not": "Heavy; slow on big images.",
+   "inputs": [
+    "file"
+   ],
+   "outputs": [
+    "timeline"
+   ],
+   "creates": [
+    "file"
+   ],
+   "license": "Apache-2.0",
+   "repo": "https://github.com/log2timeline/plaso",
+   "install": "pip install plaso",
+   "binary": "log2timeline.py",
+   "command_template": null,
+   "launch_note": "Console/service/account tool \u2014 see https://github.com/log2timeline/plaso",
+   "api_key": false,
+   "api_key_note": "No API key required.",
+   "opsec": "Queries third-party sites or local files; your IP may be visible to services queried.",
+   "risk": "passive",
+   "health": "cataloged",
+   "last_verified": null
+  },
+  {
+   "id": "hayabusa",
+   "name": "Hayabusa",
+   "division": "forensics",
+   "replaces": "Windows event log analysis",
+   "closeness": 4,
+   "description": "Fast Windows EVTX threat hunting with Sigma rules.",
+   "does_not": "Windows logs only.",
+   "inputs": [
+    "file"
+   ],
+   "outputs": [
+    "detections"
+   ],
+   "creates": [
+    "host"
+   ],
+   "license": "AGPL-3.0",
+   "repo": "https://github.com/Yamato-Security/hayabusa",
+   "install": "download release binary",
+   "binary": "hayabusa",
+   "command_template": null,
+   "launch_note": "Console/service/account tool \u2014 see https://github.com/Yamato-Security/hayabusa",
+   "api_key": false,
+   "api_key_note": "No API key required.",
+   "opsec": "Queries third-party sites or local files; your IP may be visible to services queried.",
+   "risk": "passive",
+   "health": "cataloged",
+   "last_verified": null
+  },
+  {
+   "id": "chainsaw",
+   "name": "Chainsaw",
+   "division": "forensics",
+   "replaces": "Windows event log analysis",
+   "closeness": 4,
+   "description": "Rapid EVTX hunting with Sigma/tau rules.",
+   "does_not": "Windows logs only.",
+   "inputs": [
+    "file"
+   ],
+   "outputs": [
+    "detections"
+   ],
+   "creates": [
+    "host"
+   ],
+   "license": "GPL-3.0",
+   "repo": "https://github.com/WithSecureLabs/chainsaw",
+   "install": "download release binary",
+   "binary": "chainsaw",
+   "command_template": null,
+   "launch_note": "Console/service/account tool \u2014 see https://github.com/WithSecureLabs/chainsaw",
+   "api_key": false,
+   "api_key_note": "No API key required.",
+   "opsec": "Queries third-party sites or local files; your IP may be visible to services queried.",
+   "risk": "passive",
+   "health": "cataloged",
+   "last_verified": null
+  },
+  {
+   "id": "yara",
+   "name": "YARA",
+   "division": "forensics",
+   "replaces": "malware classification",
+   "closeness": 4,
+   "description": "Pattern-matching rule engine for malware/files.",
+   "does_not": "Rules quality is everything.",
+   "inputs": [
+    "file"
+   ],
+   "outputs": [
+    "rule matches"
+   ],
+   "creates": [
+    "file",
+    "hash"
+   ],
+   "license": "BSD-3-Clause",
+   "repo": "https://github.com/VirusTotal/yara",
+   "install": "winget/apt/brew yara",
+   "binary": "yara",
+   "command_template": null,
+   "launch_note": "Console/service/account tool \u2014 see https://github.com/VirusTotal/yara",
+   "api_key": false,
+   "api_key_note": "No API key required.",
+   "opsec": "Queries third-party sites or local files; your IP may be visible to services queried.",
+   "risk": "passive",
+   "health": "cataloged",
+   "last_verified": null
+  },
+  {
+   "id": "capa",
+   "name": "capa",
+   "division": "forensics",
+   "replaces": "malware capability analysis",
+   "closeness": 4,
+   "description": "Detects capabilities in executables (MITRE ATT&CK mapped).",
+   "does_not": "Static only; packed samples resist.",
+   "inputs": [
+    "file"
+   ],
+   "outputs": [
+    "capabilities"
+   ],
+   "creates": [
+    "file",
+    "hash"
+   ],
+   "license": "Apache-2.0",
+   "repo": "https://github.com/mandiant/capa",
+   "install": "download release binary",
+   "binary": "capa",
+   "command_template": [
+    "capa",
+    "{target}"
+   ],
+   "launch_note": null,
+   "api_key": false,
+   "api_key_note": "No API key required.",
+   "opsec": "Queries third-party sites or local files; your IP may be visible to services queried.",
+   "risk": "passive",
+   "health": "cataloged",
+   "last_verified": null
+  },
+  {
+   "id": "floss",
+   "name": "FLOSS",
+   "division": "forensics",
+   "replaces": "malware string extraction",
+   "closeness": 4,
+   "description": "Extracts obfuscated strings from malware.",
+   "does_not": "Static only.",
+   "inputs": [
+    "file"
+   ],
+   "outputs": [
+    "strings"
+   ],
+   "creates": [
+    "file"
+   ],
+   "license": "Apache-2.0",
+   "repo": "https://github.com/mandiant/flare-floss",
+   "install": "download release binary",
+   "binary": "floss",
+   "command_template": [
+    "floss",
+    "{target}"
+   ],
+   "launch_note": null,
+   "api_key": false,
+   "api_key_note": "No API key required.",
+   "opsec": "Queries third-party sites or local files; your IP may be visible to services queried.",
+   "risk": "passive",
+   "health": "cataloged",
+   "last_verified": null
+  },
+  {
+   "id": "wireshark",
+   "name": "Wireshark / tshark",
+   "division": "network-soc",
+   "replaces": "packet analysis (commercial)",
+   "closeness": 5,
+   "description": "Packet capture and protocol analysis; tshark is the CLI.",
+   "does_not": "Capture needs privileges/Npcap on Windows.",
+   "inputs": [
+    "file",
+    "host"
+   ],
+   "outputs": [
+    "packets",
+    "protocols"
+   ],
+   "creates": [
+    "host",
+    "network"
+   ],
+   "license": "GPL-2.0",
+   "repo": "https://github.com/wireshark/wireshark",
+   "install": "winget install WiresharkFoundation.Wireshark",
+   "binary": "tshark",
+   "command_template": [
+    "tshark",
+    "-r",
+    "{target}"
+   ],
+   "launch_note": null,
+   "api_key": false,
+   "api_key_note": "No API key required.",
+   "opsec": "Live capture sees local traffic.",
+   "risk": "passive",
+   "health": "cataloged",
+   "last_verified": null
+  },
+  {
+   "id": "bettercap",
+   "name": "Bettercap",
+   "division": "network-soc",
+   "replaces": "MITM frameworks",
+   "closeness": 4,
+   "description": "Network attack/monitoring framework (MITM, sniffing, WiFi/BLE).",
+   "does_not": "Offensive; lab/authorized networks only.",
+   "inputs": [
+    "host",
+    "network"
+   ],
+   "outputs": [
+    "sessions",
+    "credentials in lab"
+   ],
+   "creates": [
+    "host",
+    "network"
+   ],
+   "license": "GPL-3.0",
+   "repo": "https://github.com/bettercap/bettercap",
+   "install": "go install github.com/bettercap/bettercap@latest",
+   "binary": "bettercap",
+   "command_template": null,
+   "launch_note": "Console/service/account tool \u2014 see https://github.com/bettercap/bettercap",
+   "api_key": false,
+   "api_key_note": "No API key required.",
+   "opsec": "Touches network directly; authorization required.",
+   "risk": "offensive",
+   "health": "cataloged",
+   "last_verified": null
+  },
+  {
+   "id": "mitmproxy",
+   "name": "mitmproxy",
+   "division": "network-soc",
+   "replaces": "intercepting proxies (Burp etc.)",
+   "closeness": 4,
+   "description": "Interactive HTTPS intercepting proxy.",
+   "does_not": "TLS interception needs CA trust on clients.",
+   "inputs": [
+    "url",
+    "host"
+   ],
+   "outputs": [
+    "flows"
+   ],
+   "creates": [
+    "url",
+    "host"
+   ],
+   "license": "MIT",
+   "repo": "https://github.com/mitmproxy/mitmproxy",
+   "install": "pip install mitmproxy",
+   "binary": "mitmproxy",
+   "command_template": null,
+   "launch_note": "Console/service/account tool \u2014 see https://github.com/mitmproxy/mitmproxy",
+   "api_key": false,
+   "api_key_note": "No API key required.",
+   "opsec": "Sees traffic you route through it.",
+   "risk": "active",
+   "health": "cataloged",
+   "last_verified": null
+  },
+  {
+   "id": "certipy",
+   "name": "Certipy",
+   "division": "red-team",
+   "replaces": "AD CS attack tools",
+   "closeness": 4,
+   "description": "Active Directory Certificate Services enumeration/abuse.",
+   "does_not": "Offensive; authorized AD labs only.",
+   "inputs": [
+    "domain",
+    "host"
+   ],
+   "outputs": [
+    "AD CS findings"
+   ],
+   "creates": [
+    "host",
+    "domain"
+   ],
+   "license": "GPL-3.0",
+   "repo": "https://github.com/ly4k/Certipy",
+   "install": "pip install certipy-ad",
+   "binary": "certipy",
+   "command_template": null,
+   "launch_note": "Console/service/account tool \u2014 see https://github.com/ly4k/Certipy",
+   "api_key": false,
+   "api_key_note": "No API key required.",
+   "opsec": "Authorization required; scope-matched gate applies.",
+   "risk": "offensive",
+   "health": "cataloged",
+   "last_verified": null
+  },
+  {
+   "id": "bloodyad",
+   "name": "BloodyAD",
+   "division": "red-team",
+   "replaces": "AD abuse tools",
+   "closeness": 4,
+   "description": "Active Directory privilege-escalation/abuse framework.",
+   "does_not": "Offensive; authorized AD labs only.",
+   "inputs": [
+    "domain",
+    "host"
+   ],
+   "outputs": [
+    "AD findings"
+   ],
+   "creates": [
+    "host"
+   ],
+   "license": "MIT",
+   "repo": "https://github.com/CravateRouge/bloodyAD",
+   "install": "pip install bloodyAD",
+   "binary": "bloodyAD",
+   "command_template": null,
+   "launch_note": "Console/service/account tool \u2014 see https://github.com/CravateRouge/bloodyAD",
+   "api_key": false,
+   "api_key_note": "No API key required.",
+   "opsec": "Authorization required; scope-matched gate applies.",
+   "risk": "offensive",
+   "health": "cataloged",
+   "last_verified": null
+  },
+  {
+   "id": "kerbrute",
+   "name": "Kerbrute",
+   "division": "red-team",
+   "replaces": "Kerberos enumeration",
+   "closeness": 3,
+   "description": "Kerberos username enumeration/password spraying.",
+   "does_not": "Offensive; lockout risk; authorized only.",
+   "inputs": [
+    "domain",
+    "host"
+   ],
+   "outputs": [
+    "valid users"
+   ],
+   "creates": [
+    "username",
+    "host"
+   ],
+   "license": "Apache-2.0",
+   "repo": "https://github.com/ropnop/kerbrute",
+   "install": "go install github.com/ropnop/kerbrute@latest",
+   "binary": "kerbrute",
+   "command_template": null,
+   "launch_note": "Console/service/account tool \u2014 see https://github.com/ropnop/kerbrute",
+   "api_key": false,
+   "api_key_note": "No API key required.",
+   "opsec": "Authorization required; lockouts possible.",
+   "risk": "offensive",
+   "health": "cataloged",
+   "last_verified": null
+  },
+  {
+   "id": "enum4linux-ng",
+   "name": "enum4linux-ng",
+   "division": "red-team",
+   "replaces": "SMB enumeration",
+   "closeness": 3,
+   "description": "SMB/NetBIOS enumeration for Windows/Samba.",
+   "does_not": "Offensive-adjacent; authorized targets only.",
+   "inputs": [
+    "host",
+    "ip"
+   ],
+   "outputs": [
+    "SMB info"
+   ],
+   "creates": [
+    "host"
+   ],
+   "license": "GPL-3.0",
+   "repo": "https://github.com/cddmp/enum4linux-ng",
+   "install": "git clone https://github.com/cddmp/enum4linux-ng",
+   "binary": "enum4linux-ng.py",
+   "command_template": null,
+   "launch_note": "Console/service/account tool \u2014 see https://github.com/cddmp/enum4linux-ng",
+   "api_key": false,
+   "api_key_note": "No API key required.",
+   "opsec": "Authorization required.",
+   "risk": "offensive",
+   "health": "cataloged",
+   "last_verified": null
+  },
+  {
+   "id": "hashcat",
+   "name": "Hashcat",
+   "division": "red-team",
+   "replaces": "password crackers",
+   "closeness": 5,
+   "description": "GPU password hash cracking.",
+   "does_not": "Needs hashes you are authorized to crack; GPU helps.",
+   "inputs": [
+    "hash",
+    "file"
+   ],
+   "outputs": [
+    "cracked passwords"
+   ],
+   "creates": [
+    "hash"
+   ],
+   "license": "MIT",
+   "repo": "https://github.com/hashcat/hashcat",
+   "install": "MSYS2/apt/brew hashcat",
+   "binary": "hashcat",
+   "command_template": null,
+   "launch_note": "Console/service/account tool \u2014 see https://github.com/hashcat/hashcat",
+   "api_key": false,
+   "api_key_note": "No API key required.",
+   "opsec": "Authorization required for credential material.",
+   "risk": "offensive",
+   "health": "cataloged",
+   "last_verified": null
+  },
+  {
+   "id": "john",
+   "name": "John the Ripper",
+   "division": "red-team",
+   "replaces": "password crackers",
+   "closeness": 4,
+   "description": "Password hash cracking, huge format support.",
+   "does_not": "CPU-bound; slower than hashcat on GPU.",
+   "inputs": [
+    "hash",
+    "file"
+   ],
+   "outputs": [
+    "cracked passwords"
+   ],
+   "creates": [
+    "hash"
+   ],
+   "license": "GPL-2.0",
+   "repo": "https://github.com/openwall/john",
+   "install": "MSYS2/apt/brew john",
+   "binary": "john",
+   "command_template": null,
+   "launch_note": "Console/service/account tool \u2014 see https://github.com/openwall/john",
+   "api_key": false,
+   "api_key_note": "No API key required.",
+   "opsec": "Authorization required for credential material.",
+   "risk": "offensive",
+   "health": "cataloged",
+   "last_verified": null
+  },
+  {
+   "id": "hydra",
+   "name": "THC Hydra",
+   "division": "red-team",
+   "replaces": "login brute-forcers",
+   "closeness": 4,
+   "description": "Network login brute-forcing across many protocols.",
+   "does_not": "Offensive; lockout/alert risk; authorized only.",
+   "inputs": [
+    "host",
+    "url"
+   ],
+   "outputs": [
+    "valid credentials in lab"
+   ],
+   "creates": [
+    "host"
+   ],
+   "license": "AGPL-3.0",
+   "repo": "https://github.com/vanhauser-thc/thc-hydra",
+   "install": "MSYS2/apt/brew hydra",
+   "binary": "hydra",
+   "command_template": null,
+   "launch_note": "Console/service/account tool \u2014 see https://github.com/vanhauser-thc/thc-hydra",
+   "api_key": false,
+   "api_key_note": "No API key required.",
+   "opsec": "Authorization required; lockouts possible.",
+   "risk": "offensive",
+   "health": "cataloged",
+   "last_verified": null
+  },
+  {
+   "id": "aircrack-ng",
+   "name": "Aircrack-ng",
+   "division": "red-team",
+   "replaces": "WiFi auditing suites",
+   "closeness": 4,
+   "description": "WiFi monitoring/cracking suite.",
+   "does_not": "Needs compatible adapter/monitor mode; authorized networks only.",
+   "inputs": [
+    "network",
+    "file"
+   ],
+   "outputs": [
+    "WiFi findings"
+   ],
+   "creates": [
+    "network"
+   ],
+   "license": "GPL-2.0",
+   "repo": "https://github.com/aircrack-ng/aircrack-ng",
+   "install": "MSYS2/apt/brew aircrack-ng",
+   "binary": "aircrack-ng",
+   "command_template": null,
+   "launch_note": "Console/service/account tool \u2014 see https://github.com/aircrack-ng/aircrack-ng",
+   "api_key": false,
+   "api_key_note": "No API key required.",
+   "opsec": "Authorization required for target networks.",
+   "risk": "offensive",
+   "health": "cataloged",
+   "last_verified": null
   }
  ]
 }
