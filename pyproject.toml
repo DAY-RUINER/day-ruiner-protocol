@@ -1,0 +1,27 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+[project]
+name = "day-ruiner-protocol"
+version = "1.0.0"
+description = "Local-first OSINT + red-team suite. No account, no telemetry."
+requires-python = ">=3.10"
+[project.scripts]
+drp = "day_ruiner_protocol:main"
+drp-enumeration = "day_ruiner_protocol:main"
+drp-dns = "day_ruiner_protocol:main"
+drp-rdap = "day_ruiner_protocol:main"
+drp-whois = "day_ruiner_protocol:main"
+drp-tls = "day_ruiner_protocol:main"
+drp-http = "day_ruiner_protocol:main"
+drp-email = "day_ruiner_protocol:main"
+drp-username = "day_ruiner_protocol:main"
+drp-ports = "day_ruiner_protocol:main"
+drp-subdomains = "day_ruiner_protocol:main"
+drp-doctor = "day_ruiner_protocol:main"
+drp-catalog = "day_ruiner_protocol:main"
+drp-glossary = "day_ruiner_protocol:main"
+drp-workspace = "day_ruiner_protocol:main"
+drp-install = "install_all_tools:main"
+[tool.setuptools]
+py-modules = ["day_ruiner_protocol", "install_all_tools"]

@@ -1,0 +1,3062 @@
+{
+ "tools": [
+  {
+   "id": "user-scanner",
+   "name": "User Scanner",
+   "division": "identity",
+   "replaces": "Epieos / WebVetted identity lookup",
+   "closeness": 4,
+   "description": "Email and username enumeration across 2,700+ claimed scan vectors with metadata scraping and cross-scan pivoting.",
+   "does_not": "Does not access private account data or bypass logins; sponsor banners in its README are not part of the tool.",
+   "inputs": [
+    "username",
+    "email"
+   ],
+   "outputs": [
+    "account existence",
+    "profile metadata",
+    "linked handles/emails"
+   ],
+   "creates": [
+    "username",
+    "email",
+    "url"
+   ],
+   "license": "MIT",
+   "repo": "https://github.com/kaifcodec/user-scanner",
+   "install": "pip install user-scanner",
+   "binary": "user-scanner",
+   "command_template": [
+    "user-scanner",
+    "-u",
+    "{target}"
+   ],
+   "launch_note": null,
+   "api_key": false,
+   "api_key_note": "No API key required.",
+   "opsec": "Queries third-party sites; target is not contacted directly, but your IP is visible to those sites and rate limits/CAPTCHAs apply.",
+   "risk": "passive",
+   "health": "cataloged",
+   "last_verified": null
+  },
+  {
+   "id": "maigret",
+   "name": "Maigret",
+   "division": "identity",
+   "replaces": "ShadowDragon / people-search platforms",
+   "closeness": 4,
+   "description": "Finds accounts by username across thousands of sites and builds a dossier from public profile pages.",
+   "does_not": "Does not prove two accounts belong to the same person; common usernames produce false positives.",
+   "inputs": [
+    "username"
+   ],
+   "outputs": [
+    "account URLs",
+    "profile fields",
+    "linked identifiers"
+   ],
+   "creates": [
+    "username",
+    "url",
+    "email",
+    "person"
+   ],
+   "license": "MIT",
+   "repo": "https://github.com/soxoj/maigret",
+   "install": "pip install maigret",
+   "binary": "maigret",
+   "command_template": [
+    "maigret",
+    "{target}"
+   ],
+   "launch_note": null,
+   "api_key": false,
+   "api_key_note": "No API key required.",
+   "opsec": "Queries third-party sites; target is not contacted directly, but your IP is visible to those sites and rate limits/CAPTCHAs apply.",
+   "risk": "passive",
+   "health": "cataloged",
+   "last_verified": null
+  },
+  {
+   "id": "sherlock",
+   "name": "Sherlock",
+   "division": "identity",
+   "replaces": "WhatsMyName-style username search services",
+   "closeness": 3,
+   "description": "Checks whether a username exists across a curated list of social and other websites.",
+   "does_not": "Does not extract rich profile metadata or confirm identity ownership.",
+   "inputs": [
+    "username"
+   ],
+   "outputs": [
+    "account URLs"
+   ],
+   "creates": [
+    "url",
+    "username"
+   ],
+   "license": "MIT",
+   "repo": "https://github.com/sherlock-project/sherlock",
+   "install": "pip install sherlock-project",
+   "binary": "sherlock",
+   "command_template": [
+    "sherlock",
+    "{target}"
+   ],
+   "launch_note": null,
+   "api_key": false,
+   "api_key_note": "No API key required.",
+   "opsec": "Queries third-party sites; target is not contacted directly, but your IP is visible to those sites and rate limits/CAPTCHAs apply.",
+   "risk": "passive",
+   "health": "cataloged",
+   "last_verified": null
+  },
+  {
+   "id": "whatsmyname",
+   "name": "WhatsMyName",
+   "division": "identity",
+   "replaces": "Commercial username enumeration lists",
+   "closeness": 3,
+   "description": "Community-maintained dataset and checker for username presence across hundreds of sites.",
+   "does_not": "Does not scrape profiles; detection rules need maintenance as sites change.",
+   "inputs": [
+    "username"
+   ],
+   "outputs": [
+    "account URLs"
+   ],
+   "creates": [
+    "url"
+   ],
+   "license": "see repo",
+   "repo": "https://github.com/WebBreacher/WhatsMyName",
+   "install": "git clone (dataset + checker script)",
+   "binary": "whatsmyname",
+   "command_template": [
+    "whatsmyname",
+    "-u",
+    "{target}"
+   ],
+   "launch_note": null,
+   "api_key": false,
+   "api_key_note": "No API key required.",
+   "opsec": "Queries third-party sites; target is not contacted directly, but your IP is visible to those sites and rate limits/CAPTCHAs apply.",
+   "risk": "passive",
+   "health": "cataloged",
+   "last_verified": null
+  },
+  {
+   "id": "holehe",
+   "name": "Holehe",
+   "division": "identity",
+   "replaces": "Epieos email lookup",
+   "closeness": 3,
+   "description": "Checks whether an email address is registered on many websites using account-recovery/registration signals.",
+   "does_not": "Does not reveal passwords or private account contents; some checks can trigger site notifications.",
+   "inputs": [
+    "email"
+   ],
+   "outputs": [
+    "registered sites",
+    "partial recovery hints"
+   ],
+   "creates": [
+    "url",
+    "email"
+   ],
+   "license": "GPL-3.0",
+   "repo": "https://github.com/megadose/holehe",
+   "install": "pip install holehe",
+   "binary": "holehe",
+   "command_template": [
+    "holehe",
+    "{target}"
+   ],
+   "launch_note": null,
+   "api_key": false,
+   "api_key_note": "No API key required.",
+   "opsec": "Queries third-party sites; target is not contacted directly, but your IP is visible to those sites and rate limits/CAPTCHAs apply. Some modules may trigger password-reset emails.",
+   "risk": "passive",
+   "health": "cataloged",
+   "last_verified": null
+  },
+  {
+   "id": "h8mail",
+   "name": "h8mail",
+   "division": "identity",
+   "replaces": "Commercial breach-lookup services",
+   "closeness": 3,
+   "description": "Email breach hunting that queries breach corpora and can pivot on related emails/usernames.",
+   "does_not": "Does not include breach data itself; results depend on configured sources/keys.",
+   "inputs": [
+    "email",
+    "username"
+   ],
+   "outputs": [
+    "breach names",
+    "exposed fields"
+   ],
+   "creates": [
+    "email",
+    "username",
+    "hash"
+   ],
+   "license": "BSD-3-Clause",
+   "repo": "https://github.com/khast3x/h8mail",
+   "install": "pip install h8mail",
+   "binary": "h8mail",
+   "command_template": [
+    "h8mail",
+    "-t",
+    "{target}"
+   ],
+   "launch_note": null,
+   "api_key": true,
+   "api_key_note": "Optional API keys unlock more breach sources; basic local checks work without.",
+   "opsec": "Queries breach-data services; your IP/API key is visible to them. Handle any exposed data as sensitive evidence.",
+   "risk": "passive",
+   "health": "cataloged",
+   "last_verified": null
+  },
+  {
+   "id": "phoneinfoga",
+   "name": "PhoneInfoga",
+   "division": "identity",
+   "replaces": "Commercial phone lookup (e.g. Truecaller-style)",
+   "closeness": 2,
+   "description": "Phone number OSINT: carrier/line-type lookup and search-engine dork generation for a number.",
+   "does_not": "Does not identify a subscriber by name or give live location.",
+   "inputs": [
+    "phone"
+   ],
+   "outputs": [
+    "carrier",
+    "line type",
+    "search links"
+   ],
+   "creates": [
+    "phone",
+    "url",
+    "location"
+   ],
+   "license": "GPL-3.0",
+   "repo": "https://github.com/sundowndev/phoneinfoga",
+   "install": "go install / release binary",
+   "binary": "phoneinfoga",
+   "command_template": [
+    "phoneinfoga",
+    "scan",
+    "-n",
+    "{target}"
+   ],
+   "launch_note": null,
+   "api_key": true,
+   "api_key_note": "Optional API keys for some lookup providers.",
+   "opsec": "Queries third-party sites; target is not contacted directly, but your IP is visible to those sites and rate limits/CAPTCHAs apply.",
+   "risk": "passive",
+   "health": "cataloged",
+   "last_verified": null
+  },
+  {
+   "id": "ignorant",
+   "name": "Ignorant",
+   "division": "identity",
+   "replaces": "Commercial phone-account lookup",
+   "closeness": 3,
+   "description": "Checks whether a phone number is registered on major platforms (Instagram, Snapchat, Amazon, etc.).",
+   "does_not": "Does not reveal account contents or subscriber identity.",
+   "inputs": [
+    "phone"
+   ],
+   "outputs": [
+    "registered platforms"
+   ],
+   "creates": [
+    "phone",
+    "url"
+   ],
+   "license": "GPL-3.0",
+   "repo": "https://github.com/megadose/ignorant",
+   "install": "pip install ignorant",
+   "binary": "ignorant",
+   "command_template": [
+    "ignorant",
+    "{target}"
+   ],
+   "launch_note": null,
+   "api_key": false,
+   "api_key_note": "No API key required.",
+   "opsec": "Queries third-party sites; target is not contacted directly, but your IP is visible to those sites and rate limits/CAPTCHAs apply.",
+   "risk": "passive",
+   "health": "cataloged",
+   "last_verified": null
+  },
+  {
+   "id": "spiderfoot",
+   "name": "SpiderFoot",
+   "division": "investigations",
+   "replaces": "Maltego (automated OSINT collection)",
+   "closeness": 4,
+   "description": "Automated OSINT collection with 200+ modules pivoting across domains, IPs, emails, names and more, with graph export.",
+   "does_not": "Does not replace analyst judgment; many modules need API keys and results can be noisy.",
+   "inputs": [
+    "domain",
+    "ip",
+    "email",
+    "username",
+    "person",
+    "org",
+    "phone"
+   ],
+   "outputs": [
+    "entities",
+    "relationships",
+    "raw module data"
+   ],
+   "creates": [
+    "domain",
+    "ip",
+    "email",
+    "username",
+    "person",
+    "org",
+    "url",
+    "host"
+   ],
+   "license": "MIT",
+   "repo": "https://github.com/smicallef/spiderfoot",
+   "install": "pip install spiderfoot / Docker",
+   "binary": "spiderfoot",
+   "command_template": [
+    "spiderfoot",
+    "-s",
+    "{target}"
+   ],
+   "launch_note": null,
+   "api_key": true,
+   "api_key_note": "Many modules use optional third-party API keys; core modules work without.",
+   "opsec": "Mix of passive sources and active modules; check module settings before scanning a target directly.",
+   "risk": "active",
+   "health": "cataloged",
+   "last_verified": null
+  },
+  {
+   "id": "recon-ng",
+   "name": "Recon-ng",
+   "division": "investigations",
+   "replaces": "Maltego transforms (recon subset)",
+   "closeness": 3,
+   "description": "Modular web-recon framework with a workspace database, marketplace modules and reporting.",
+   "does_not": "Does not do link-chart visualization as richly as Maltego; many modules need API keys.",
+   "inputs": [
+    "domain",
+    "org",
+    "person",
+    "email",
+    "host"
+   ],
+   "outputs": [
+    "hosts",
+    "contacts",
+    "credentials metadata",
+    "locations"
+   ],
+   "creates": [
+    "host",
+    "domain",
+    "email",
+    "person",
+    "location"
+   ],
+   "license": "GPL-3.0",
+   "repo": "https://github.com/lanmaster53/recon-ng",
+   "install": "git clone; run ./recon-ng",
+   "binary": "recon-ng",
+   "command_template": [
+    "recon-ng",
+    "-w",
+    "{target}"
+   ],
+   "launch_note": "Interactive console: create/select a workspace, load modules, set SOURCE, run.",
+   "api_key": true,
+   "api_key_note": "Many modules require free/paid API keys entered in the keys table.",
+   "opsec": "Depends on module: some passive, some contact target. Console framework.",
+   "risk": "active",
+   "health": "cataloged",
+   "last_verified": null
+  },
+  {
+   "id": "aleph",
+   "name": "Aleph (OCCRP)",
+   "division": "investigations",
+   "replaces": "Palantir Gotham (document/entity search subset)",
+   "closeness": 3,
+   "description": "Investigative data platform for searching documents, datasets and entities with cross-referencing.",
+   "does_not": "Does not do live OSINT collection or red-team functions; heavy to self-host.",
+   "inputs": [
+    "person",
+    "org",
+    "file"
+   ],
+   "outputs": [
+    "document hits",
+    "entities",
+    "cross-references"
+   ],
+   "creates": [
+    "person",
+    "org",
+    "file"
+   ],
+   "license": "see repo",
+   "repo": "https://github.com/alephdata/aleph",
+   "install": "Docker Compose self-host",
+   "binary": "aleph",
+   "command_template": null,
+   "launch_note": "Docker service; ingest documents/datasets, then search via web UI/API.",
+   "api_key": false,
+   "api_key_note": "No API key required.",
+   "opsec": "Self-hosted service; queries stay local unless external datasets are configured.",
+   "risk": "passive",
+   "health": "cataloged",
+   "last_verified": null
+  },
+  {
+   "id": "opencti",
+   "name": "OpenCTI",
+   "division": "investigations",
+   "replaces": "Recorded Future / Mandiant Threat Intelligence",
+   "closeness": 4,
+   "description": "Threat-intelligence platform modeling actors, malware, indicators and reports in STIX 2.1 with connectors.",
+   "does_not": "Does not generate intel by itself; value depends on feeds/connectors configured.",
+   "inputs": [
+    "hash",
+    "domain",
+    "ip",
+    "url",
+    "org"
+   ],
+   "outputs": [
+    "STIX objects",
+    "relationships",
+    "indicators"
+   ],
+   "creates": [
+    "hash",
+    "domain",
+    "ip",
+    "url",
+    "org"
+   ],
+   "license": "Apache-2.0",
+   "repo": "https://github.com/OpenCTI-Platform/opencti",
+   "install": "Docker Compose self-host",
+   "binary": "opencti",
+   "command_template": null,
+   "launch_note": "Docker service with web UI and GraphQL API; add connectors for feeds.",
+   "api_key": true,
+   "api_key_note": "Feed connectors often need vendor API keys.",
+   "opsec": "Self-hosted; connectors fetch external feeds with your keys/IP.",
+   "risk": "passive",
+   "health": "cataloged",
+   "last_verified": null
+  },
+  {
+   "id": "misp",
+   "name": "MISP",
+   "division": "investigations",
+   "replaces": "Commercial threat-intel sharing platforms",
+   "closeness": 4,
+   "description": "Threat-intel sharing platform for events, attributes, galaxies and correlation across organizations.",
+   "does_not": "Does not collect OSINT automatically; sharing requires trusted communities/feeds.",
+   "inputs": [
+    "hash",
+    "domain",
+    "ip",
+    "url",
+    "email"
+   ],
+   "outputs": [
+    "events",
+    "attributes",
+    "correlations"
+   ],
+   "creates": [
+    "hash",
+    "domain",
+    "ip",
+    "url"
+   ],
+   "license": "AGPL-3.0",
+   "repo": "https://github.com/MISP/MISP",
+   "install": "Docker / package install",
+   "binary": "misp",
+   "command_template": null,
+   "launch_note": "Web service; import feeds/events, correlate indicators via UI/API.",
+   "api_key": true,
+   "api_key_note": "Feed access may need community/API keys.",
+   "opsec": "Self-hosted; sync only with communities you choose.",
+   "risk": "passive",
+   "health": "cataloged",
+   "last_verified": null
+  },
+  {
+   "id": "intelowl",
+   "name": "IntelOwl",
+   "division": "investigations",
+   "replaces": "VirusTotal-style multi-analyzer consoles",
+   "closeness": 3,
+   "description": "One API/UI to run many analyzers (hash, domain, IP, file) across OSINT and threat-intel services.",
+   "does_not": "Does not replace the underlying services; many analyzers need their own keys.",
+   "inputs": [
+    "hash",
+    "domain",
+    "ip",
+    "url",
+    "file"
+   ],
+   "outputs": [
+    "analyzer reports",
+    "verdicts"
+   ],
+   "creates": [
+    "hash",
+    "domain",
+    "ip",
+    "url"
+   ],
+   "license": "AGPL-3.0",
+   "repo": "https://github.com/intelowlproject/IntelOwl",
+   "install": "Docker Compose self-host",
+   "binary": "intelowl",
+   "command_template": null,
+   "launch_note": "Docker service; submit observables via UI/API and collect analyzer reports.",
+   "api_key": true,
+   "api_key_note": "Most analyzers need their service API keys.",
+   "opsec": "Queries go to configured third-party analyzers; submitting a file/hash shares it with them.",
+   "risk": "passive",
+   "health": "cataloged",
+   "last_verified": null
+  },
+  {
+   "id": "thehive",
+   "name": "TheHive",
+   "division": "investigations",
+   "replaces": "Commercial SOAR/case-management (case subset)",
+   "closeness": 3,
+   "description": "Incident/case management with observables, tasks, timelines and Cortex analyzer integration.",
+   "does_not": "Does not collect evidence itself; pairs with Cortex/MISP for analysis.",
+   "inputs": [
+    "hash",
+    "domain",
+    "ip",
+    "url",
+    "file",
+    "email"
+   ],
+   "outputs": [
+    "cases",
+    "observables",
+    "tasks"
+   ],
+   "creates": [
+    "hash",
+    "domain",
+    "ip",
+    "url"
+   ],
+   "license": "AGPL-3.0",
+   "repo": "https://github.com/StrangeBeeCorp/TheHive",
+   "install": "Docker self-host",
+   "binary": "thehive",
+   "command_template": null,
+   "launch_note": "Web service; create cases, attach observables/evidence, run Cortex analyzers.",
+   "api_key": false,
+   "api_key_note": "No API key required.",
+   "opsec": "Self-hosted case data; analyzers may query external services.",
+   "risk": "passive",
+   "health": "cataloged",
+   "last_verified": null
+  },
+  {
+   "id": "wayback-cdx",
+   "name": "Wayback Machine CDX API",
+   "division": "investigations",
+   "replaces": "Commercial web-archive search",
+   "closeness": 3,
+   "description": "Index API over archived web captures: list snapshots of a URL/domain over time.",
+   "does_not": "Does not archive on demand for every page; captures can be incomplete.",
+   "inputs": [
+    "url",
+    "domain"
+   ],
+   "outputs": [
+    "snapshot timestamps",
+    "archived URLs"
+   ],
+   "creates": [
+    "url",
+    "file"
+   ],
+   "license": "Free API (not open-source software)",
+   "repo": "https://github.com/internetarchive/wayback",
+   "install": "HTTP API, no install",
+   "binary": null,
+   "command_template": null,
+   "launch_note": "GET https://web.archive.org/cdx/search/cdx?url={target}&output=json",
+   "api_key": false,
+   "api_key_note": "No API key required.",
+   "opsec": "Queries archive.org; target site is not contacted.",
+   "risk": "passive",
+   "health": "cataloged",
+   "last_verified": null
+  },
+  {
+   "id": "archive-today",
+   "name": "archive.today",
+   "division": "investigations",
+   "replaces": "Commercial page-preservation services",
+   "closeness": 2,
+   "description": "Public web-page archiving service for preserving a page as evidence with a stable link.",
+   "does_not": "Not open source and not self-hostable; availability varies.",
+   "inputs": [
+    "url"
+   ],
+   "outputs": [
+    "archived page link"
+   ],
+   "creates": [
+    "url",
+    "file"
+   ],
+   "license": "Web service (not open source)",
+   "repo": "https://archive.today",
+   "install": "Web service, no install",
+   "binary": null,
+   "command_template": null,
+   "launch_note": "Submit/inspect URLs via the web UI; record archive link + timestamp in evidence.",
+   "api_key": false,
+   "api_key_note": "No API key required.",
+   "opsec": "Submitting a URL causes the service to fetch it; do not submit sensitive/private URLs.",
+   "risk": "passive",
+   "health": "cataloged",
+   "last_verified": null
+  },
+  {
+   "id": "amass",
+   "name": "OWASP Amass",
+   "division": "domain-attack-surface",
+   "replaces": "SecurityTrails / DNS intelligence platforms",
+   "closeness": 4,
+   "description": "Attack-surface mapping: subdomain enumeration via DNS, certificates, APIs and brute forcing, with graph output.",
+   "does_not": "Does not exploit findings; active modes are noisy and need authorization.",
+   "inputs": [
+    "domain",
+    "org"
+   ],
+   "outputs": [
+    "subdomains",
+    "IPs",
+    "ASNs",
+    "certificates"
+   ],
+   "creates": [
+    "host",
+    "domain",
+    "ip",
+    "org"
+   ],
+   "license": "Apache-2.0",
+   "repo": "https://github.com/owasp-amass/amass",
+   "install": "go install / release binary",
+   "binary": "amass",
+   "command_template": [
+    "amass",
+    "enum",
+    "-passive",
+    "-d",
+    "{target}"
+   ],
+   "launch_note": null,
+   "api_key": true,
+   "api_key_note": "Optional API keys for data sources improve coverage.",
+   "opsec": "Passive mode queries third parties; active/brute modes contact target DNS heavily.",
+   "risk": "active",
+   "health": "cataloged",
+   "last_verified": null
+  },
+  {
+   "id": "subfinder",
+   "name": "Subfinder",
+   "division": "domain-attack-surface",
+   "replaces": "SecurityTrails subdomain search",
+   "closeness": 4,
+   "description": "Fast passive subdomain enumeration from many public sources.",
+   "does_not": "Does not resolve/validate every result or find subdomains absent from sources.",
+   "inputs": [
+    "domain"
+   ],
+   "outputs": [
+    "subdomains"
+   ],
+   "creates": [
+    "host",
+    "domain"
+   ],
+   "license": "MIT",
+   "repo": "https://github.com/projectdiscovery/subfinder",
+   "install": "go install github.com/projectdiscovery/subfinder/v2/cmd/subfinder@latest",
+   "binary": "subfinder",
+   "command_template": [
+    "subfinder",
+    "-d",
+    "{target}",
+    "-silent"
+   ],
+   "launch_note": null,
+   "api_key": true,
+   "api_key_note": "Optional provider API keys increase source coverage.",
+   "opsec": "Queries third-party sites; target is not contacted directly, but your IP is visible to those sites and rate limits/CAPTCHAs apply.",
+   "risk": "passive",
+   "health": "cataloged",
+   "last_verified": null
+  },
+  {
+   "id": "dnsx",
+   "name": "dnsx",
+   "division": "domain-attack-surface",
+   "replaces": "Commercial DNS resolution tooling",
+   "closeness": 3,
+   "description": "Fast DNS resolution and record querying for host lists, with wildcard filtering.",
+   "does_not": "Does not enumerate subdomains by itself; it resolves what you feed it.",
+   "inputs": [
+    "host",
+    "domain"
+   ],
+   "outputs": [
+    "A/AAAA/CNAME/TXT records",
+    "resolved IPs"
+   ],
+   "creates": [
+    "ip",
+    "host"
+   ],
+   "license": "MIT",
+   "repo": "https://github.com/projectdiscovery/dnsx",
+   "install": "go install github.com/projectdiscovery/dnsx/cmd/dnsx@latest",
+   "binary": "dnsx",
+   "command_template": [
+    "dnsx",
+    "-d",
+    "{target}",
+    "-silent"
+   ],
+   "launch_note": null,
+   "api_key": false,
+   "api_key_note": "No API key required.",
+   "opsec": "Contacts the target directly; your source IP is visible in target logs unless routed through an authorized proxy/VPN. Respect rate limits and scope.",
+   "risk": "active",
+   "health": "cataloged",
+   "last_verified": null
+  },
+  {
+   "id": "httpx",
+   "name": "httpx (ProjectDiscovery)",
+   "division": "domain-attack-surface",
+   "replaces": "BuiltWith / Wappalyzer-style probing",
+   "closeness": 4,
+   "description": "HTTP probing of host lists: status, title, technologies, TLS and response metadata at scale.",
+   "does_not": "Does not scan for vulnerabilities; it fingerprints live web services.",
+   "inputs": [
+    "host",
+    "url",
+    "domain"
+   ],
+   "outputs": [
+    "status codes",
+    "titles",
+    "tech stack",
+    "TLS info"
+   ],
+   "creates": [
+    "url",
+    "host",
+    "ip"
+   ],
+   "license": "MIT",
+   "repo": "https://github.com/projectdiscovery/httpx",
+   "install": "go install github.com/projectdiscovery/httpx/cmd/httpx@latest",
+   "binary": "httpx",
+   "command_template": [
+    "httpx",
+    "-u",
+    "{target}",
+    "-silent"
+   ],
+   "launch_note": null,
+   "api_key": false,
+   "api_key_note": "No API key required.",
+   "opsec": "Contacts the target directly; your source IP is visible in target logs unless routed through an authorized proxy/VPN. Respect rate limits and scope.",
+   "risk": "active",
+   "health": "cataloged",
+   "last_verified": null
+  },
+  {
+   "id": "naabu",
+   "name": "Naabu",
+   "division": "domain-attack-surface",
+   "replaces": "Shodan host scanning (active subset)",
+   "closeness": 3,
+   "description": "Fast port scanner (SYN/CONNECT) built for pipeline use with other ProjectDiscovery tools.",
+   "does_not": "Does not fingerprint services deeply like Nmap scripts.",
+   "inputs": [
+    "host",
+    "ip",
+    "domain"
+   ],
+   "outputs": [
+    "open ports"
+   ],
+   "creates": [
+    "host",
+    "ip"
+   ],
+   "license": "MIT",
+   "repo": "https://github.com/projectdiscovery/naabu",
+   "install": "go install github.com/projectdiscovery/naabu/v2/cmd/naabu@latest",
+   "binary": "naabu",
+   "command_template": [
+    "naabu",
+    "-host",
+    "{target}",
+    "-silent"
+   ],
+   "launch_note": null,
+   "api_key": false,
+   "api_key_note": "No API key required.",
+   "opsec": "Contacts the target directly; your source IP is visible in target logs unless routed through an authorized proxy/VPN. Respect rate limits and scope. SYN scans are logged by firewalls/IDS.",
+   "risk": "active",
+   "health": "cataloged",
+   "last_verified": null
+  },
+  {
+   "id": "katana",
+   "name": "Katana",
+   "division": "domain-attack-surface",
+   "replaces": "Commercial web crawlers (Burp spider subset)",
+   "closeness": 3,
+   "description": "Fast web crawler that extracts endpoints, forms and JS-discovered URLs.",
+   "does_not": "Does not test endpoints for vulnerabilities by itself.",
+   "inputs": [
+    "url",
+    "domain"
+   ],
+   "outputs": [
+    "endpoints",
+    "forms",
+    "parameters"
+   ],
+   "creates": [
+    "url"
+   ],
+   "license": "MIT",
+   "repo": "https://github.com/projectdiscovery/katana",
+   "install": "go install github.com/projectdiscovery/katana/cmd/katana@latest",
+   "binary": "katana",
+   "command_template": [
+    "katana",
+    "-u",
+    "{target}",
+    "-silent"
+   ],
+   "launch_note": null,
+   "api_key": false,
+   "api_key_note": "No API key required.",
+   "opsec": "Contacts the target directly; your source IP is visible in target logs unless routed through an authorized proxy/VPN. Respect rate limits and scope.",
+   "risk": "active",
+   "health": "cataloged",
+   "last_verified": null
+  },
+  {
+   "id": "nuclei",
+   "name": "Nuclei",
+   "division": "domain-attack-surface",
+   "replaces": "Tenable/Nessus (template checks subset)",
+   "closeness": 4,
+   "description": "Template-based vulnerability/misconfiguration scanning with a huge community template library.",
+   "does_not": "Does not replace a full authenticated vuln scanner or manual testing; templates can false-positive.",
+   "inputs": [
+    "url",
+    "host",
+    "domain",
+    "ip"
+   ],
+   "outputs": [
+    "findings",
+    "severity",
+    "evidence"
+   ],
+   "creates": [
+    "url",
+    "host"
+   ],
+   "license": "MIT",
+   "repo": "https://github.com/projectdiscovery/nuclei",
+   "install": "go install github.com/projectdiscovery/nuclei/v3/cmd/nuclei@latest",
+   "binary": "nuclei",
+   "command_template": [
+    "nuclei",
+    "-u",
+    "{target}",
+    "-silent"
+   ],
+   "launch_note": null,
+   "api_key": false,
+   "api_key_note": "No API key required.",
+   "opsec": "Contacts the target directly; your source IP is visible in target logs unless routed through an authorized proxy/VPN. Respect rate limits and scope. Some templates send exploit-like probes; scope carefully.",
+   "risk": "active",
+   "health": "cataloged",
+   "last_verified": null
+  },
+  {
+   "id": "theharvester",
+   "name": "theHarvester",
+   "division": "domain-attack-surface",
+   "replaces": "Commercial email/host harvesting",
+   "closeness": 3,
+   "description": "Harvests emails, subdomains, hosts and names for a domain from public sources.",
+   "does_not": "Does not verify current validity of harvested emails.",
+   "inputs": [
+    "domain",
+    "org"
+   ],
+   "outputs": [
+    "emails",
+    "hosts",
+    "names"
+   ],
+   "creates": [
+    "email",
+    "host",
+    "person"
+   ],
+   "license": "GPL-2.0",
+   "repo": "https://github.com/laramies/theHarvester",
+   "install": "pip install theHarvester",
+   "binary": "theHarvester",
+   "command_template": [
+    "theHarvester",
+    "-d",
+    "{target}",
+    "-b",
+    "all"
+   ],
+   "launch_note": null,
+   "api_key": true,
+   "api_key_note": "Some sources need API keys.",
+   "opsec": "Queries third-party sites; target is not contacted directly, but your IP is visible to those sites and rate limits/CAPTCHAs apply.",
+   "risk": "passive",
+   "health": "cataloged",
+   "last_verified": null
+  },
+  {
+   "id": "nmap",
+   "name": "Nmap",
+   "division": "domain-attack-surface",
+   "replaces": "Commercial network scanners",
+   "closeness": 5,
+   "description": "The standard network mapper: host discovery, port/service/version detection and NSE scripts.",
+   "does_not": "Does not exploit by default; aggressive scripts can disrupt fragile services.",
+   "inputs": [
+    "host",
+    "ip",
+    "network",
+    "domain"
+   ],
+   "outputs": [
+    "open ports",
+    "services",
+    "OS guesses",
+    "script output"
+   ],
+   "creates": [
+    "host",
+    "ip"
+   ],
+   "license": "Nmap Public Source License",
+   "repo": "https://github.com/nmap/nmap",
+   "install": "OS package / installer",
+   "binary": "nmap",
+   "command_template": [
+    "nmap",
+    "-sV",
+    "{target}"
+   ],
+   "launch_note": null,
+   "api_key": false,
+   "api_key_note": "No API key required.",
+   "opsec": "Contacts the target directly; your source IP is visible in target logs unless routed through an authorized proxy/VPN. Respect rate limits and scope.",
+   "risk": "active",
+   "health": "cataloged",
+   "last_verified": null
+  },
+  {
+   "id": "masscan",
+   "name": "Masscan",
+   "division": "domain-attack-surface",
+   "replaces": "Shodan-scale scanning (self-run subset)",
+   "closeness": 3,
+   "description": "Internet-scale asynchronous port scanner, extremely fast on large ranges.",
+   "does_not": "Does not fingerprint services; high packet rates can overwhelm networks/ISPs.",
+   "inputs": [
+    "ip",
+    "network"
+   ],
+   "outputs": [
+    "open ports"
+   ],
+   "creates": [
+    "ip",
+    "host"
+   ],
+   "license": "AGPL-3.0",
+   "repo": "https://github.com/robertdavidgraham/masscan",
+   "install": "OS package / build from source",
+   "binary": "masscan",
+   "command_template": [
+    "masscan",
+    "{target}",
+    "-p80,443",
+    "--rate=1000"
+   ],
+   "launch_note": null,
+   "api_key": false,
+   "api_key_note": "No API key required.",
+   "opsec": "Contacts the target directly; your source IP is visible in target logs unless routed through an authorized proxy/VPN. Respect rate limits and scope. Very noisy; only on ranges you own/are authorized for, with rate limits.",
+   "risk": "active",
+   "health": "cataloged",
+   "last_verified": null
+  },
+  {
+   "id": "zgrab2",
+   "name": "ZGrab2",
+   "division": "domain-attack-surface",
+   "replaces": "Censys banner collection (self-run subset)",
+   "closeness": 3,
+   "description": "Application-layer banner grabber for many protocols (HTTP, TLS, SSH, SMTP and more).",
+   "does_not": "Does not scan ports; pair with Masscan/ZMap output.",
+   "inputs": [
+    "ip",
+    "host"
+   ],
+   "outputs": [
+    "banners",
+    "TLS certificates",
+    "protocol data"
+   ],
+   "creates": [
+    "host",
+    "ip",
+    "domain"
+   ],
+   "license": "Apache-2.0",
+   "repo": "https://github.com/zmap/zgrab2",
+   "install": "go install github.com/zmap/zgrab2@latest",
+   "binary": "zgrab2",
+   "command_template": [
+    "zgrab2",
+    "http",
+    "--target={target}"
+   ],
+   "launch_note": null,
+   "api_key": false,
+   "api_key_note": "No API key required.",
+   "opsec": "Contacts the target directly; your source IP is visible in target logs unless routed through an authorized proxy/VPN. Respect rate limits and scope.",
+   "risk": "active",
+   "health": "cataloged",
+   "last_verified": null
+  },
+  {
+   "id": "ffuf",
+   "name": "ffuf",
+   "division": "domain-attack-surface",
+   "replaces": "Burp Suite Intruder (fuzzing subset)",
+   "closeness": 4,
+   "description": "Fast web fuzzer for directory, parameter, vhost and value brute forcing.",
+   "does_not": "Does not interpret findings; wordlist quality decides results.",
+   "inputs": [
+    "url",
+    "host"
+   ],
+   "outputs": [
+    "discovered paths",
+    "status/length matches"
+   ],
+   "creates": [
+    "url"
+   ],
+   "license": "MIT",
+   "repo": "https://github.com/ffuf/ffuf",
+   "install": "go install github.com/ffuf/ffuf/v2@latest",
+   "binary": "ffuf",
+   "command_template": [
+    "ffuf",
+    "-u",
+    "{target}/FUZZ",
+    "-w",
+    "wordlist.txt"
+   ],
+   "launch_note": null,
+   "api_key": false,
+   "api_key_note": "No API key required.",
+   "opsec": "Contacts the target directly; your source IP is visible in target logs unless routed through an authorized proxy/VPN. Respect rate limits and scope. Generates many requests; can trip WAF/rate limits.",
+   "risk": "active",
+   "health": "cataloged",
+   "last_verified": null
+  },
+  {
+   "id": "internetdb",
+   "name": "Shodan InternetDB API",
+   "division": "domain-attack-surface",
+   "replaces": "Shodan (free subset)",
+   "closeness": 2,
+   "description": "Free Shodan API returning open ports, hostnames, CPEs and known CVEs for an IP without a key.",
+   "does_not": "Not open source and far thinner than paid Shodan; data can be stale.",
+   "inputs": [
+    "ip"
+   ],
+   "outputs": [
+    "open ports",
+    "hostnames",
+    "CPEs",
+    "CVE IDs"
+   ],
+   "creates": [
+    "host",
+    "ip"
+   ],
+   "license": "Free API (not open-source software)",
+   "repo": "https://internetdb.shodan.io",
+   "install": "HTTP API, no install",
+   "binary": null,
+   "command_template": null,
+   "launch_note": "GET https://internetdb.shodan.io/{target}",
+   "api_key": false,
+   "api_key_note": "No API key required.",
+   "opsec": "Queries Shodan; target is not contacted.",
+   "risk": "passive",
+   "health": "cataloged",
+   "last_verified": null
+  },
+  {
+   "id": "yt-dlp",
+   "name": "yt-dlp",
+   "division": "social-media",
+   "replaces": "Commercial video-download/evidence tools",
+   "closeness": 5,
+   "description": "Downloads video/audio and metadata from YouTube and 1,000+ sites for evidence preservation.",
+   "does_not": "Does not bypass paywalls/DRM; respect platform terms and copyright.",
+   "inputs": [
+    "url"
+   ],
+   "outputs": [
+    "media files",
+    "metadata JSON",
+    "subtitles"
+   ],
+   "creates": [
+    "file",
+    "url",
+    "person"
+   ],
+   "license": "Unlicense",
+   "repo": "https://github.com/yt-dlp/yt-dlp",
+   "install": "pip install yt-dlp",
+   "binary": "yt-dlp",
+   "command_template": [
+    "yt-dlp",
+    "--write-info-json",
+    "{target}"
+   ],
+   "launch_note": null,
+   "api_key": false,
+   "api_key_note": "No API key required.",
+   "opsec": "Fetches from platform; your IP/account may be visible to the platform.",
+   "risk": "passive",
+   "health": "cataloged",
+   "last_verified": null
+  },
+  {
+   "id": "gallery-dl",
+   "name": "gallery-dl",
+   "division": "social-media",
+   "replaces": "Commercial image-collection tools",
+   "closeness": 4,
+   "description": "Downloads image galleries/collections from many sites with metadata sidecars.",
+   "does_not": "Does not handle every site; extractors break when sites change.",
+   "inputs": [
+    "url",
+    "username"
+   ],
+   "outputs": [
+    "image files",
+    "metadata"
+   ],
+   "creates": [
+    "file",
+    "url"
+   ],
+   "license": "GPL-2.0",
+   "repo": "https://github.com/mikf/gallery-dl",
+   "install": "pip install gallery-dl",
+   "binary": "gallery-dl",
+   "command_template": [
+    "gallery-dl",
+    "{target}"
+   ],
+   "launch_note": null,
+   "api_key": false,
+   "api_key_note": "No API key required.",
+   "opsec": "Fetches from platform; rate limits apply.",
+   "risk": "passive",
+   "health": "cataloged",
+   "last_verified": null
+  },
+  {
+   "id": "instaloader",
+   "name": "Instaloader",
+   "division": "social-media",
+   "replaces": "Commercial Instagram monitoring",
+   "closeness": 3,
+   "description": "Downloads Instagram profiles, posts, stories metadata and follower/following lists (with login).",
+   "does_not": "Does not work anonymously for most data now; account use risks bans.",
+   "inputs": [
+    "username"
+   ],
+   "outputs": [
+    "posts",
+    "profile metadata",
+    "follower lists"
+   ],
+   "creates": [
+    "file",
+    "username",
+    "person"
+   ],
+   "license": "MIT",
+   "repo": "https://github.com/instaloader/instaloader",
+   "install": "pip install instaloader",
+   "binary": "instaloader",
+   "command_template": [
+    "instaloader",
+    "{target}"
+   ],
+   "launch_note": null,
+   "api_key": false,
+   "api_key_note": "No API key required.",
+   "opsec": "Uses your Instagram session if logged in; activity is attributable to that account.",
+   "risk": "passive",
+   "health": "cataloged",
+   "last_verified": null
+  },
+  {
+   "id": "exiftool",
+   "name": "ExifTool",
+   "division": "social-media",
+   "replaces": "Commercial metadata/forensic viewers",
+   "closeness": 5,
+   "description": "Reads/writes EXIF/IPTC/XMP metadata in images, video, audio and documents, including GPS.",
+   "does_not": "Does not recover metadata platforms already stripped.",
+   "inputs": [
+    "file",
+    "image"
+   ],
+   "outputs": [
+    "metadata tags",
+    "GPS coordinates",
+    "timestamps"
+   ],
+   "creates": [
+    "location",
+    "file",
+    "person"
+   ],
+   "license": "Artistic License / GPL",
+   "repo": "https://github.com/exiftool/exiftool",
+   "install": "OS package / standalone download",
+   "binary": "exiftool",
+   "command_template": [
+    "exiftool",
+    "{target}"
+   ],
+   "launch_note": null,
+   "api_key": false,
+   "api_key_note": "No API key required.",
+   "opsec": "Fully local; no network contact.",
+   "risk": "passive",
+   "health": "cataloged",
+   "last_verified": null
+  },
+  {
+   "id": "ghunt",
+   "name": "GHunt",
+   "division": "social-media",
+   "replaces": "Epieos Google lookup",
+   "closeness": 3,
+   "description": "Investigates Google accounts from an email/ID: public profile, reviews, maps contributions and linked services.",
+   "does_not": "Does not access private Google data; depends on public exposure and session cookies for some data.",
+   "inputs": [
+    "email",
+    "person"
+   ],
+   "outputs": [
+    "Google profile",
+    "public reviews",
+    "linked services"
+   ],
+   "creates": [
+    "person",
+    "location",
+    "url"
+   ],
+   "license": "AGPL-3.0",
+   "repo": "https://github.com/mxrch/GHunt",
+   "install": "pip install ghunt",
+   "binary": "ghunt",
+   "command_template": [
+    "ghunt",
+    "email",
+    "{target}"
+   ],
+   "launch_note": null,
+   "api_key": false,
+   "api_key_note": "No API key required.",
+   "opsec": "Queries Google services; use a dedicated research account, not a personal one.",
+   "risk": "passive",
+   "health": "cataloged",
+   "last_verified": null
+  },
+  {
+   "id": "osintgram",
+   "name": "Osintgram",
+   "division": "social-media",
+   "replaces": "Commercial Instagram OSINT",
+   "closeness": 2,
+   "description": "Instagram OSINT shell: followers, following, tagged locations, captions and contact info from public data.",
+   "does_not": "Requires an Instagram login; fragile against platform changes and ban risk.",
+   "inputs": [
+    "username"
+   ],
+   "outputs": [
+    "followers",
+    "locations",
+    "captions"
+   ],
+   "creates": [
+    "username",
+    "location",
+    "person"
+   ],
+   "license": "GPL-3.0",
+   "repo": "https://github.com/Datalux/Osintgram",
+   "install": "git clone; pip install -r requirements.txt",
+   "binary": "osintgram",
+   "command_template": [
+    "osintgram",
+    "{target}"
+   ],
+   "launch_note": null,
+   "api_key": false,
+   "api_key_note": "No API key required.",
+   "opsec": "Uses your Instagram account; attributable and rate-limited.",
+   "risk": "passive",
+   "health": "cataloged",
+   "last_verified": null
+  },
+  {
+   "id": "compreface",
+   "name": "CompreFace",
+   "division": "geo-imagery",
+   "replaces": "Clearview AI (self-hosted subset)",
+   "closeness": 2,
+   "description": "Self-hosted face recognition/detection service you train on your own photo collections.",
+   "does_not": "Nowhere near Clearview's database scale; accuracy/bias limits require human verification.",
+   "inputs": [
+    "image",
+    "person"
+   ],
+   "outputs": [
+    "face matches",
+    "embeddings",
+    "detections"
+   ],
+   "creates": [
+    "person",
+    "image"
+   ],
+   "license": "Apache-2.0",
+   "repo": "https://github.com/exadel-inc/CompreFace",
+   "install": "Docker Compose self-host",
+   "binary": "compreface",
+   "command_template": null,
+   "launch_note": "Docker service with REST API; create subjects, upload known faces, then recognize.",
+   "api_key": false,
+   "api_key_note": "No API key required.",
+   "opsec": "Self-hosted; images stay local. Only use on lawfully obtained photos.",
+   "risk": "passive",
+   "health": "cataloged",
+   "last_verified": null
+  },
+  {
+   "id": "overpass",
+   "name": "OpenStreetMap / Overpass API",
+   "division": "geo-imagery",
+   "replaces": "Google Maps Platform / commercial geo data",
+   "closeness": 4,
+   "description": "Queryable open map database: roads, buildings, POIs, boundaries for geolocation verification.",
+   "does_not": "Does not have street-view imagery or real-time traffic; coverage varies by region.",
+   "inputs": [
+    "location",
+    "org"
+   ],
+   "outputs": [
+    "map features",
+    "coordinates",
+    "POIs"
+   ],
+   "creates": [
+    "location",
+    "org"
+   ],
+   "license": "ODbL (data) / AGPL-3.0 (Overpass)",
+   "repo": "https://github.com/drolbr/Overpass-API",
+   "install": "HTTP API or self-host",
+   "binary": null,
+   "command_template": null,
+   "launch_note": "POST Overpass QL to https://overpass-api.de/api/interpreter or self-host.",
+   "api_key": false,
+   "api_key_note": "No API key required.",
+   "opsec": "Queries public Overpass instances; heavy queries get rate-limited.",
+   "risk": "passive",
+   "health": "cataloged",
+   "last_verified": null
+  },
+  {
+   "id": "ahmia",
+   "name": "Ahmia",
+   "division": "dark-web",
+   "replaces": "DarkOwl dark-web search",
+   "closeness": 2,
+   "description": "Search engine indexing Tor onion services, with abuse filtering.",
+   "does_not": "Indexes a fraction of onion space; no marketplace content access or monitoring alerts like commercial tools.",
+   "inputs": [
+    "domain",
+    "url",
+    "org"
+   ],
+   "outputs": [
+    "onion results"
+   ],
+   "creates": [
+    "url",
+    "domain"
+   ],
+   "license": "see repo",
+   "repo": "https://github.com/ahmia/ahmia-site",
+   "install": "Web service or self-host",
+   "binary": null,
+   "command_template": null,
+   "launch_note": "Search at ahmia.fi; open onion results only in Tor Browser in an isolated environment.",
+   "api_key": false,
+   "api_key_note": "No API key required.",
+   "opsec": "Search via clearnet site; visiting results requires Tor and caution.",
+   "risk": "passive",
+   "health": "cataloged",
+   "last_verified": null
+  },
+  {
+   "id": "onionscan",
+   "name": "OnionScan",
+   "division": "dark-web",
+   "replaces": "Commercial onion-service auditing",
+   "closeness": 3,
+   "description": "Audits onion services for misconfigurations and identity leaks (server headers, exposed keys, clearnet links).",
+   "does_not": "Does not deanonymize well-configured services; findings need manual confirmation.",
+   "inputs": [
+    "url",
+    "domain"
+   ],
+   "outputs": [
+    "leak findings",
+    "fingerprints"
+   ],
+   "creates": [
+    "url",
+    "host",
+    "ip"
+   ],
+   "license": "see repo",
+   "repo": "https://github.com/s-rah/onionscan",
+   "install": "go install github.com/s-rah/onionscan@latest",
+   "binary": "onionscan",
+   "command_template": [
+    "onionscan",
+    "{target}"
+   ],
+   "launch_note": null,
+   "api_key": false,
+   "api_key_note": "No API key required.",
+   "opsec": "Connects through Tor; still treat targets as hostile and isolate the environment.",
+   "risk": "active",
+   "health": "cataloged",
+   "last_verified": null
+  },
+  {
+   "id": "graphsense",
+   "name": "GraphSense",
+   "division": "crypto",
+   "replaces": "Chainalysis Reactor / TRM Labs",
+   "closeness": 3,
+   "description": "Open cryptoasset analytics platform for tracing Bitcoin/Ethereum flows and clustering addresses.",
+   "does_not": "Lacks Chainalysis's proprietary attribution labels; clustering heuristics can mislead.",
+   "inputs": [
+    "wallet"
+   ],
+   "outputs": [
+    "transaction graph",
+    "clusters",
+    "flows"
+   ],
+   "creates": [
+    "wallet",
+    "org"
+   ],
+   "license": "see repo",
+   "repo": "https://github.com/graphsense",
+   "install": "Docker self-host (platform + data ingestion)",
+   "binary": "graphsense",
+   "command_template": null,
+   "launch_note": "Docker platform; ingest chain data, then trace addresses in the web UI/API.",
+   "api_key": false,
+   "api_key_note": "No API key required.",
+   "opsec": "Self-hosted on public chain data; heavy storage/compute for full nodes.",
+   "risk": "passive",
+   "health": "cataloged",
+   "last_verified": null
+  },
+  {
+   "id": "autopsy",
+   "name": "Autopsy",
+   "division": "forensics",
+   "replaces": "EnCase / FTK forensic suites",
+   "closeness": 4,
+   "description": "Graphical digital-forensics platform: disk-image analysis, keyword search, timelines, artifact extraction.",
+   "does_not": "Does not do mobile extraction like Cellebrite; some modules are commercial add-ons.",
+   "inputs": [
+    "file"
+   ],
+   "outputs": [
+    "artifacts",
+    "timeline",
+    "keyword hits"
+   ],
+   "creates": [
+    "file",
+    "person",
+    "location"
+   ],
+   "license": "Apache-2.0",
+   "repo": "https://github.com/sleuthkit/autopsy",
+   "install": "Installer (Windows/Linux)",
+   "binary": "autopsy",
+   "command_template": null,
+   "launch_note": "Desktop GUI: create case, add disk image/data source, run ingest modules.",
+   "api_key": false,
+   "api_key_note": "No API key required.",
+   "opsec": "Fully local analysis of acquired images.",
+   "risk": "passive",
+   "health": "cataloged",
+   "last_verified": null
+  },
+  {
+   "id": "sleuthkit",
+   "name": "The Sleuth Kit",
+   "division": "forensics",
+   "replaces": "EnCase (CLI subset)",
+   "closeness": 4,
+   "description": "Command-line forensic toolkit for file-system and volume analysis of disk images.",
+   "does_not": "Does not provide Autopsy's GUI/reporting layer by itself.",
+   "inputs": [
+    "file"
+   ],
+   "outputs": [
+    "file listings",
+    "deleted files",
+    "metadata"
+   ],
+   "creates": [
+    "file"
+   ],
+   "license": "IBM Public License / GPL (see repo)",
+   "repo": "https://github.com/sleuthkit/sleuthkit",
+   "install": "OS package / build from source",
+   "binary": "fls",
+   "command_template": [
+    "fls",
+    "-r",
+    "{target}"
+   ],
+   "launch_note": null,
+   "api_key": false,
+   "api_key_note": "No API key required.",
+   "opsec": "Fully local.",
+   "risk": "passive",
+   "health": "cataloged",
+   "last_verified": null
+  },
+  {
+   "id": "aleapp",
+   "name": "ALEAPP",
+   "division": "forensics",
+   "replaces": "Cellebrite Physical Analyzer (Android subset)",
+   "closeness": 4,
+   "description": "Parses Android forensic extractions into readable reports of app artifacts, messages and locations.",
+   "does_not": "Does not perform the extraction itself; needs an existing Android dump.",
+   "inputs": [
+    "file"
+   ],
+   "outputs": [
+    "app artifacts",
+    "messages",
+    "locations",
+    "HTML report"
+   ],
+   "creates": [
+    "person",
+    "location",
+    "file"
+   ],
+   "license": "Apache-2.0",
+   "repo": "https://github.com/abrignoni/ALEAPP",
+   "install": "git clone; python aleapp.py",
+   "binary": "aleapp",
+   "command_template": [
+    "python",
+    "aleapp.py",
+    "-t",
+    "fs",
+    "-i",
+    "{target}",
+    "-o",
+    "output"
+   ],
+   "launch_note": null,
+   "api_key": false,
+   "api_key_note": "No API key required.",
+   "opsec": "Fully local.",
+   "risk": "passive",
+   "health": "cataloged",
+   "last_verified": null
+  },
+  {
+   "id": "ileapp",
+   "name": "iLEAPP",
+   "division": "forensics",
+   "replaces": "Cellebrite Physical Analyzer (iOS subset)",
+   "closeness": 4,
+   "description": "Parses iOS forensic extractions/backups into artifact reports (messages, health, locations, app data).",
+   "does_not": "Does not extract from a locked iPhone; needs an existing backup/extraction.",
+   "inputs": [
+    "file"
+   ],
+   "outputs": [
+    "app artifacts",
+    "messages",
+    "locations",
+    "HTML report"
+   ],
+   "creates": [
+    "person",
+    "location",
+    "file"
+   ],
+   "license": "see repo",
+   "repo": "https://github.com/abrignoni/iLEAPP",
+   "install": "git clone; python ileapp.py",
+   "binary": "ileapp",
+   "command_template": [
+    "python",
+    "ileapp.py",
+    "-t",
+    "fs",
+    "-i",
+    "{target}",
+    "-o",
+    "output"
+   ],
+   "launch_note": null,
+   "api_key": false,
+   "api_key_note": "No API key required.",
+   "opsec": "Fully local.",
+   "risk": "passive",
+   "health": "cataloged",
+   "last_verified": null
+  },
+  {
+   "id": "mvt",
+   "name": "MVT (Mobile Verification Toolkit)",
+   "division": "forensics",
+   "replaces": "Commercial spyware-detection services",
+   "closeness": 4,
+   "description": "Amnesty International toolkit to check Android/iOS devices and backups for spyware indicators (e.g. Pegasus IOCs).",
+   "does_not": "Does not prove a device is clean; only matches known indicators.",
+   "inputs": [
+    "file",
+    "host"
+   ],
+   "outputs": [
+    "IOC matches",
+    "artifact dumps"
+   ],
+   "creates": [
+    "file",
+    "hash"
+   ],
+   "license": "GPL-3.0",
+   "repo": "https://github.com/mvt-project/mvt",
+   "install": "pip install mvt",
+   "binary": "mvt-android",
+   "command_template": [
+    "mvt-android",
+    "check-backup",
+    "{target}"
+   ],
+   "launch_note": null,
+   "api_key": false,
+   "api_key_note": "No API key required.",
+   "opsec": "Local analysis; device checks need physical/USB access with owner consent.",
+   "risk": "passive",
+   "health": "cataloged",
+   "last_verified": null
+  },
+  {
+   "id": "velociraptor",
+   "name": "Velociraptor",
+   "division": "forensics",
+   "replaces": "CrowdStrike Falcon (DFIR/hunting subset)",
+   "closeness": 4,
+   "description": "Endpoint visibility and DFIR platform: hunt artifacts across fleets with VQL queries.",
+   "does_not": "Does not replace a full EDR's prevention stack; requires deploying clients.",
+   "inputs": [
+    "host",
+    "network",
+    "file"
+   ],
+   "outputs": [
+    "endpoint artifacts",
+    "hunt results"
+   ],
+   "creates": [
+    "host",
+    "file",
+    "hash"
+   ],
+   "license": "AGPL-3.0",
+   "repo": "https://github.com/Velocidex/velociraptor",
+   "install": "Single binary server + clients",
+   "binary": "velociraptor",
+   "command_template": null,
+   "launch_note": "Run server binary, deploy clients to authorized endpoints, hunt via web UI/VQL.",
+   "api_key": false,
+   "api_key_note": "No API key required.",
+   "opsec": "Clients you deploy report to your server; only deploy on systems you own/are authorized for.",
+   "risk": "active",
+   "health": "cataloged",
+   "last_verified": null
+  },
+  {
+   "id": "osquery",
+   "name": "osquery",
+   "division": "forensics",
+   "replaces": "Commercial endpoint telemetry agents",
+   "closeness": 4,
+   "description": "Exposes OS state as SQL tables (processes, sockets, users, packages) for hunting and compliance.",
+   "does_not": "Does not block threats; it is telemetry/query, not prevention.",
+   "inputs": [
+    "host"
+   ],
+   "outputs": [
+    "process/socket/user tables"
+   ],
+   "creates": [
+    "host",
+    "file",
+    "hash"
+   ],
+   "license": "Apache-2.0",
+   "repo": "https://github.com/osquery/osquery",
+   "install": "OS package / installer",
+   "binary": "osqueryi",
+   "command_template": [
+    "osqueryi",
+    "--json",
+    "SELECT * FROM listening_ports;"
+   ],
+   "launch_note": null,
+   "api_key": false,
+   "api_key_note": "No API key required.",
+   "opsec": "Local queries; fleet use needs a manager (e.g. FleetDM).",
+   "risk": "passive",
+   "health": "cataloged",
+   "last_verified": null
+  },
+  {
+   "id": "zeek",
+   "name": "Zeek",
+   "division": "network-soc",
+   "replaces": "Darktrace / commercial NDR (log subset)",
+   "closeness": 4,
+   "description": "Network security monitor producing rich protocol logs (conn, dns, http, ssl, files) from traffic.",
+   "does_not": "Does not block traffic or provide a polished analyst UI by itself.",
+   "inputs": [
+    "network",
+    "file"
+   ],
+   "outputs": [
+    "protocol logs",
+    "file hashes",
+    "certificates"
+   ],
+   "creates": [
+    "ip",
+    "domain",
+    "hash",
+    "host"
+   ],
+   "license": "BSD-3-Clause",
+   "repo": "https://github.com/zeek/zeek",
+   "install": "OS package / build from source",
+   "binary": "zeek",
+   "command_template": [
+    "zeek",
+    "-r",
+    "{target}"
+   ],
+   "launch_note": null,
+   "api_key": false,
+   "api_key_note": "No API key required.",
+   "opsec": "Passive tap/SPAN or pcap analysis; no target contact.",
+   "risk": "passive",
+   "health": "cataloged",
+   "last_verified": null
+  },
+  {
+   "id": "suricata",
+   "name": "Suricata",
+   "division": "network-soc",
+   "replaces": "Commercial IDS/IPS appliances",
+   "closeness": 4,
+   "description": "High-performance IDS/IPS and network security monitoring with Emerging Threats-style rules.",
+   "does_not": "Does not replace endpoint detection; rule tuning is on you.",
+   "inputs": [
+    "network",
+    "file"
+   ],
+   "outputs": [
+    "alerts",
+    "EVE JSON logs",
+    "protocol metadata"
+   ],
+   "creates": [
+    "ip",
+    "domain",
+    "hash"
+   ],
+   "license": "GPL-2.0",
+   "repo": "https://github.com/OISF/suricata",
+   "install": "OS package",
+   "binary": "suricata",
+   "command_template": [
+    "suricata",
+    "-r",
+    "{target}",
+    "-l",
+    "output"
+   ],
+   "launch_note": null,
+   "api_key": false,
+   "api_key_note": "No API key required.",
+   "opsec": "Passive in IDS/pcap mode; IPS mode can block traffic.",
+   "risk": "passive",
+   "health": "cataloged",
+   "last_verified": null
+  },
+  {
+   "id": "arkime",
+   "name": "Arkime",
+   "division": "network-soc",
+   "replaces": "Commercial packet-capture platforms",
+   "closeness": 4,
+   "description": "Large-scale packet capture indexing and session search with a web UI.",
+   "does_not": "Does not detect threats by itself; storage-hungry at scale.",
+   "inputs": [
+    "network",
+    "ip",
+    "domain"
+   ],
+   "outputs": [
+    "sessions",
+    "pcap retrieval",
+    "SPI data"
+   ],
+   "creates": [
+    "ip",
+    "domain",
+    "host"
+   ],
+   "license": "Apache-2.0",
+   "repo": "https://github.com/arkime/arkime",
+   "install": "Docker / package install",
+   "binary": "arkime",
+   "command_template": null,
+   "launch_note": "Capture + viewer services; search sessions in web UI, export pcap.",
+   "api_key": false,
+   "api_key_note": "No API key required.",
+   "opsec": "Passive capture on networks you operate.",
+   "risk": "passive",
+   "health": "cataloged",
+   "last_verified": null
+  },
+  {
+   "id": "wazuh",
+   "name": "Wazuh",
+   "division": "network-soc",
+   "replaces": "Splunk / commercial SIEM-XDR",
+   "closeness": 4,
+   "description": "Open SIEM/XDR: log analysis, file-integrity monitoring, vulnerability detection and compliance.",
+   "does_not": "Does not match Splunk's app ecosystem; scaling/tuning is hands-on.",
+   "inputs": [
+    "host",
+    "network",
+    "file"
+   ],
+   "outputs": [
+    "alerts",
+    "FIM events",
+    "vulnerability findings"
+   ],
+   "creates": [
+    "host",
+    "ip",
+    "hash"
+   ],
+   "license": "GPL-2.0",
+   "repo": "https://github.com/wazuh/wazuh",
+   "install": "Docker / package install (manager + agents)",
+   "binary": "wazuh",
+   "command_template": null,
+   "launch_note": "Deploy manager/indexer/dashboard, enroll agents, triage alerts in dashboard.",
+   "api_key": false,
+   "api_key_note": "No API key required.",
+   "opsec": "Agents on systems you manage report to your manager.",
+   "risk": "passive",
+   "health": "cataloged",
+   "last_verified": null
+  },
+  {
+   "id": "shuffle",
+   "name": "Shuffle",
+   "division": "network-soc",
+   "replaces": "Palo Alto XSOAR / Splunk SOAR",
+   "closeness": 3,
+   "description": "Open SOAR automation: visual workflows connecting security tools via apps/APIs.",
+   "does_not": "Does not provide intel or detection itself; app quality varies.",
+   "inputs": [
+    "hash",
+    "ip",
+    "domain",
+    "url",
+    "email"
+   ],
+   "outputs": [
+    "workflow runs",
+    "enrichment results"
+   ],
+   "creates": [
+    "hash",
+    "ip",
+    "domain"
+   ],
+   "license": "see repo",
+   "repo": "https://github.com/Shuffle/Shuffle",
+   "install": "Docker Compose self-host",
+   "binary": "shuffle",
+   "command_template": null,
+   "launch_note": "Docker service; build workflows in web UI, trigger via webhook/API.",
+   "api_key": true,
+   "api_key_note": "Connected apps use their own API keys.",
+   "opsec": "Self-hosted; workflows call the external APIs you configure.",
+   "risk": "passive",
+   "health": "cataloged",
+   "last_verified": null
+  },
+  {
+   "id": "sliver",
+   "name": "Sliver",
+   "division": "red-team",
+   "replaces": "Cobalt Strike",
+   "closeness": 4,
+   "description": "Open-source C2 framework with multiplayer server, implants for Windows/Linux/macOS and mTLS/WireGuard/DNS/HTTP(S) transports.",
+   "does_not": "Lacks Cobalt Strike's commercial support/ecosystem; detection signatures exist for default profiles.",
+   "inputs": [
+    "host",
+    "network"
+   ],
+   "outputs": [
+    "C2 sessions",
+    "task results"
+   ],
+   "creates": [
+    "host",
+    "ip"
+   ],
+   "license": "GPL-3.0",
+   "repo": "https://github.com/BishopFox/sliver",
+   "install": "Release binary (server + client)",
+   "binary": "sliver",
+   "command_template": null,
+   "launch_note": "Authorized engagements only: start sliver-server, connect with sliver client console, generate implants per rules of engagement.",
+   "api_key": false,
+   "api_key_note": "No API key required.",
+   "opsec": "Offensive tool for authorized engagements only; activity is visible to defenders and must stay inside written scope/rules of engagement.",
+   "risk": "offensive",
+   "health": "cataloged",
+   "last_verified": null
+  },
+  {
+   "id": "mythic",
+   "name": "Mythic",
+   "division": "red-team",
+   "replaces": "Cobalt Strike / Brute Ratel",
+   "closeness": 4,
+   "description": "Modular C2 platform with pluggable agents and C2 profiles, strong collaboration/reporting UI.",
+   "does_not": "Agents/profiles are community modules of varying maturity.",
+   "inputs": [
+    "host",
+    "network"
+   ],
+   "outputs": [
+    "C2 callbacks",
+    "task results",
+    "artifacts"
+   ],
+   "creates": [
+    "host",
+    "ip"
+   ],
+   "license": "see repo",
+   "repo": "https://github.com/its-a-feature/Mythic",
+   "install": "Docker (mythic-cli) self-host",
+   "binary": "mythic",
+   "command_template": null,
+   "launch_note": "Authorized engagements only: install via mythic-cli, add agent/profile containers, operate from web UI.",
+   "api_key": false,
+   "api_key_note": "No API key required.",
+   "opsec": "Offensive tool for authorized engagements only; activity is visible to defenders and must stay inside written scope/rules of engagement.",
+   "risk": "offensive",
+   "health": "cataloged",
+   "last_verified": null
+  },
+  {
+   "id": "caldera",
+   "name": "MITRE CALDERA",
+   "division": "red-team",
+   "replaces": "Commercial adversary-emulation platforms",
+   "closeness": 3,
+   "description": "Automated adversary emulation mapped to MITRE ATT&CK with agents and operation planning.",
+   "does_not": "Emulation fidelity is below a human red team; not a stealth C2 for live ops.",
+   "inputs": [
+    "host",
+    "network"
+   ],
+   "outputs": [
+    "operation reports",
+    "ability results"
+   ],
+   "creates": [
+    "host"
+   ],
+   "license": "Apache-2.0",
+   "repo": "https://github.com/mitre/caldera",
+   "install": "git clone; python server.py",
+   "binary": "caldera",
+   "command_template": null,
+   "launch_note": "Lab/authorized use: start server, deploy sandcat agent to test hosts, run operations from web UI.",
+   "api_key": false,
+   "api_key_note": "No API key required.",
+   "opsec": "Offensive tool for authorized engagements only; activity is visible to defenders and must stay inside written scope/rules of engagement.",
+   "risk": "offensive",
+   "health": "cataloged",
+   "last_verified": null
+  },
+  {
+   "id": "bloodhound-ce",
+   "name": "BloodHound Community Edition",
+   "division": "red-team",
+   "replaces": "Commercial AD attack-path tools (e.g. SpecterOps enterprise)",
+   "closeness": 5,
+   "description": "Maps Active Directory attack paths from collector data so defenders/red teams can find routes to Domain Admin.",
+   "does_not": "Does not collect data itself (needs SharpHound/AzureHound) or exploit paths.",
+   "inputs": [
+    "org",
+    "host",
+    "network"
+   ],
+   "outputs": [
+    "attack paths",
+    "principals",
+    "relationships"
+   ],
+   "creates": [
+    "person",
+    "host",
+    "org"
+   ],
+   "license": "Apache-2.0",
+   "repo": "https://github.com/SpecterOps/BloodHound",
+   "install": "Docker Compose self-host",
+   "binary": "bloodhound",
+   "command_template": null,
+   "launch_note": "Docker service; ingest SharpHound/AzureHound collection from an authorized AD assessment, analyze paths in web UI.",
+   "api_key": false,
+   "api_key_note": "No API key required.",
+   "opsec": "Offensive tool for authorized engagements only; activity is visible to defenders and must stay inside written scope/rules of engagement. Collection touches domain controllers; get explicit authorization.",
+   "risk": "offensive",
+   "health": "cataloged",
+   "last_verified": null
+  },
+  {
+   "id": "netexec",
+   "name": "NetExec",
+   "division": "red-team",
+   "replaces": "Commercial AD/network exploitation suites",
+   "closeness": 4,
+   "description": "Network service exploitation/enumeration tool for SMB, WinRM, LDAP, MSSQL and more (successor to CrackMapExec).",
+   "does_not": "Does not replace BloodHound path analysis or a C2 framework.",
+   "inputs": [
+    "host",
+    "network",
+    "ip"
+   ],
+   "outputs": [
+    "share/session enumeration",
+    "auth results",
+    "host info"
+   ],
+   "creates": [
+    "host",
+    "person"
+   ],
+   "license": "see repo",
+   "repo": "https://github.com/Pennyw0rth/NetExec",
+   "install": "pip install netexec / release binary",
+   "binary": "nxc",
+   "command_template": null,
+   "launch_note": "Authorized assessments only: run nxc <protocol> against in-scope hosts from the CLI; see nxc --help.",
+   "api_key": false,
+   "api_key_note": "No API key required.",
+   "opsec": "Offensive tool for authorized engagements only; activity is visible to defenders and must stay inside written scope/rules of engagement.",
+   "risk": "offensive",
+   "health": "cataloged",
+   "last_verified": null
+  },
+  {
+   "id": "impacket",
+   "name": "Impacket",
+   "division": "red-team",
+   "replaces": "Commercial AD protocol toolkits",
+   "closeness": 4,
+   "description": "Python library and example tools implementing SMB, Kerberos, LDAP, MS-RPC and other Windows protocols for AD assessments.",
+   "does_not": "Library, not a guided platform; misuse is easy to detect in logs.",
+   "inputs": [
+    "host",
+    "network",
+    "domain"
+   ],
+   "outputs": [
+    "protocol interactions",
+    "ticket/service data"
+   ],
+   "creates": [
+    "host",
+    "person"
+   ],
+   "license": "see repo (Apache-style)",
+   "repo": "https://github.com/fortra/impacket",
+   "install": "pip install impacket",
+   "binary": "impacket",
+   "command_template": null,
+   "launch_note": "Authorized assessments only: use the example scripts for the protocol under test; see each script's -h.",
+   "api_key": false,
+   "api_key_note": "No API key required.",
+   "opsec": "Offensive tool for authorized engagements only; activity is visible to defenders and must stay inside written scope/rules of engagement.",
+   "risk": "offensive",
+   "health": "cataloged",
+   "last_verified": null
+  },
+  {
+   "id": "responder",
+   "name": "Responder",
+   "division": "red-team",
+   "replaces": "Commercial LLMNR/NBT-NS poisoning tools",
+   "closeness": 4,
+   "description": "LLMNR/NBT-NS/mDNS poisoner and rogue authentication server for internal network assessments.",
+   "does_not": "Highly visible on a LAN and can disrupt name resolution; lab/authorized use only.",
+   "inputs": [
+    "network"
+   ],
+   "outputs": [
+    "captured authentication hashes",
+    "poisoned requests"
+   ],
+   "creates": [
+    "host",
+    "person",
+    "hash"
+   ],
+   "license": "GPL-3.0",
+   "repo": "https://github.com/lgandx/Responder",
+   "install": "git clone; run Responder.py",
+   "binary": "responder",
+   "command_template": null,
+   "launch_note": "Authorized internal assessments only: run on the assessment interface per rules of engagement; see Responder.py -h.",
+   "api_key": false,
+   "api_key_note": "No API key required.",
+   "opsec": "Offensive tool for authorized engagements only; activity is visible to defenders and must stay inside written scope/rules of engagement. Broadcast poisoning affects the whole segment.",
+   "risk": "offensive",
+   "health": "cataloged",
+   "last_verified": null
+  },
+  {
+   "id": "metasploit",
+   "name": "Metasploit Framework",
+   "division": "red-team",
+   "replaces": "Cobalt Strike (exploitation subset) / commercial exploit frameworks",
+   "closeness": 4,
+   "description": "Exploitation framework with thousands of modules for vulnerabilities, payloads, post-exploitation and auxiliary scanning.",
+   "does_not": "Community edition lacks Metasploit Pro automation/reporting; modules vary in reliability.",
+   "inputs": [
+    "host",
+    "ip",
+    "url",
+    "network"
+   ],
+   "outputs": [
+    "sessions",
+    "module results",
+    "loot metadata"
+   ],
+   "creates": [
+    "host",
+    "ip"
+   ],
+   "license": "BSD-3-Clause",
+   "repo": "https://github.com/rapid7/metasploit-framework",
+   "install": "Installer / OS package",
+   "binary": "msfconsole",
+   "command_template": null,
+   "launch_note": "Authorized testing only: launch msfconsole, select modules for in-scope targets, follow rules of engagement.",
+   "api_key": false,
+   "api_key_note": "No API key required.",
+   "opsec": "Offensive tool for authorized engagements only; activity is visible to defenders and must stay inside written scope/rules of engagement.",
+   "risk": "offensive",
+   "health": "cataloged",
+   "last_verified": null
+  },
+  {
+   "id": "zap",
+   "name": "OWASP ZAP",
+   "division": "red-team",
+   "replaces": "Burp Suite Professional",
+   "closeness": 3,
+   "description": "Web application security scanner/proxy with spidering, active/passive scanning and automation APIs.",
+   "does_not": "Less polished than Burp Pro for manual testing; active scans can alter application data.",
+   "inputs": [
+    "url"
+   ],
+   "outputs": [
+    "alerts",
+    "spidered endpoints",
+    "scan reports"
+   ],
+   "creates": [
+    "url",
+    "host"
+   ],
+   "license": "Apache-2.0",
+   "repo": "https://github.com/zaproxy/zaproxy",
+   "install": "Installer / Docker",
+   "binary": "zap.sh",
+   "command_template": [
+    "zap.sh",
+    "-cmd",
+    "-quickurl",
+    "{target}"
+   ],
+   "launch_note": null,
+   "api_key": false,
+   "api_key_note": "No API key required.",
+   "opsec": "Contacts the target directly; your source IP is visible in target logs unless routed through an authorized proxy/VPN. Respect rate limits and scope. Active scan sends attack payloads; authorized targets only.",
+   "risk": "active",
+   "health": "cataloged",
+   "last_verified": null
+  },
+  {
+   "id": "sqlmap",
+   "name": "sqlmap",
+   "division": "red-team",
+   "replaces": "Commercial SQL-injection tools",
+   "closeness": 5,
+   "description": "Automated SQL injection detection and exploitation for authorized web assessments.",
+   "does_not": "Only covers SQL injection; aggressive options can damage data or lock accounts.",
+   "inputs": [
+    "url"
+   ],
+   "outputs": [
+    "injection findings",
+    "database metadata"
+   ],
+   "creates": [
+    "url",
+    "host"
+   ],
+   "license": "GPL-2.0",
+   "repo": "https://github.com/sqlmapproject/sqlmap",
+   "install": "pip install sqlmap / git clone",
+   "binary": "sqlmap",
+   "command_template": null,
+   "launch_note": "Authorized assessments only: point sqlmap at in-scope URLs per rules of engagement; see sqlmap -h.",
+   "api_key": false,
+   "api_key_note": "No API key required.",
+   "opsec": "Offensive tool for authorized engagements only; activity is visible to defenders and must stay inside written scope/rules of engagement.",
+   "risk": "offensive",
+   "health": "cataloged",
+   "last_verified": null
+  },
+  {
+   "id": "atomic-red-team",
+   "name": "Atomic Red Team",
+   "division": "red-team",
+   "replaces": "Commercial breach-and-attack simulation",
+   "closeness": 3,
+   "description": "Library of small, ATT&CK-mapped tests to validate detections on endpoints you control.",
+   "does_not": "Tests are atomic, not full intrusion chains; some tests modify the host.",
+   "inputs": [
+    "host"
+   ],
+   "outputs": [
+    "test execution results",
+    "detection validation"
+   ],
+   "creates": [
+    "host"
+   ],
+   "license": "MIT",
+   "repo": "https://github.com/redcanaryco/atomic-red-team",
+   "install": "git clone; Invoke-AtomicTest (PowerShell)",
+   "binary": "Invoke-AtomicTest",
+   "command_template": null,
+   "launch_note": "Authorized detection testing: pick ATT&CK technique tests, run with Invoke-AtomicTest, then run cleanup.",
+   "api_key": false,
+   "api_key_note": "No API key required.",
+   "opsec": "Offensive tool for authorized engagements only; activity is visible to defenders and must stay inside written scope/rules of engagement. Run only on lab/authorized endpoints with cleanup.",
+   "risk": "offensive",
+   "health": "cataloged",
+   "last_verified": null
+  },
+  {
+   "id": "google-lens",
+   "name": "Google Lens",
+   "division": "geo-imagery",
+   "replaces": "Clearview-style visual search (general)",
+   "closeness": 4,
+   "description": "Best general reverse image search: objects, products, places, text, similar images. Free with a Google account session.",
+   "does_not": "No face identification of private people; results are visual matches, not identity proof.",
+   "inputs": [
+    "image",
+    "url"
+   ],
+   "outputs": [
+    "similar images",
+    "identified objects/places",
+    "source pages"
+   ],
+   "creates": [
+    "url",
+    "location"
+   ],
+   "license": "web service (not open source)",
+   "repo": "https://lens.google.com/",
+   "install": "Web service, no install",
+   "binary": null,
+   "command_template": null,
+   "launch_note": "Open from the image module pivot links, or paste/upload the image there.",
+   "api_key": false,
+   "api_key_note": "",
+   "opsec": "Uploading sends the image to Google. Use a URL pivot to avoid re-uploading the file.",
+   "risk": "passive",
+   "health": "cataloged",
+   "last_verified": null
+  },
+  {
+   "id": "yandex-images",
+   "name": "Yandex Images",
+   "division": "geo-imagery",
+   "replaces": "TinEye/Google Lens alternative",
+   "closeness": 4,
+   "description": "Often the strongest for faces, places and Eastern-European sources; shows similar images and source sites with sizes.",
+   "does_not": "Results skew to indexed web; no guarantee a match is the same person/place.",
+   "inputs": [
+    "image",
+    "url"
+   ],
+   "outputs": [
+    "similar images",
+    "source pages",
+    "image sizes"
+   ],
+   "creates": [
+    "url",
+    "person"
+   ],
+   "license": "web service (not open source)",
+   "repo": "https://yandex.com/images/",
+   "install": "Web service, no install",
+   "binary": null,
+   "command_template": null,
+   "launch_note": "Open from the image module pivot links, or paste/upload the image there.",
+   "api_key": false,
+   "api_key_note": "",
+   "opsec": "Image/URL goes to Yandex (Russia). Consider what you upload.",
+   "risk": "passive",
+   "health": "cataloged",
+   "last_verified": null
+  },
+  {
+   "id": "bing-visual-search",
+   "name": "Bing Visual Search",
+   "division": "geo-imagery",
+   "replaces": "Google Lens alternative",
+   "closeness": 3,
+   "description": "Microsoft visual search: similar images, related content, product and landmark matches. Free.",
+   "does_not": "Weaker index than Google/Yandex for obscure images.",
+   "inputs": [
+    "image",
+    "url"
+   ],
+   "outputs": [
+    "similar images",
+    "related pages"
+   ],
+   "creates": [
+    "url",
+    "location"
+   ],
+   "license": "web service (not open source)",
+   "repo": "https://www.bing.com/images/",
+   "install": "Web service, no install",
+   "binary": null,
+   "command_template": null,
+   "launch_note": "Open from the image module pivot links, or paste/upload the image there.",
+   "api_key": false,
+   "api_key_note": "",
+   "opsec": "Image/URL goes to Microsoft.",
+   "risk": "passive",
+   "health": "cataloged",
+   "last_verified": null
+  },
+  {
+   "id": "tineye",
+   "name": "TinEye",
+   "division": "geo-imagery",
+   "replaces": "image provenance tracking",
+   "closeness": 3,
+   "description": "Finds exact/near-duplicate copies and earliest indexed appearance \u2014 provenance and stolen-photo checks. Free tier limited searches.",
+   "does_not": "Weak at similar-but-different images; small index vs Google.",
+   "inputs": [
+    "image",
+    "url"
+   ],
+   "outputs": [
+    "matching copies",
+    "earliest appearance",
+    "source pages"
+   ],
+   "creates": [
+    "url"
+   ],
+   "license": "web service (not open source)",
+   "repo": "https://tineye.com/",
+   "install": "Web service, no install",
+   "binary": null,
+   "command_template": null,
+   "launch_note": "Open from the image module pivot links, or paste/upload the image there.",
+   "api_key": false,
+   "api_key_note": "",
+   "opsec": "Image/URL goes to TinEye; free tier has daily limits.",
+   "risk": "passive",
+   "health": "cataloged",
+   "last_verified": null
+  },
+  {
+   "id": "lenso-ai",
+   "name": "Lenso.ai",
+   "division": "geo-imagery",
+   "replaces": "PimEyes-style face/visual search",
+   "closeness": 3,
+   "description": "AI reverse image search with face, place, duplicate and similar categories. Free tier with limits.",
+   "does_not": "Full results and face search depth sit behind paid tiers; free tier still useful.",
+   "inputs": [
+    "image",
+    "url"
+   ],
+   "outputs": [
+    "similar images",
+    "face matches",
+    "place matches"
+   ],
+   "creates": [
+    "url",
+    "person"
+   ],
+   "license": "web service (not open source)",
+   "repo": "https://lenso.ai/",
+   "install": "Web service, no install",
+   "binary": null,
+   "command_template": null,
+   "launch_note": "Open from the image module pivot links, or paste/upload the image there.",
+   "api_key": false,
+   "api_key_note": "",
+   "opsec": "Upload sends image to Lenso; face searches are sensitive \u2014 only use on images you have a lawful basis to investigate.",
+   "risk": "passive",
+   "health": "cataloged",
+   "last_verified": null
+  },
+  {
+   "id": "saucenao",
+   "name": "SauceNAO",
+   "division": "social-media",
+   "replaces": "anime/art source finder",
+   "closeness": 4,
+   "description": "Reverse search across anime/art databases (Pixiv, Danbooru, etc.) to find original artist/source. Free.",
+   "does_not": "Useless for real-world photos; art/illustration only.",
+   "inputs": [
+    "image",
+    "url"
+   ],
+   "outputs": [
+    "original source",
+    "artist"
+   ],
+   "creates": [
+    "url",
+    "username"
+   ],
+   "license": "web service (not open source)",
+   "repo": "https://saucenao.com/",
+   "install": "Web service, no install",
+   "binary": null,
+   "command_template": null,
+   "launch_note": "Open from the image module pivot links, or paste/upload the image there.",
+   "api_key": false,
+   "api_key_note": "",
+   "opsec": "Image/URL goes to SauceNAO.",
+   "risk": "passive",
+   "health": "cataloged",
+   "last_verified": null
+  },
+  {
+   "id": "trace-moe",
+   "name": "trace.moe",
+   "division": "social-media",
+   "replaces": "anime scene finder",
+   "closeness": 4,
+   "description": "Identifies anime title/episode/timestamp from a screenshot. Free, open API.",
+   "does_not": "Anime only; no real-world imagery.",
+   "inputs": [
+    "image",
+    "url"
+   ],
+   "outputs": [
+    "anime title",
+    "episode",
+    "timestamp"
+   ],
+   "creates": [
+    "url"
+   ],
+   "license": "web service (not open source)",
+   "repo": "https://trace.moe/",
+   "install": "Web service, no install",
+   "binary": null,
+   "command_template": null,
+   "launch_note": "Open from the image module pivot links, or paste/upload the image there.",
+   "api_key": false,
+   "api_key_note": "",
+   "opsec": "Image/URL goes to trace.moe.",
+   "risk": "passive",
+   "health": "cataloged",
+   "last_verified": null
+  },
+  {
+   "id": "pimeyes",
+   "name": "PimEyes",
+   "division": "identity",
+   "replaces": "Clearview AI (face search)",
+   "closeness": 3,
+   "description": "Reverse face search across the public web \u2014 the best-known Clearview alternative available to the public. Free search shows counts; full results paid.",
+   "does_not": "Paid wall for source links; matches are candidates, not identification. Legal/ethical limits apply \u2014 lawful basis required.",
+   "inputs": [
+    "image"
+   ],
+   "outputs": [
+    "face match candidates",
+    "source counts"
+   ],
+   "creates": [
+    "url",
+    "person"
+   ],
+   "license": "web service (not open source)",
+   "repo": "https://pimeyes.com/",
+   "install": "Web service, no install",
+   "binary": null,
+   "command_template": null,
+   "launch_note": "Open from the image module pivot links, or paste/upload the image there.",
+   "api_key": false,
+   "api_key_note": "",
+   "opsec": "Uploading a face to a third party is sensitive. Only with lawful basis; consider jurisdiction/consent.",
+   "risk": "active",
+   "health": "cataloged",
+   "last_verified": null
+  },
+  {
+   "id": "facecheck-id",
+   "name": "FaceCheck.ID",
+   "division": "identity",
+   "replaces": "Clearview AI (face search)",
+   "closeness": 3,
+   "description": "Reverse face lookup against social/web images with confidence scores. Limited free searches, then paid.",
+   "does_not": "Confidence is not identity; paid tiers gate depth.",
+   "inputs": [
+    "image"
+   ],
+   "outputs": [
+    "face match candidates",
+    "confidence scores"
+   ],
+   "creates": [
+    "url",
+    "person"
+   ],
+   "license": "web service (not open source)",
+   "repo": "https://facecheck.id/",
+   "install": "Web service, no install",
+   "binary": null,
+   "command_template": null,
+   "launch_note": "Open from the image module pivot links, or paste/upload the image there.",
+   "api_key": false,
+   "api_key_note": "",
+   "opsec": "Face upload to third party; lawful basis required.",
+   "risk": "active",
+   "health": "cataloged",
+   "last_verified": null
+  },
+  {
+   "id": "search4faces",
+   "name": "Search4Faces",
+   "division": "identity",
+   "replaces": "Clearview AI (face search)",
+   "closeness": 2,
+   "description": "Free reverse face search over VK/OK/TikTok-style profile photos; strong for Russian-language sources.",
+   "does_not": "Coverage is platform-limited; results need manual verification.",
+   "inputs": [
+    "image"
+   ],
+   "outputs": [
+    "profile photo matches"
+   ],
+   "creates": [
+    "url",
+    "username",
+    "person"
+   ],
+   "license": "web service (not open source)",
+   "repo": "https://search4faces.com/",
+   "install": "Web service, no install",
+   "binary": null,
+   "command_template": null,
+   "launch_note": "Open from the image module pivot links, or paste/upload the image there.",
+   "api_key": false,
+   "api_key_note": "",
+   "opsec": "Face upload to third party; lawful basis required.",
+   "risk": "active",
+   "health": "cataloged",
+   "last_verified": null
+  },
+  {
+   "id": "suncalc",
+   "name": "SunCalc",
+   "division": "geo-imagery",
+   "replaces": "shadow/chronolocation analysis",
+   "closeness": 4,
+   "description": "Sun position, shadow direction/length, sunrise/sunset for any coordinates + date/time \u2014 chronolocation from shadows in photos. Free.",
+   "does_not": "Needs a location hypothesis and visible shadows; gives consistency, not proof.",
+   "inputs": [
+    "location"
+   ],
+   "outputs": [
+    "sun azimuth",
+    "shadow direction",
+    "golden hour times"
+   ],
+   "creates": [
+    "location"
+   ],
+   "license": "web service (not open source)",
+   "repo": "https://www.suncalc.org/",
+   "install": "Web service, no install",
+   "binary": null,
+   "command_template": null,
+   "launch_note": "Open from the image module pivot links, or paste/upload the image there.",
+   "api_key": false,
+   "api_key_note": "",
+   "opsec": "Coordinates stay in the URL you open.",
+   "risk": "passive",
+   "health": "cataloged",
+   "last_verified": null
+  },
+  {
+   "id": "peakvisor",
+   "name": "PeakVisor",
+   "division": "geo-imagery",
+   "replaces": "terrain/peak identification",
+   "closeness": 3,
+   "description": "Identify mountain peaks and terrain from a viewpoint; 3D terrain for matching photo skylines. Free tier.",
+   "does_not": "Mountainous terrain only; full features paid/app.",
+   "inputs": [
+    "location",
+    "image"
+   ],
+   "outputs": [
+    "peak names",
+    "terrain views"
+   ],
+   "creates": [
+    "location"
+   ],
+   "license": "web service (not open source)",
+   "repo": "https://peakvisor.com/",
+   "install": "Web service, no install",
+   "binary": null,
+   "command_template": null,
+   "launch_note": "Open from the image module pivot links, or paste/upload the image there.",
+   "api_key": false,
+   "api_key_note": "",
+   "opsec": "Location queries go to PeakVisor.",
+   "risk": "passive",
+   "health": "cataloged",
+   "last_verified": null
+  },
+  {
+   "id": "mapillary",
+   "name": "Mapillary",
+   "division": "geo-imagery",
+   "replaces": "Google Street View alternative",
+   "closeness": 3,
+   "description": "Crowdsourced street-level imagery with map search \u2014 compare a photo against street views worldwide. Free (Meta).",
+   "does_not": "Coverage is patchy vs Street View; imagery dates vary.",
+   "inputs": [
+    "location"
+   ],
+   "outputs": [
+    "street-level photos",
+    "capture dates"
+   ],
+   "creates": [
+    "location",
+    "url"
+   ],
+   "license": "web service (not open source)",
+   "repo": "https://www.mapillary.com/",
+   "install": "Web service, no install",
+   "binary": null,
+   "command_template": null,
+   "launch_note": "Open from the image module pivot links, or paste/upload the image there.",
+   "api_key": false,
+   "api_key_note": "",
+   "opsec": "Map queries go to Meta/Mapillary.",
+   "risk": "passive",
+   "health": "cataloged",
+   "last_verified": null
+  },
+  {
+   "id": "sentinel-hub",
+   "name": "Sentinel Hub EO Browser",
+   "division": "geo-imagery",
+   "replaces": "Planet/Maxar satellite imagery",
+   "closeness": 3,
+   "description": "Free Copernicus Sentinel satellite imagery browser: recent multispectral views, change over time.",
+   "does_not": "10m resolution \u2014 no faces/plates; cloud cover and revisit gaps.",
+   "inputs": [
+    "location"
+   ],
+   "outputs": [
+    "satellite imagery",
+    "capture dates"
+   ],
+   "creates": [
+    "location"
+   ],
+   "license": "web service (not open source)",
+   "repo": "https://apps.sentinel-hub.com/eo-browser/",
+   "install": "Web service, no install",
+   "binary": null,
+   "command_template": null,
+   "launch_note": "Open from the image module pivot links, or paste/upload the image there.",
+   "api_key": false,
+   "api_key_note": "",
+   "opsec": "Location queries go to Sentinel Hub.",
+   "risk": "passive",
+   "health": "cataloged",
+   "last_verified": null
+  },
+  {
+   "id": "google-earth",
+   "name": "Google Earth",
+   "division": "geo-imagery",
+   "replaces": "satellite/3D terrain",
+   "closeness": 4,
+   "description": "Satellite imagery with historical timeline, 3D terrain/buildings \u2014 core geolocation comparison tool. Free.",
+   "does_not": "Imagery dates vary; some areas blurred/low-res.",
+   "inputs": [
+    "location"
+   ],
+   "outputs": [
+    "satellite imagery",
+    "historical imagery"
+   ],
+   "creates": [
+    "location"
+   ],
+   "license": "web service (not open source)",
+   "repo": "https://earth.google.com/",
+   "install": "Web service, no install",
+   "binary": null,
+   "command_template": null,
+   "launch_note": "Open from the image module pivot links, or paste/upload the image there.",
+   "api_key": false,
+   "api_key_note": "",
+   "opsec": "Location queries go to Google.",
+   "risk": "passive",
+   "health": "cataloged",
+   "last_verified": null
+  },
+  {
+   "id": "geoguessr",
+   "name": "GeoGuessr (practice)",
+   "division": "geo-imagery",
+   "replaces": "geolocation skill training",
+   "closeness": 2,
+   "description": "Street-view guessing game that builds real geolocation skill: vegetation, signage, plates, architecture cues.",
+   "does_not": "Training tool, not an investigation source.",
+   "inputs": [
+    "location"
+   ],
+   "outputs": [
+    "skill practice"
+   ],
+   "creates": [],
+   "license": "web service (not open source)",
+   "repo": "https://www.geoguessr.com/",
+   "install": "Web service, no install",
+   "binary": null,
+   "command_template": null,
+   "launch_note": "Open from the image module pivot links, or paste/upload the image there.",
+   "api_key": false,
+   "api_key_note": "",
+   "opsec": "Account-based service.",
+   "risk": "passive",
+   "health": "cataloged",
+   "last_verified": null
+  },
+  {
+   "id": "aha-music",
+   "name": "AHA Music",
+   "division": "geo-imagery",
+   "replaces": "Shazam / ACRCloud",
+   "closeness": 3,
+   "description": "Free reverse-audio search: file, humming, video link, mic. ACRCloud fingerprinting.",
+   "does_not": "Identify unknown speakers by voiceprint (no free public service does).",
+   "inputs": [
+    "audio"
+   ],
+   "outputs": [
+    "song/sample identification candidates"
+   ],
+   "creates": [],
+   "license": "proprietary service (free tier)",
+   "repo": "https://aha-music.com/",
+   "install": "web service",
+   "binary": null,
+   "command_template": null,
+   "launch_note": "Open the service and upload/play the clip.",
+   "api_key": false,
+   "api_note": "",
+   "opsec": "Clip is uploaded to a third party \u2014 consider what it contains.",
+   "risk": "passive",
+   "health": "cataloged",
+   "last_verified": null
+  },
+  {
+   "id": "audiotag",
+   "name": "AudioTag",
+   "division": "geo-imagery",
+   "replaces": "Shazam",
+   "closeness": 3,
+   "description": "Free upload-based music recognition for older/rare tracks.",
+   "does_not": "Identify unknown speakers by voiceprint (no free public service does).",
+   "inputs": [
+    "audio"
+   ],
+   "outputs": [
+    "song/sample identification candidates"
+   ],
+   "creates": [],
+   "license": "proprietary service (free tier)",
+   "repo": "https://audiotag.info/",
+   "install": "web service",
+   "binary": null,
+   "command_template": null,
+   "launch_note": "Open the service and upload/play the clip.",
+   "api_key": false,
+   "api_note": "",
+   "opsec": "Clip is uploaded to a third party \u2014 consider what it contains.",
+   "risk": "passive",
+   "health": "cataloged",
+   "last_verified": null
+  },
+  {
+   "id": "shazam",
+   "name": "Shazam",
+   "division": "geo-imagery",
+   "replaces": "\u2014",
+   "closeness": 3,
+   "description": "Free song identification from playing audio.",
+   "does_not": "Identify unknown speakers by voiceprint (no free public service does).",
+   "inputs": [
+    "audio"
+   ],
+   "outputs": [
+    "song/sample identification candidates"
+   ],
+   "creates": [],
+   "license": "proprietary service (free tier)",
+   "repo": "https://www.shazam.com/",
+   "install": "web service",
+   "binary": null,
+   "command_template": null,
+   "launch_note": "Open the service and upload/play the clip.",
+   "api_key": false,
+   "api_note": "",
+   "opsec": "Clip is uploaded to a third party \u2014 consider what it contains.",
+   "risk": "passive",
+   "health": "cataloged",
+   "last_verified": null
+  },
+  {
+   "id": "soundhound",
+   "name": "SoundHound",
+   "division": "geo-imagery",
+   "replaces": "Shazam",
+   "closeness": 3,
+   "description": "Free song ID including humming/singing search.",
+   "does_not": "Identify unknown speakers by voiceprint (no free public service does).",
+   "inputs": [
+    "audio"
+   ],
+   "outputs": [
+    "song/sample identification candidates"
+   ],
+   "creates": [],
+   "license": "proprietary service (free tier)",
+   "repo": "https://www.soundhound.com/",
+   "install": "web service",
+   "binary": null,
+   "command_template": null,
+   "launch_note": "Open the service and upload/play the clip.",
+   "api_key": false,
+   "api_note": "",
+   "opsec": "Clip is uploaded to a third party \u2014 consider what it contains.",
+   "risk": "passive",
+   "health": "cataloged",
+   "last_verified": null
+  },
+  {
+   "id": "whosampled",
+   "name": "WhoSampled",
+   "division": "geo-imagery",
+   "replaces": "\u2014",
+   "closeness": 3,
+   "description": "Find samples, covers and interpolations behind a track.",
+   "does_not": "Identify unknown speakers by voiceprint (no free public service does).",
+   "inputs": [
+    "audio"
+   ],
+   "outputs": [
+    "song/sample identification candidates"
+   ],
+   "creates": [],
+   "license": "proprietary service (free tier)",
+   "repo": "https://www.whosampled.com/",
+   "install": "web service",
+   "binary": null,
+   "command_template": null,
+   "launch_note": "Open the service and upload/play the clip.",
+   "api_key": false,
+   "api_note": "",
+   "opsec": "Clip is uploaded to a third party \u2014 consider what it contains.",
+   "risk": "passive",
+   "health": "cataloged",
+   "last_verified": null
+  },
+  {
+   "id": "pyannote-audio",
+   "name": "pyannote-audio",
+   "division": "geo-imagery",
+   "replaces": "Closed speaker-ID systems",
+   "closeness": 3,
+   "description": "Open-source speaker diarization/embedding toolkit for local speaker comparison against known samples.",
+   "does_not": "Identify unknown speakers by voiceprint (no free public service does).",
+   "inputs": [
+    "audio"
+   ],
+   "outputs": [
+    "song/sample identification candidates"
+   ],
+   "creates": [],
+   "license": "MIT",
+   "repo": "https://github.com/pyannote/pyannote-audio",
+   "install": "pip install pyannote.audio",
+   "binary": null,
+   "command_template": null,
+   "launch_note": "Open the service and upload/play the clip.",
+   "api_key": true,
+   "api_note": "Some pretrained models need a Hugging Face token.",
+   "opsec": "Clip is uploaded to a third party \u2014 consider what it contains.",
+   "risk": "passive",
+   "health": "cataloged",
+   "last_verified": null
+  }
+ ]
+}

@@ -1,0 +1,7 @@
+cases.db
+evidence_packs/
+tools/
+proxies.txt
+install.log
+install_choices.json
+__pycache__/

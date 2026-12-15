@@ -1,0 +1,1127 @@
+{
+ "terms": [
+  {
+   "term": "OSINT",
+   "definition": "Open-source intelligence: information collected from publicly available sources, analyzed to answer an intelligence question.",
+   "see_also": [
+    "passive reconnaissance",
+    "enumeration",
+    "provenance"
+   ]
+  },
+  {
+   "term": "entity",
+   "definition": "A thing tracked in an investigation graph, such as a person, username, domain, IP, wallet or location.",
+   "see_also": [
+    "graph node",
+    "pivot"
+   ]
+  },
+  {
+   "term": "graph node",
+   "definition": "The visual/record representation of one entity in a link chart.",
+   "see_also": [
+    "entity",
+    "edge",
+    "i2 link chart"
+   ]
+  },
+  {
+   "term": "edge",
+   "definition": "A relationship between two entities in a graph, ideally labeled with how they connect and the evidence for it.",
+   "see_also": [
+    "graph node",
+    "link analysis"
+   ]
+  },
+  {
+   "term": "pivot",
+   "definition": "Using one known identifier to discover related identifiers, e.g. email to username to other accounts.",
+   "see_also": [
+    "enumeration",
+    "correlation"
+   ]
+  },
+  {
+   "term": "provenance",
+   "definition": "The record of where a fact came from: source tool, time, query and raw evidence.",
+   "see_also": [
+    "chain of custody",
+    "confidence score"
+   ]
+  },
+  {
+   "term": "confidence score",
+   "definition": "A rating of how strongly evidence supports a claim, separating verified facts from guesses.",
+   "see_also": [
+    "provenance",
+    "false positive"
+   ]
+  },
+  {
+   "term": "enumeration",
+   "definition": "Systematically checking where an identifier exists, e.g. a username across many sites.",
+   "see_also": [
+    "username enumeration",
+    "attack surface"
+   ]
+  },
+  {
+   "term": "username enumeration",
+   "definition": "Checking which platforms have an account for a given username.",
+   "see_also": [
+    "enumeration",
+    "sock puppet"
+   ]
+  },
+  {
+   "term": "infostealer log",
+   "definition": "Data stolen by malware from an infected machine, often including saved credentials and cookies, traded in criminal markets.",
+   "see_also": [
+    "breach corpus",
+    "credential access"
+   ]
+  },
+  {
+   "term": "breach corpus",
+   "definition": "A collection of leaked account records from data breaches used to check exposure.",
+   "see_also": [
+    "infostealer log",
+    "h8mail"
+   ]
+  },
+  {
+   "term": "attack surface",
+   "definition": "Everything an organization exposes that could be attacked: domains, hosts, services, accounts and people.",
+   "see_also": [
+    "subdomain enumeration",
+    "port scan"
+   ]
+  },
+  {
+   "term": "subdomain enumeration",
+   "definition": "Discovering subdomains of a domain from DNS, certificates, public datasets or brute force.",
+   "see_also": [
+    "attack surface",
+    "DNS resolution"
+   ]
+  },
+  {
+   "term": "DNS resolution",
+   "definition": "Translating hostnames to IP addresses and querying DNS records such as MX, TXT and CNAME.",
+   "see_also": [
+    "subdomain enumeration"
+   ]
+  },
+  {
+   "term": "port scan",
+   "definition": "Probing a host to find open network ports and the services listening on them.",
+   "see_also": [
+    "banner grabbing",
+    "fingerprinting"
+   ]
+  },
+  {
+   "term": "banner grabbing",
+   "definition": "Reading the greeting/metadata a service returns to identify its software and version.",
+   "see_also": [
+    "Shodan banner",
+    "fingerprinting"
+   ]
+  },
+  {
+   "term": "Shodan banner",
+   "definition": "The service banner and metadata Shodan collected for an internet host; the free InternetDB API returns a thin slice of it.",
+   "see_also": [
+    "banner grabbing",
+    "attack surface"
+   ]
+  },
+  {
+   "term": "fingerprinting",
+   "definition": "Identifying software, technology stack or device type from observable characteristics.",
+   "see_also": [
+    "banner grabbing",
+    "port scan"
+   ]
+  },
+  {
+   "term": "vulnerability scanning",
+   "definition": "Automated checking of systems for known weaknesses, misconfigurations or missing patches.",
+   "see_also": [
+    "Nuclei template",
+    "false positive"
+   ]
+  },
+  {
+   "term": "Nuclei template",
+   "definition": "A YAML check Nuclei runs against a target to detect a specific vulnerability or exposure.",
+   "see_also": [
+    "vulnerability scanning"
+   ]
+  },
+  {
+   "term": "fuzzing",
+   "definition": "Sending many varied inputs to find hidden paths, parameters or crashes.",
+   "see_also": [
+    "directory brute forcing"
+   ]
+  },
+  {
+   "term": "directory brute forcing",
+   "definition": "Guessing web paths from a wordlist to find unlinked pages or files.",
+   "see_also": [
+    "fuzzing"
+   ]
+  },
+  {
+   "term": "link analysis",
+   "definition": "Studying relationships between entities to find connections, hubs and hidden structure.",
+   "see_also": [
+    "i2 link chart",
+    "graph node"
+   ]
+  },
+  {
+   "term": "Maltego transform",
+   "definition": "A Maltego plugin that takes an entity and returns related entities; in this suite, the equivalent is a tool adapter/pivot.",
+   "see_also": [
+    "pivot",
+    "link analysis"
+   ]
+  },
+  {
+   "term": "i2 link chart",
+   "definition": "IBM i2 Analyst's Notebook style relationship chart; here, the entity graph view.",
+   "see_also": [
+    "link analysis",
+    "graph node"
+   ]
+  },
+  {
+   "term": "Palantir Gotham",
+   "definition": "Palantir's closed intelligence platform for integrating and analyzing large datasets; open approximations include Aleph and OpenCTI for parts of the job.",
+   "see_also": [
+    "link analysis",
+    "case management"
+   ]
+  },
+  {
+   "term": "case management",
+   "definition": "Organizing an investigation's evidence, tasks, timeline and findings in one controlled workspace.",
+   "see_also": [
+    "chain of custody",
+    "TheHive"
+   ]
+  },
+  {
+   "term": "chain of custody",
+   "definition": "The documented handling history of evidence proving it was not altered.",
+   "see_also": [
+    "evidence hash",
+    "provenance"
+   ]
+  },
+  {
+   "term": "evidence hash",
+   "definition": "A cryptographic fingerprint (e.g. SHA-256) of a file proving its contents at collection time.",
+   "see_also": [
+    "chain of custody",
+    "hash"
+   ]
+  },
+  {
+   "term": "hash",
+   "definition": "A fixed-length fingerprint of data; also used for file identification and password-hash formats.",
+   "see_also": [
+    "evidence hash",
+    "IOC"
+   ]
+  },
+  {
+   "term": "timeline analysis",
+   "definition": "Ordering events by time to reconstruct what happened and spot correlations.",
+   "see_also": [
+    "case management"
+   ]
+  },
+  {
+   "term": "geolocation",
+   "definition": "Determining where a photo/video/event was located using landmarks, maps, shadows and metadata.",
+   "see_also": [
+    "chronolocation",
+    "EXIF",
+    "reverse image search"
+   ]
+  },
+  {
+   "term": "chronolocation",
+   "definition": "Determining when media was captured using shadows, weather, clocks and other time cues.",
+   "see_also": [
+    "geolocation"
+   ]
+  },
+  {
+   "term": "EXIF",
+   "definition": "Metadata embedded in photos (camera, time, sometimes GPS) readable with ExifTool.",
+   "see_also": [
+    "metadata",
+    "geolocation"
+   ]
+  },
+  {
+   "term": "metadata",
+   "definition": "Data about data: author, timestamps, device, location and edit history attached to a file.",
+   "see_also": [
+    "EXIF",
+    "provenance"
+   ]
+  },
+  {
+   "term": "reverse image search",
+   "definition": "Searching by an image to find copies, sources or similar images online.",
+   "see_also": [
+    "geolocation"
+   ]
+  },
+  {
+   "term": "face recognition",
+   "definition": "Matching a face in an image against known faces; self-hosted options like CompreFace only know faces you enroll.",
+   "see_also": [
+    "Clearview AI"
+   ]
+  },
+  {
+   "term": "Clearview AI",
+   "definition": "Closed face-search service built on scraped photos; no open equivalent has its database scale.",
+   "see_also": [
+    "face recognition"
+   ]
+  },
+  {
+   "term": "sock puppet",
+   "definition": "A research identity/account used to observe platforms without using a personal identity.",
+   "see_also": [
+    "OPSEC"
+   ]
+  },
+  {
+   "term": "OPSEC",
+   "definition": "Operational security: practices that keep an investigation or operation from being detected or attributed.",
+   "see_also": [
+    "sock puppet",
+    "proxy rotation"
+   ]
+  },
+  {
+   "term": "passive reconnaissance",
+   "definition": "Collecting information without contacting the target directly, e.g. via public datasets.",
+   "see_also": [
+    "active reconnaissance",
+    "OSINT"
+   ]
+  },
+  {
+   "term": "active reconnaissance",
+   "definition": "Probing the target directly, e.g. port scanning; visible in target logs.",
+   "see_also": [
+    "passive reconnaissance",
+    "port scan"
+   ]
+  },
+  {
+   "term": "red team",
+   "definition": "A team authorized to emulate real attackers against an organization to test defenses.",
+   "see_also": [
+    "blue team",
+    "purple team",
+    "adversary emulation"
+   ]
+  },
+  {
+   "term": "blue team",
+   "definition": "Defenders who detect, respond to and harden against attacks.",
+   "see_also": [
+    "red team",
+    "DFIR"
+   ]
+  },
+  {
+   "term": "purple team",
+   "definition": "Red and blue teams working together so attacks immediately improve detections.",
+   "see_also": [
+    "red team",
+    "Atomic test"
+   ]
+  },
+  {
+   "term": "C2",
+   "definition": "Command and control: infrastructure an operator uses to task implants on compromised/test hosts.",
+   "see_also": [
+    "implant",
+    "listener",
+    "Cobalt Strike beacon"
+   ]
+  },
+  {
+   "term": "Cobalt Strike beacon",
+   "definition": "Cobalt Strike's implant; open equivalents include Sliver and Mythic agents.",
+   "see_also": [
+    "C2",
+    "implant"
+   ]
+  },
+  {
+   "term": "implant",
+   "definition": "Software running on a target/test host that receives tasks from C2.",
+   "see_also": [
+    "C2",
+    "agent (C2)"
+   ]
+  },
+  {
+   "term": "agent (C2)",
+   "definition": "Synonym for implant in frameworks like Mythic and CALDERA.",
+   "see_also": [
+    "implant",
+    "C2"
+   ]
+  },
+  {
+   "term": "listener",
+   "definition": "The C2 server component waiting for implants to connect over a chosen protocol.",
+   "see_also": [
+    "C2"
+   ]
+  },
+  {
+   "term": "lateral movement",
+   "definition": "Moving from one compromised host/account to others inside a network.",
+   "see_also": [
+    "privilege escalation",
+    "attack path"
+   ]
+  },
+  {
+   "term": "privilege escalation",
+   "definition": "Gaining higher rights than initially held, e.g. user to admin or Domain Admin.",
+   "see_also": [
+    "lateral movement",
+    "Active Directory"
+   ]
+  },
+  {
+   "term": "persistence",
+   "definition": "Mechanisms that let access survive reboots/logoffs.",
+   "see_also": [
+    "C2",
+    "MITRE ATT&CK"
+   ]
+  },
+  {
+   "term": "Active Directory",
+   "definition": "Microsoft's directory service managing users, computers and permissions in most corporate networks.",
+   "see_also": [
+    "domain controller",
+    "Kerberos",
+    "BloodHound path"
+   ]
+  },
+  {
+   "term": "domain controller",
+   "definition": "The server running Active Directory authentication for a domain; controlling it usually means controlling the domain.",
+   "see_also": [
+    "Active Directory",
+    "Kerberos"
+   ]
+  },
+  {
+   "term": "Kerberos",
+   "definition": "The authentication protocol Active Directory uses, based on tickets issued by the domain controller.",
+   "see_also": [
+    "Active Directory",
+    "credential access"
+   ]
+  },
+  {
+   "term": "BloodHound path",
+   "definition": "A chain of AD relationships BloodHound found that leads from a starting principal to a high-value target.",
+   "see_also": [
+    "attack path",
+    "SharpHound collector"
+   ]
+  },
+  {
+   "term": "attack path",
+   "definition": "A sequence of steps/relationships an attacker could chain to reach a goal.",
+   "see_also": [
+    "BloodHound path",
+    "lateral movement"
+   ]
+  },
+  {
+   "term": "SharpHound collector",
+   "definition": "The tool that gathers AD relationship data for BloodHound analysis.",
+   "see_also": [
+    "BloodHound path"
+   ]
+  },
+  {
+   "term": "credential access",
+   "definition": "Techniques to obtain passwords, hashes or tickets; a MITRE ATT&CK tactic.",
+   "see_also": [
+    "infostealer log",
+    "LLMNR poisoning"
+   ]
+  },
+  {
+   "term": "LLMNR poisoning",
+   "definition": "Answering broadcast name-resolution requests on a LAN to capture authentication material; Responder's core trick, authorized testing only.",
+   "see_also": [
+    "relay attack",
+    "credential access"
+   ]
+  },
+  {
+   "term": "relay attack",
+   "definition": "Forwarding captured authentication to another service to gain access without cracking it.",
+   "see_also": [
+    "LLMNR poisoning"
+   ]
+  },
+  {
+   "term": "adversary emulation",
+   "definition": "Reproducing a real threat actor's techniques in a controlled test.",
+   "see_also": [
+    "Atomic test",
+    "MITRE ATT&CK",
+    "CALDERA"
+   ]
+  },
+  {
+   "term": "Atomic test",
+   "definition": "A small, single-technique test from Atomic Red Team used to validate a detection.",
+   "see_also": [
+    "adversary emulation",
+    "purple team"
+   ]
+  },
+  {
+   "term": "MITRE ATT&CK",
+   "definition": "Public knowledge base of attacker tactics and techniques used to map tests and detections.",
+   "see_also": [
+    "TTP",
+    "adversary emulation"
+   ]
+  },
+  {
+   "term": "TTP",
+   "definition": "Tactics, techniques and procedures: how an attacker operates.",
+   "see_also": [
+    "MITRE ATT&CK",
+    "IOC"
+   ]
+  },
+  {
+   "term": "IOC",
+   "definition": "Indicator of compromise: an artifact (hash, domain, IP) suggesting malicious activity.",
+   "see_also": [
+    "IOA",
+    "STIX",
+    "threat intelligence"
+   ]
+  },
+  {
+   "term": "IOA",
+   "definition": "Indicator of attack: behavior suggesting an attack in progress, even without known-bad artifacts.",
+   "see_also": [
+    "IOC"
+   ]
+  },
+  {
+   "term": "STIX",
+   "definition": "Structured Threat Information Expression: standard JSON format for threat intelligence.",
+   "see_also": [
+    "TAXII",
+    "threat intelligence",
+    "OpenCTI"
+   ]
+  },
+  {
+   "term": "TAXII",
+   "definition": "The transport protocol commonly used to exchange STIX threat intelligence.",
+   "see_also": [
+    "STIX"
+   ]
+  },
+  {
+   "term": "threat intelligence",
+   "definition": "Analyzed information about attackers, malware and campaigns used to guide defense.",
+   "see_also": [
+    "OpenCTI",
+    "MISP",
+    "IOC"
+   ]
+  },
+  {
+   "term": "dark web",
+   "definition": "Content on overlay networks like Tor that requires special software to reach.",
+   "see_also": [
+    "onion service",
+    "Tor"
+   ]
+  },
+  {
+   "term": "onion service",
+   "definition": "A website/service reachable via a .onion address on the Tor network.",
+   "see_also": [
+    "Tor",
+    "dark web"
+   ]
+  },
+  {
+   "term": "Tor",
+   "definition": "Anonymity network routing traffic through relays; also used to reach onion services.",
+   "see_also": [
+    "onion service",
+    "OPSEC"
+   ]
+  },
+  {
+   "term": "cryptocurrency tracing",
+   "definition": "Following funds through public blockchains between addresses and services.",
+   "see_also": [
+    "wallet clustering",
+    "Chainalysis Reactor"
+   ]
+  },
+  {
+   "term": "wallet clustering",
+   "definition": "Heuristically grouping addresses likely controlled by the same entity.",
+   "see_also": [
+    "cryptocurrency tracing",
+    "false positive"
+   ]
+  },
+  {
+   "term": "Chainalysis Reactor",
+   "definition": "Chainalysis's closed crypto-investigation graph tool; GraphSense is an open approximation without proprietary labels.",
+   "see_also": [
+    "cryptocurrency tracing",
+    "wallet clustering"
+   ]
+  },
+  {
+   "term": "mixer/tumbler",
+   "definition": "A service that pools and redistributes crypto to break transaction trails.",
+   "see_also": [
+    "cryptocurrency tracing"
+   ]
+  },
+  {
+   "term": "Cellebrite extraction",
+   "definition": "Cellebrite's closed mobile-device extraction; open parsers like ALEAPP/iLEAPP analyze extractions but do not perform them.",
+   "see_also": [
+    "mobile forensics",
+    "logical extraction"
+   ]
+  },
+  {
+   "term": "logical extraction",
+   "definition": "Copying data a device's OS exposes via APIs/backups, as opposed to full file-system or physical acquisition.",
+   "see_also": [
+    "Cellebrite extraction",
+    "mobile forensics"
+   ]
+  },
+  {
+   "term": "mobile forensics",
+   "definition": "Recovering and analyzing artifacts from phones/tablets and their backups.",
+   "see_also": [
+    "ALEAPP",
+    "iLEAPP",
+    "artifact (forensic)"
+   ]
+  },
+  {
+   "term": "artifact (forensic)",
+   "definition": "A piece of evidence left by activity, e.g. a message database, browser history or log entry.",
+   "see_also": [
+    "mobile forensics",
+    "DFIR"
+   ]
+  },
+  {
+   "term": "disk image",
+   "definition": "A bit-for-bit copy of a drive/partition analyzed without altering the original.",
+   "see_also": [
+    "chain of custody",
+    "Autopsy"
+   ]
+  },
+  {
+   "term": "SIEM",
+   "definition": "Security information and event management: central log collection, correlation and alerting (Splunk; open: Wazuh).",
+   "see_also": [
+    "SOAR",
+    "IDS/IPS"
+   ]
+  },
+  {
+   "term": "IDS/IPS",
+   "definition": "Intrusion detection/prevention system: monitors traffic for attacks, optionally blocking them (open: Suricata).",
+   "see_also": [
+    "SIEM",
+    "Zeek log"
+   ]
+  },
+  {
+   "term": "Zeek log",
+   "definition": "Structured protocol logs Zeek produces (conn, dns, http, ssl) for network investigation.",
+   "see_also": [
+    "IDS/IPS",
+    "DFIR"
+   ]
+  },
+  {
+   "term": "SOAR",
+   "definition": "Security orchestration, automation and response: workflow automation across security tools (open: Shuffle).",
+   "see_also": [
+    "SIEM",
+    "case management"
+   ]
+  },
+  {
+   "term": "YARA",
+   "definition": "Pattern-matching rules for identifying malware/files by strings and conditions.",
+   "see_also": [
+    "Sigma rule",
+    "IOC"
+   ]
+  },
+  {
+   "term": "Sigma rule",
+   "definition": "Vendor-neutral detection rule format for log data, convertible to SIEM queries.",
+   "see_also": [
+    "YARA",
+    "SIEM"
+   ]
+  },
+  {
+   "term": "EDR",
+   "definition": "Endpoint detection and response: agent-based monitoring/response on hosts.",
+   "see_also": [
+    "DFIR",
+    "Velociraptor"
+   ]
+  },
+  {
+   "term": "DFIR",
+   "definition": "Digital forensics and incident response.",
+   "see_also": [
+    "EDR",
+    "artifact (forensic)",
+    "chain of custody"
+   ]
+  },
+  {
+   "term": "correlation",
+   "definition": "Linking records that likely refer to the same entity/event across sources.",
+   "see_also": [
+    "pivot",
+    "confidence score",
+    "false positive"
+   ]
+  },
+  {
+   "term": "false positive",
+   "definition": "A result that looks like a hit but is wrong, e.g. a different person with the same username.",
+   "see_also": [
+    "confidence score",
+    "correlation"
+   ]
+  },
+  {
+   "term": "rate limiting",
+   "definition": "A service throttling request volume; enumeration tools must slow down or rotate sources to avoid blocks.",
+   "see_also": [
+    "scraping",
+    "proxy rotation"
+   ]
+  },
+  {
+   "term": "scraping",
+   "definition": "Automatically extracting data from websites; subject to terms of service and rate limits.",
+   "see_also": [
+    "rate limiting",
+    "user agent"
+   ]
+  },
+  {
+   "term": "user agent",
+   "definition": "The string a client sends identifying its browser/tool; some sites block known tool agents.",
+   "see_also": [
+    "scraping",
+    "OPSEC"
+   ]
+  },
+  {
+   "term": "proxy rotation",
+   "definition": "Cycling requests through multiple proxies to spread load/attribution; only use proxies you are authorized to use.",
+   "see_also": [
+    "OPSEC",
+    "rate limiting"
+   ]
+  },
+  {
+   "term": "API key",
+   "definition": "A credential granting access to a service's API, often with quotas; stored locally, never shared.",
+   "see_also": [
+    "rate limiting"
+   ]
+  },
+  {
+   "term": "deanonymization",
+   "definition": "Linking an anonymous/pseudonymous identity to a real one through correlated evidence.",
+   "see_also": [
+    "correlation",
+    "pivot"
+   ]
+  },
+  {
+   "term": "TheHive",
+   "definition": "Open case-management platform for incidents and investigations.",
+   "see_also": [
+    "case management",
+    "SOAR"
+   ]
+  },
+  {
+   "term": "OpenCTI",
+   "definition": "Open threat-intelligence platform modeling knowledge in STIX 2.1.",
+   "see_also": [
+    "STIX",
+    "threat intelligence"
+   ]
+  },
+  {
+   "term": "MISP",
+   "definition": "Open threat-intel sharing platform for events and indicators.",
+   "see_also": [
+    "threat intelligence",
+    "IOC"
+   ]
+  },
+  {
+   "term": "CALDERA",
+   "definition": "MITRE's open adversary-emulation platform.",
+   "see_also": [
+    "adversary emulation",
+    "MITRE ATT&CK"
+   ]
+  },
+  {
+   "term": "ALEAPP",
+   "definition": "Open parser turning Android extractions into artifact reports.",
+   "see_also": [
+    "mobile forensics",
+    "Cellebrite extraction"
+   ]
+  },
+  {
+   "term": "iLEAPP",
+   "definition": "Open parser turning iOS extractions/backups into artifact reports.",
+   "see_also": [
+    "mobile forensics",
+    "Cellebrite extraction"
+   ]
+  },
+  {
+   "term": "Autopsy",
+   "definition": "Open graphical forensics platform built on The Sleuth Kit.",
+   "see_also": [
+    "disk image",
+    "DFIR"
+   ]
+  },
+  {
+   "term": "Velociraptor",
+   "definition": "Open endpoint DFIR/hunting platform using VQL queries.",
+   "see_also": [
+    "EDR",
+    "DFIR"
+   ]
+  },
+  {
+   "term": "Reverse face lookup",
+   "definition": "Submitting a face photo to a service that returns candidate matches from indexed public images. Candidates are not identification.",
+   "see_also": [
+    "PimEyes",
+    "FaceCheck.ID"
+   ]
+  },
+  {
+   "term": "Shadow analysis",
+   "definition": "Using shadow direction/length plus date/time to test a claimed location, or vice versa.",
+   "see_also": [
+    "SunCalc",
+    "Chronolocation"
+   ]
+  },
+  {
+   "term": "Evidence pack",
+   "definition": "One folder per tool result containing manifest, summary, raw output and entities, hashed for integrity.",
+   "see_also": [
+    "Chain of custody",
+    "Provenance"
+   ]
+  },
+  {
+   "term": "TinEye",
+   "definition": "Reverse image engine focused on exact/near duplicates and earliest appearance.",
+   "see_also": [
+    "Reverse image search"
+   ]
+  },
+  {
+   "term": "PimEyes",
+   "definition": "Public reverse face search service; free counts, paid source links.",
+   "see_also": [
+    "Reverse face lookup",
+    "Clearview AI"
+   ]
+  },
+  {
+   "term": "Recipe: Username Footprint",
+   "definition": "Map every public account tied to one handle, then pivot on linked names and bios. Fictional scenario: a forum moderator 'vex_404' is accused of running a second account that leaks mod chats. You sweep the handle across platforms and find the same avatar and bio phrasing on three other services.",
+   "see_also": [
+    "Enumeration",
+    "Evidence pack"
+   ]
+  },
+  {
+   "term": "Recipe: Email Breach Surface",
+   "definition": "Where an email is registered, what its domain exposes, and whether it surfaced in infostealer logs. Fictional scenario: a small label owner gets a convincing invoice scam from her own address. You check where that email is registered and whether it appeared in breach data before resetting everything.",
+   "see_also": [
+    "Enumeration",
+    "Evidence pack"
+   ]
+  },
+  {
+   "term": "Recipe: Domain Attack Surface",
+   "definition": "Full outside view of a domain: DNS, registration, certs, live hosts and subdomains. Fictional scenario: a venue collective asks what an attacker sees from the street. The recipe maps their forgotten staging subdomain and expired cert before anyone else finds them.",
+   "see_also": [
+    "Enumeration",
+    "Evidence pack"
+   ]
+  },
+  {
+   "term": "Recipe: Organization Recon",
+   "definition": "People, emails, hosts and public footprint of an organization, assembled into one graph. Fictional scenario: a journalist verifies a shell-company claim about a property developer, building the org chart from public registrations and exposed staff emails.",
+   "see_also": [
+    "Enumeration",
+    "Evidence pack"
+   ]
+  },
+  {
+   "term": "Recipe: IP Infrastructure",
+   "definition": "Who owns an IP, what hostname points back, and what services it exposes. Fictional scenario: a game server keeps getting hit from one address at 3am. You identify the hosting provider and abuse contact to send a report that actually lands.",
+   "see_also": [
+    "Enumeration",
+    "Evidence pack"
+   ]
+  },
+  {
+   "term": "Recipe: Image Provenance",
+   "definition": "Find where an image came from, earliest appearance, and every copy in circulation. Fictional scenario: a 'leaked' protest photo is going viral. TinEye shows it first appeared in 2019 in another country \u2014 the recipe kills the story in one pass.",
+   "see_also": [
+    "Enumeration",
+    "Evidence pack"
+   ]
+  },
+  {
+   "term": "Recipe: Reverse Face Lookup (lawful)",
+   "definition": "Candidate matches for a face across public web images. Lawful basis required; matches are leads, not ID. Fictional scenario: a scammer uses a stolen headshot to run fake rental listings. The victim uses face lookup to find every listing using her photo and reports them.",
+   "see_also": [
+    "Enumeration",
+    "Evidence pack"
+   ]
+  },
+  {
+   "term": "Recipe: Photo Geolocation",
+   "definition": "EXIF/GPS first, then terrain, street-view and satellite comparison to pin where a photo was taken. Fictional scenario: an abandoned warehouse photo with a distinctive ridgeline is the only clue in a urbex forum dispute. Peak matching puts it within one valley.",
+   "see_also": [
+    "Enumeration",
+    "Evidence pack"
+   ]
+  },
+  {
+   "term": "Recipe: Chronolocation / Shadow Check",
+   "definition": "Test when a photo was taken using shadow direction, sun position and timestamps. Fictional scenario: a suspect claims a photo was taken at noon; the shadows say 5pm. SunCalc turns that hunch into a checkable timeline.",
+   "see_also": [
+    "Enumeration",
+    "Evidence pack"
+   ]
+  },
+  {
+   "term": "Recipe: Social Account Cluster",
+   "definition": "Cluster one person's public accounts and archive their public media before it changes. Fictional scenario: a band's old MySpace-era handle resurfaces selling fake merch. You cluster the accounts and archive the posts for the takedown report.",
+   "see_also": [
+    "Enumeration",
+    "Evidence pack"
+   ]
+  },
+  {
+   "term": "Recipe: Dark Web Mention Hunt",
+   "definition": "Check whether a name, domain or email is being mentioned in dark-web indexes. Fictional scenario: a clinic director hears patient data is for sale. The recipe checks dark-web search indexes for the clinic domain before engaging incident response.",
+   "see_also": [
+    "Enumeration",
+    "Evidence pack"
+   ]
+  },
+  {
+   "term": "Recipe: Crypto Wallet Trail",
+   "definition": "Identify the chain and trace public wallet flows with graph analytics. Fictional scenario: a charity wallet receives a large anonymous donation then forwards it in slices. The trail shows whether it lands at an exchange or a mixer.",
+   "see_also": [
+    "Enumeration",
+    "Evidence pack"
+   ]
+  },
+  {
+   "term": "Recipe: Phone Number Surface",
+   "definition": "Carrier/format intel and which services a number is registered with \u2014 without sending a single SMS. Fictional scenario: repeated silent calls from one number. The recipe identifies the carrier and linked accounts so the report to the provider is specific.",
+   "see_also": [
+    "Enumeration",
+    "Evidence pack"
+   ]
+  },
+  {
+   "term": "Recipe: Person Public Footprint",
+   "definition": "Assemble a person's public footprint from handles they use openly. Public sources only. Fictional scenario: a podcast guest claims a decade of credits under one handle. The footprint check confirms the accounts are really theirs before recording.",
+   "see_also": [
+    "Enumeration",
+    "Evidence pack"
+   ]
+  },
+  {
+   "term": "Recipe: Executive Exposure Audit",
+   "definition": "How exposed leadership emails and domains are to phishing and account takeover. Fictional scenario: a CFO's email is registered on 40 services with an old password pattern. The audit becomes the board's two-factor mandate.",
+   "see_also": [
+    "Enumeration",
+    "Evidence pack"
+   ]
+  },
+  {
+   "term": "Recipe: Lookalike / Phishing Domain Hunt",
+   "definition": "Find typosquat and lookalike domains impersonating a brand, and whether they are live. Fictional scenario: fans are buying fake tickets from a site one letter off the venue's domain. The recipe finds the lookalikes and their registrar for takedown.",
+   "see_also": [
+    "Enumeration",
+    "Evidence pack"
+   ]
+  },
+  {
+   "term": "Recipe: Subdomain Takeover Hunt",
+   "definition": "Dangling subdomains pointing at unclaimed services. Authorization required for active steps. Fictional scenario: in an authorized assessment, a forgotten marketing subdomain points at a deleted cloud bucket \u2014 claimable by anyone. You prove it and get it killed.",
+   "see_also": [
+    "Enumeration",
+    "Evidence pack"
+   ]
+  },
+  {
+   "term": "Recipe: Web App Vuln Sweep (authorized)",
+   "definition": "Template-based vuln scan, crawling and fuzzing of a web app you are authorized to test. Fictional scenario: a co-op's booking site gets a pre-launch sweep; Nuclei flags an exposed admin panel the devs thought was internal.",
+   "see_also": [
+    "Enumeration",
+    "Evidence pack"
+   ]
+  },
+  {
+   "term": "Recipe: Active Directory Recon (authorized)",
+   "definition": "Map AD attack paths in a lab or authorized engagement: graph first, credentials never guessed. Fictional scenario: a hospital IT team runs BloodHound in their own domain and finds a helpdesk account with a path to Domain Admin through three forgotten ACLs.",
+   "see_also": [
+    "Enumeration",
+    "Evidence pack"
+   ]
+  },
+  {
+   "term": "Recipe: C2 Lab Setup (authorized)",
+   "definition": "Stand up open-source C2/adversary emulation in an isolated lab for detection testing. Fictional scenario: a blue team wants to know if their EDR sees Sliver beacons. The lab recipe gives them a controlled implant and Atomic tests to measure against.",
+   "see_also": [
+    "Enumeration",
+    "Evidence pack"
+   ]
+  },
+  {
+   "term": "Recipe: Forensic Disk Triage",
+   "definition": "First-pass disk image triage: partitions, deleted files, timeline, hashes, chain of custody. Fictional scenario: a donated laptop might hold a missing archive. Triage images it read-only, hashes everything, and lists deleted files before anyone boots it.",
+   "see_also": [
+    "Enumeration",
+    "Evidence pack"
+   ]
+  },
+  {
+   "term": "Recipe: Mobile Device Triage",
+   "definition": "Parse Android/iOS extractions and check for spyware indicators. Fictional scenario: a reporter's phone behaves strangely after a border crossing. MVT checks for known spyware traces before she trusts it again.",
+   "see_also": [
+    "Enumeration",
+    "Evidence pack"
+   ]
+  },
+  {
+   "term": "Recipe: Network SOC Hunt",
+   "definition": "Hunt suspicious traffic with Zeek/Suricata telemetry, packet search and SIEM correlation. Fictional scenario: a library network shows nightly beaconing from one workstation. Zeek logs and Arkime packets identify the destination and the process to isolate.",
+   "see_also": [
+    "Enumeration",
+    "Evidence pack"
+   ]
+  },
+  {
+   "term": "Recipe: Threat Intel Enrichment",
+   "definition": "Enrich indicators with intel platforms and case management: known-bad, campaigns, related IOCs. Fictional scenario: a phishing email lands at a union office. Enrichment ties its domain to a known campaign and three other locals who got the same lure.",
+   "see_also": [
+    "Enumeration",
+    "Evidence pack"
+   ]
+  },
+  {
+   "term": "Recipe: Source Verification",
+   "definition": "Verify a source's media and identity claims: provenance, archives, account history. Fictional scenario: an anonymous tipster sends a dramatic video. Archive checks show it is real but two years old \u2014 the story becomes about the recycling, not the event.",
+   "see_also": [
+    "Enumeration",
+    "Evidence pack"
+   ]
+  },
+  {
+   "term": "Enumeration recipe",
+   "definition": "A preset bundle of modules and catalog tools for one investigation style, chosen from the dropdown in the Enumerate tab. 25 recipes ship with the suite, each with a fictional scenario showing when it helps.",
+   "see_also": [
+    "Enumeration",
+    "Pivot"
+   ]
+  },
+  {
+   "term": "Proxy list",
+   "definition": "On every launch the suite quietly pulls updated public proxy lists and writes a fresh proxies.txt everywhere tools look for one (tools/proxy/, tools/, suite root, and each installed tool folder), so tools that support proxies can call them automatically. Referenced here so you know proxies are in play: if you are searching data you do not want sent through public proxies, remove proxies.txt or point the tool at a direct connection first.",
+   "see_also": [
+    "OPSEC",
+    "Enumeration"
+   ]
+  },
+  {
+   "term": "LOUD MODE",
+   "definition": "Easter-egg enumeration recipe: a maximum-volume self-test. Submit your own username/email, confirm it is yours, and the suite simulates the full notification storm a loud enumeration would generate \u2014 klaxon sounds, flashing banner, fake alert feed, report card. Strictly simulated: no resets are requested and no mail is sent to anyone.",
+   "see_also": [
+    "Enumeration recipe",
+    "OPSEC"
+   ]
+  },
+  {
+   "term": "Reverse voice search",
+   "definition": "Identifying a voice/audio clip by searching it against audio fingerprints. Free services (AHA Music, AudioTag, Shazam, SoundHound, WhoSampled, WatZatSong) identify songs and samples; no free public service identifies an unknown speaker by voiceprint \u2014 that requires local speaker embeddings (pyannote-audio) compared against known samples you lawfully hold, and matches are candidates, not identification.",
+   "see_also": [
+    "Reverse image search",
+    "Pivot"
+   ]
+  }
+ ]
+}
