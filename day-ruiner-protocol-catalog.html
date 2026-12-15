@@ -151,9 +151,10 @@ body.loud-flash{animation:loudflash .5s steps(2) infinite}
 .crt-screen{position:relative;background:radial-gradient(ellipse at 50% 42%,#2a1c05 0%,#170f02 62%,#0a0601 100%);
  border-radius:18px/22px;overflow:hidden;height:340px;border:1px solid #000;
  box-shadow:inset 0 0 60px #000,inset 0 0 18px #ffb30033}
+#crtText.big{font-size:19px;line-height:1.5}
 #crtText{position:absolute;inset:14px 18px;overflow:hidden;display:flex;flex-direction:column;
  justify-content:flex-end;font-family:ui-monospace,Consolas,monospace;font-size:13px;line-height:1.45;
- color:#ffb300;text-shadow:0 0 6px #ffb30099,0 0 2px #ffb300}
+ color:var(--crt,#ffb300);text-shadow:0 0 6px var(--crt,#ffb300)99,0 0 2px var(--crt,#ffb300)}
 #crtText .ln{white-space:pre-wrap;word-break:break-all;animation:crtin .35s ease-out}
 #crtText .src{color:#ff7847}
 #crtText .hb{color:#8a6a20}
@@ -168,7 +169,7 @@ body.loud-flash{animation:loudflash .5s steps(2) infinite}
  font-family:ui-monospace,monospace;font-size:11px;letter-spacing:2px}
 .crt-led{width:9px;height:9px;border-radius:50%;background:#ff3b30;box-shadow:0 0 8px #ff3b30;animation:ledpulse 1.6s infinite}
 @keyframes ledpulse{50%{opacity:.35}}
-.crt-knob{width:18px;height:18px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#6b5c44,#2c251b);
+.crt-knob{cursor:pointer;transition:transform .25s;width:22px;height:22px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#6b5c44,#2c251b);
  border:1px solid #574a36;margin-left:auto}
 .crt-knob+.crt-knob{margin-left:0}
 </style></head><body>
@@ -245,7 +246,9 @@ body.loud-flash{animation:loudflash .5s steps(2) infinite}
      <div class="crt-tag">TRUE LIVE · REAL OUTPUT</div>
     </div>
     <div class="crt-chin"><span class="crt-led"></span> DAY RUINER CRT-86
-     <span class="crt-knob"></span><span class="crt-knob"></span>
+     <span class="crt-knob" id="knobColor" title="Phosphor color — click to cycle" onclick="crtKnobColor()"></span>
+     <span class="crt-knob" id="knobSpeed" title="Cascade speed — click to cycle" onclick="crtKnobSpeed()"></span>
+     <button class="btn2" id="crtSizeBtn" onclick="crtTextSize()" title="Toggle big/small terminal text">Text: S</button>
      <span id="crtHeart" class="small"></span></div>
    </div>
   </div>
@@ -451,7 +454,7 @@ function toggleCRT(){ crtOn=!crtOn;
  if(crtOn){ crtPoll(); crtTimer=setInterval(crtPoll,700); }
  else clearInterval(crtTimer); }
 function crtLine(html,cls){ const box=$("crtText"); if(!box)return;
- const d=document.createElement("div"); d.className="ln "+(cls||""); d.innerHTML=html;
+ const d=document.createElement("div"); d.className="ln "+(cls||""); d.innerHTML=html; d.style.animationDuration=CRT_SPEEDS[crtSpeedI][2];
  box.appendChild(d); while(box.children.length>60)box.removeChild(box.firstChild); }
 async function crtPoll(){ try{
  const r=await api("/api/term?since="+crtSeq);
@@ -462,6 +465,26 @@ async function crtPoll(){ try{
  if(quiet>0&&quiet%8===0&&r.lines&&!r.lines.length)
    crtLine(`· heartbeat — still working, no new output for ${quiet}s ·`,"hb");
  }catch(e){} }
+
+
+const CRT_COLORS=[["amber","#ffb300"],["phosphor green","#33ff66"],["cyan","#22d3ee"],
+ ["magenta","#ff4dff"],["ice white","#e8f4ff"],["alert red","#ff5040"]];
+const CRT_SPEEDS=[["slow",1400,"0.7s"],["normal",700,"0.35s"],["fast",300,"0.15s"],["turbo",120,"0.06s"]];
+let crtColorI=0,crtSpeedI=1,crtBig=false;
+function crtKnobColor(){ crtColorI=(crtColorI+1)%CRT_COLORS.length;
+ const [name,hex]=CRT_COLORS[crtColorI];
+ document.documentElement.style.setProperty("--crt",hex);
+ $("knobColor").style.transform=`rotate(${crtColorI*60}deg)`;
+ crtLine(`· phosphor: ${name} ·`,"hb"); }
+function crtKnobSpeed(){ crtSpeedI=(crtSpeedI+1)%CRT_SPEEDS.length;
+ const [name,ms,dur]=CRT_SPEEDS[crtSpeedI];
+ $("knobSpeed").style.transform=`rotate(${crtSpeedI*90}deg)`;
+ document.querySelectorAll("#crtText .ln").forEach(el=>el.style.animationDuration=dur);
+ if(crtOn){ clearInterval(crtTimer); crtTimer=setInterval(crtPoll,ms); }
+ crtLine(`· cascade speed: ${name} ·`,"hb"); }
+function crtTextSize(){ crtBig=!crtBig;
+ $("crtText").classList.toggle("big",crtBig);
+ $("crtSizeBtn").textContent="Text: "+(crtBig?"L":"S"); }
 
 async function loudMode(target){
  if(!confirm("LOUD MODE is a self-test easter egg.\n\nConfirm: "+target+" is YOUR OWN username/email, and you want the full simulated notification storm (loud sounds included). No real emails or resets are sent to anyone."))
