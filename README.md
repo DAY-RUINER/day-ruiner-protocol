@@ -41,12 +41,13 @@ Functions: `enumeration dns rdap whois tls http email username ports subdomains 
 
 ## What you get
 
-- **Enumerate** — paste a username, email, domain, IP, URL, wallet, hash, or image. Type is auto-detected, modules stream live with a segmented status bar, and **each finished search notifies you immediately** with a jump straight to its evidence pack — no waiting for the whole run.
-- **25 enumeration recipes + LOUD MODE easter egg** — investigation presets with fictional scenarios (below). Pick from the dropdown, read the scenario, run the exact bundle.
+- **Enumerate** — paste a person's name, username, email, domain, IP, URL, wallet, hash, or image. **A name runs people-search by default**: 50 pre-filled doors — people-search engines, address lookup, reverse phone, news hits, court/records, social, property/money, genealogy, dorks — plus username-variation sweeps. A phone number defaults to reverse-phone lookup. Type is auto-detected, modules stream live with a segmented status bar, and **each finished search notifies you immediately** with a jump straight to its evidence pack — no waiting for the whole run.
+- **25 enumeration recipes** — investigation presets with fictional scenarios (below). Pick from the dropdown, read the scenario, run the exact bundle.
+- **TRUE LIVE CRT terminal** — an illustrated old-school CRT monitor in the Enumerate tab. The monitor is a display; the text is **true live**: real output lines from real tools cascading as they happen, with a heartbeat showing time since the last true line so slow never looks dead. Knobs change phosphor color and cascade speed; toggle big/small text.
 - **Evidence packs** — every tool result filed individually: `evidence_packs/<case>/<tool>/<timestamp>_<id>/` with manifest, summary, raw output, discovered entities, and SHA-256. Viewable and downloadable as zip from the Workspace.
 - **Workspace** — draggable entity graph, entities-by-type donut, geo plot, catalog coverage, timeline, JSON/CSV/GraphML export.
 - **Catalog** — 86 tools with honest descriptors: what it replaces, how close it gets, what it *doesn't* do, license, OPSEC notes, risk, and health. Also exported as a standalone offline HTML file.
-- **Glossary** — 141 terms, including every recipe, so nobody needs a Python background to follow along.
+- **Glossary** — 142 terms, including every recipe, so nobody needs a Python background to follow along.
 - **Doctor** — tells you exactly which catalog tools are installed and which aren't. No pretending.
 - **Reverse image / face / geo** — top-10 reverse-image and facial-lookup pivots (Google Lens, Yandex, Bing, TinEye, SauceNAO, trace.moe, Lenso, PimEyes, FaceCheck, Search4Faces), pure-stdlib EXIF/GPS extraction, and geolocation links (OSM, Maps, Earth, SunCalc, PeakVisor, Mapillary, Sentinel).
 - **Proxy list, refreshed on every launch** — pulls updated public proxy lists (TheSpeedX + monosans, http/socks4/socks5), dedupes, and writes `tools/proxy/proxies.txt` plus copies everywhere tools look (`tools/proxies.txt`, suite root, every `tools/git/*` and `tools/docker/*` folder), with `proxies.json` metadata and `proxy.env`. External tools get `DRP_PROXY_FILE` in their environment. `drp-proxy` refreshes on demand. Referenced here so you know proxies are in play: if you're searching data you don't want sent through public proxies, remove `proxies.txt` or point the tool at a direct connection first.
@@ -69,7 +70,7 @@ drp-install-sleuthkit             :: one tool
 - Docker stacks clone and pull images; services start only if you tick the box.
 - `python windows_install_audit.py` runs the whole installer in an emulated Windows environment and reports any tool that still dead-ends. Current score: **86/86**.
 
-## 25 enumeration recipes + LOUD MODE easter egg
+## 25 enumeration recipes
 
 | Recipe | Style | What it does |
 |---|---|---|
