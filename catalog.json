@@ -949,7 +949,7 @@
     "-d",
     "{target}",
     "-b",
-    "all"
+    "bing,crtsh,duckduckgo,hackertarget"
    ],
    "launch_note": null,
    "api_key": true,
@@ -1104,7 +1104,9 @@
     "-u",
     "{target}/FUZZ",
     "-w",
-    "wordlist.txt"
+    "wordlists/common.txt",
+    "-mc",
+    "200,204,301,302,307,401,403"
    ],
    "launch_note": null,
    "api_key": false,
@@ -2538,7 +2540,7 @@
    "api_key": false,
    "api_key_note": "",
    "opsec": "Upload sends image to Lenso; face searches are sensitive \u2014 only use on images you have a lawful basis to investigate.",
-   "risk": "passive",
+   "risk": "active",
    "health": "cataloged",
    "last_verified": null
   },
@@ -2893,7 +2895,7 @@
   {
    "id": "aha-music",
    "name": "AHA Music",
-   "division": "geo-imagery",
+   "division": "media-audio",
    "replaces": "Shazam / ACRCloud",
    "closeness": 3,
    "description": "Free reverse-audio search: file, humming, video link, mic. ACRCloud fingerprinting.",
@@ -2912,16 +2914,16 @@
    "command_template": null,
    "launch_note": "Open the service and upload/play the clip.",
    "api_key": false,
-   "api_note": "",
    "opsec": "Clip is uploaded to a third party \u2014 consider what it contains.",
    "risk": "passive",
    "health": "cataloged",
-   "last_verified": null
+   "last_verified": null,
+   "api_key_note": "No API key required."
   },
   {
    "id": "audiotag",
    "name": "AudioTag",
-   "division": "geo-imagery",
+   "division": "media-audio",
    "replaces": "Shazam",
    "closeness": 3,
    "description": "Free upload-based music recognition for older/rare tracks.",
@@ -2940,16 +2942,16 @@
    "command_template": null,
    "launch_note": "Open the service and upload/play the clip.",
    "api_key": false,
-   "api_note": "",
    "opsec": "Clip is uploaded to a third party \u2014 consider what it contains.",
    "risk": "passive",
    "health": "cataloged",
-   "last_verified": null
+   "last_verified": null,
+   "api_key_note": "No API key required."
   },
   {
    "id": "shazam",
    "name": "Shazam",
-   "division": "geo-imagery",
+   "division": "media-audio",
    "replaces": "\u2014",
    "closeness": 3,
    "description": "Free song identification from playing audio.",
@@ -2968,16 +2970,16 @@
    "command_template": null,
    "launch_note": "Open the service and upload/play the clip.",
    "api_key": false,
-   "api_note": "",
    "opsec": "Clip is uploaded to a third party \u2014 consider what it contains.",
    "risk": "passive",
    "health": "cataloged",
-   "last_verified": null
+   "last_verified": null,
+   "api_key_note": "No API key required."
   },
   {
    "id": "soundhound",
    "name": "SoundHound",
-   "division": "geo-imagery",
+   "division": "media-audio",
    "replaces": "Shazam",
    "closeness": 3,
    "description": "Free song ID including humming/singing search.",
@@ -2996,16 +2998,16 @@
    "command_template": null,
    "launch_note": "Open the service and upload/play the clip.",
    "api_key": false,
-   "api_note": "",
    "opsec": "Clip is uploaded to a third party \u2014 consider what it contains.",
    "risk": "passive",
    "health": "cataloged",
-   "last_verified": null
+   "last_verified": null,
+   "api_key_note": "No API key required."
   },
   {
    "id": "whosampled",
    "name": "WhoSampled",
-   "division": "geo-imagery",
+   "division": "media-audio",
    "replaces": "\u2014",
    "closeness": 3,
    "description": "Find samples, covers and interpolations behind a track.",
@@ -3024,16 +3026,16 @@
    "command_template": null,
    "launch_note": "Open the service and upload/play the clip.",
    "api_key": false,
-   "api_note": "",
    "opsec": "Clip is uploaded to a third party \u2014 consider what it contains.",
    "risk": "passive",
    "health": "cataloged",
-   "last_verified": null
+   "last_verified": null,
+   "api_key_note": "No API key required."
   },
   {
    "id": "pyannote-audio",
    "name": "pyannote-audio",
-   "division": "geo-imagery",
+   "division": "media-audio",
    "replaces": "Closed speaker-ID systems",
    "closeness": 3,
    "description": "Open-source speaker diarization/embedding toolkit for local speaker comparison against known samples.",
@@ -3052,11 +3054,11 @@
    "command_template": null,
    "launch_note": "Open the service and upload/play the clip.",
    "api_key": true,
-   "api_note": "Some pretrained models need a Hugging Face token.",
    "opsec": "Clip is uploaded to a third party \u2014 consider what it contains.",
    "risk": "passive",
    "health": "cataloged",
-   "last_verified": null
+   "last_verified": null,
+   "api_key_note": "Some pretrained models need a Hugging Face token."
   }
  ]
 }

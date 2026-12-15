@@ -180,10 +180,21 @@ def graph(case_id):
     auth = [dict(r) for r in con.execute("SELECT * FROM authorizations WHERE case_id=?", (case_id,))]
     con.close(); return {"entities": ents, "edges": edges, "evidence": ev, "authorizations": auth}
 
-def has_authorization(case_id):
+def has_authorization(case_id, target=None):
     if not case_id: return False
-    con = db(); n = con.execute("SELECT COUNT(*) c FROM authorizations WHERE case_id=?", (case_id,)).fetchone()["c"]
-    con.close(); return n > 0
+    con = db()
+    rows = con.execute("SELECT scope FROM authorizations WHERE case_id=?", (case_id,)).fetchall()
+    con.close()
+    if not rows: return False
+    if not target: return True
+    host = (urlparse(target).hostname or target).lower().strip()
+    for r in rows:
+        scope = (r["scope"] or "").lower()
+        tokens = re.findall(r"[a-z0-9][a-z0-9\-]*(?:\.[a-z0-9\-]+)+|\d{1,3}(?:\.\d{1,3}){3}", scope)
+        if not tokens: return True  # free-text scope, attestation is the control
+        if any(host == t or host.endswith("." + t) or t.endswith("." + host) for t in tokens):
+            return True
+    return False
 
 def add_authorization(case_id, scope, attestation):
     con = db(); aid = uuid.uuid4().hex[:12]
@@ -264,7 +275,7 @@ def mod_http_probe(target):
         m = re.search(rb"<title[^>]*>(.*?)</title>", body, re.I | re.S)
         out["title"] = re.sub(r"\s+", " ", m.group(1).decode("utf-8","replace")).strip()[:200] if m else None
         out["body_bytes_sampled"] = len(body)
-        out["body_sha256"] = hashlib.sha256(body).hexdigest()
+        out["body_sample_sha256"] = hashlib.sha256(body).hexdigest(); out["body_bytes_sampled"] = len(body)
     except urllib.error.HTTPError as e:
         out["status"] = e.code; out["headers"] = dict(e.headers or {})
     except Exception as e:
@@ -286,7 +297,6 @@ def mod_tls(target):
            "issuer": dict(x[0] for x in cert.get("issuer", [])),
            "subject": dict(x[0] for x in cert.get("subject", [])),
            "not_before": cert.get("notBefore"), "not_after": cert.get("notAfter"), "sans": sans}
-    ents = [("domain", s.lstrip("*.").lower()) for s in sans if "*" not in s[:2] or True]
     ents = [("domain", s[2:].lower() if s.startswith("*.") else s.lower()) for s in sans]
     return f"{host} cert expires {out['not_after']}, {len(sans)} SANs", out, ents
 
@@ -750,7 +760,7 @@ NATIVE = {
               "desc":"Certificate issuer, expiry and every SAN hostname — free subdomain intel."},
  "email":    {"name":"Email Surface","inputs":["email"],"risk":"passive","fn":mod_email,
               "desc":"MX/TXT records for the domain plus Gravatar existence. Sends no mail."},
- "people":   {"name":"People Search (the works)","inputs":["person"],"risk":"passive","fn":mod_people,
+ "people":   {"name":"People Search (the works)","inputs":["person"],"risk":"active","fn":mod_people,
               "desc":"A typed name runs everything: people-search engines, address + reverse-phone doors, news hits, court/records, social, property/money, genealogy, dorks — plus username-variation sweeps and email patterns."},
  "phone":    {"name":"Reverse Phone Lookup","inputs":["phone"],"risk":"passive","fn":mod_phone,
               "desc":"Reverse-phone lookup doors pre-filled with the number."},
@@ -828,7 +838,7 @@ def store_result(case_id, tool_name, target, target_type, summary, raw, new_enti
 def run_native(module_id, target, case_id=None, progress=None):
     mod = NATIVE.get(module_id)
     if not mod: raise ValueError(f"unknown native module {module_id}")
-    if mod["risk"] == "offensive" and not has_authorization(case_id):
+    if mod["risk"] == "offensive" and not has_authorization(case_id, target):
         raise PermissionError("offensive module requires a recorded authorization + scope in the case")
     fn = mod["fn"]
     try:
@@ -918,13 +928,10 @@ def refresh_proxies(job=None):
     meta = {"updated": now(), "count": len(proxies), "sources": sources_ok,
             "files_written": written, "canonical": str(canonical)}
     (PROXY_DIR / "proxies.json").write_text(json.dumps(meta, indent=1), encoding="utf-8")
-    (PROXY_DIR / "proxy.env").write_text(
-        f"DRP_PROXY_FILE={canonical}\n"
-        + (f"http_proxy={proxies[0]}\nhttps_proxy={proxies[0]}\n" if proxies else ""),
-        encoding="utf-8")
+    (PROXY_DIR / "proxy.env").write_text(f"DRP_PROXY_FILE={canonical}\n", encoding="utf-8")
     os.environ["DRP_PROXY_FILE"] = str(canonical)
-    if proxies:
-        os.environ.setdefault("DRP_PROXY", proxies[0])
+    # No default proxy is wired into the environment: tools opt in via
+    # DRP_PROXY_FILE, or the user sets DRP_PROXY explicitly.
     return meta
 
 def refresh_proxies_async():
@@ -1002,7 +1009,7 @@ def doctor():
 def run_tool(tool_id, target, case_id=None, extra_args=None, timeout=600, no_proxy=False):
     t = tool_by_id(tool_id)
     if not t: raise ValueError(f"unknown tool {tool_id}")
-    if t.get("risk") == "offensive" and not has_authorization(case_id):
+    if t.get("risk") == "offensive" and not has_authorization(case_id, target):
         raise PermissionError("offensive tool requires a recorded authorization + scope in the case")
     tmpl = t.get("command_template")
     if not tmpl:
@@ -1022,7 +1029,8 @@ def run_tool(tool_id, target, case_id=None, extra_args=None, timeout=600, no_pro
     term_log(t["id"], "$ " + " ".join(argv))
     out_lines = []
     proc = subprocess.Popen(argv, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
-                            text=True, env=env, bufsize=1)
+                            text=True, env=env, bufsize=1, cwd=str(BASE))
+    killer = threading.Timer(timeout, proc.kill); killer.daemon = True; killer.start()
     try:
         for line in proc.stdout:
             line = line.rstrip("\n")
@@ -1034,6 +1042,8 @@ def run_tool(tool_id, target, case_id=None, extra_args=None, timeout=600, no_pro
         try: proc.kill()
         except Exception: pass
         raise
+    finally:
+        killer.cancel()
     stdout = "\n".join(out_lines)
     term_log(t["id"], f"[exit {proc.returncode} · {round(time.time()-started,2)}s]")
     raw = {"argv": argv, "returncode": proc.returncode, "seconds": round(time.time()-started, 2),
@@ -1543,7 +1553,7 @@ $("cmdbar").addEventListener("keydown",e=>{if(e.key==="Enter")runCommand()});
 const DRP_NATIVE={dns:"dns",rdap:"rdap_domain",whois:"whois",tls:"tls",http:"http_probe",
  email:"email",username:"username",ports:"port_scan",subdomains:"subdomains",banner:"banner",
  hash:"hash_id",wallet:"wallet_id",file:"file"};
-async function runCommand(){ let v=$("cmdbar").value.trim(); if(!v)return;
+async function runCommand(){ if(STANDALONE){toast('Standalone export','Modules cannot run here — open the live app.');return;} let v=$("cmdbar").value.trim(); if(!v)return;
  let m=v.match(/^drp(?:-function)?[- ](\w+)(?:[- ](.*))?$/i)||v.match(/^(\w+)[- ](.*)$/);
  if(!m){alert("Try: drp-enumeration-example.com");return;}
  const fn=m[1].toLowerCase(), target=(m[2]||"").trim();
@@ -1705,7 +1715,7 @@ async function loudMode(target){
   <button onclick="loudRealAlert('${esc(target)}')">📡 Send a REAL loud alert to my own webhook/email</button></div>`;
  toast("LOUD MODE complete","Simulated only. Nothing was sent to anyone."); }
 
-async function startEnum(){ const target=$("target").value.trim(); if(!target)return;
+async function startEnum(){ if(STANDALONE){toast('Standalone export','Enumeration cannot run here — open the live app.');return;} const target=$("target").value.trim(); if(!target)return;
  if($("recipeSel").value==="loud-mode"){ loudMode(target); return; }
  if(STANDALONE){alert("Standalone catalog: install the suite to run enumeration.");return;}
  $("jobCard").style.display="block"; $("results").innerHTML=""; $("log").textContent="";
@@ -2020,14 +2030,21 @@ init();
 </script></body></html>
 """
 
+def js_literal(obj):
+    """JSON safe to embed in a <script> block: no </script> breakout."""
+    return (json.dumps(obj).replace("<", "\\u003c").replace(">", "\\u003e")
+            .replace("&", "\\u0026").replace("\u2028", "\\u2028").replace("\u2029", "\\u2029"))
+
 def render_ui(standalone=False):
-    return (UI_HTML.replace("__VERSION__", VERSION)
-            .replace("__STANDALONE__", "true" if standalone else "false")
-            .replace("__CATALOG_JSON__", json.dumps(catalog()))
-            .replace("__GLOSSARY_JSON__", json.dumps(glossary()))
-            .replace("__RECIPES_JSON__", json.dumps(RECIPES))
-            .replace("__NATIVE_JSON__", json.dumps(
-                {k: {kk: vv for kk, vv in v.items() if kk != "fn"} for k, v in NATIVE.items()})))
+    subs = {"__VERSION__": VERSION,
+            "__STANDALONE__": "true" if standalone else "false",
+            "__CATALOG_JSON__": js_literal(catalog()),
+            "__GLOSSARY_JSON__": js_literal(glossary()),
+            "__RECIPES_JSON__": js_literal(RECIPES),
+            "__NATIVE_JSON__": js_literal(
+                {k: {kk: vv for kk, vv in v.items() if kk != "fn"} for k, v in NATIVE.items()})}
+    return re.sub(r"__(?:VERSION|STANDALONE|CATALOG_JSON|GLOSSARY_JSON|RECIPES_JSON|NATIVE_JSON)__",
+                  lambda m: subs[m.group(0)], UI_HTML)
 
 # ---------------- HTTP server ----------------
 class Handler(BaseHTTPRequestHandler):

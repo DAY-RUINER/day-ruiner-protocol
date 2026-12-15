@@ -8,7 +8,7 @@ Every "best open source" suite follows the same script: a crippled free tier, a 
 
 ![tools](https://img.shields.io/badge/catalog-86_tools-ffb300?style=flat-square&labelColor=140d00)
 ![recipes](https://img.shields.io/badge/recipes-25-ffb300?style=flat-square&labelColor=140d00)
-![glossary](https://img.shields.io/badge/glossary-141_terms-ffb300?style=flat-square&labelColor=140d00)
+![glossary](https://img.shields.io/badge/glossary-142_terms-ffb300?style=flat-square&labelColor=140d00)
 ![windows audit](https://img.shields.io/badge/windows_audit-86%2F86_routes-ffb300?style=flat-square&labelColor=140d00)
 ![python](https://img.shields.io/badge/python-3_stdlib_only-ffb300?style=flat-square&labelColor=140d00)
 ![telemetry](https://img.shields.io/badge/telemetry-none-ffb300?style=flat-square&labelColor=140d00)
@@ -37,7 +37,7 @@ drp enumeration example.com
 drp-function enumeration example.com
 ```
 
-Functions: `enumeration dns rdap whois tls http email username ports subdomains banner hash wallet file image reverse geo doctor catalog glossary workspace install`
+Functions: `enumeration dns rdap whois tls http email username ports subdomains banner hash wallet file image reverse geo voice audio doctor catalog glossary workspace install proxy`
 
 ## What you get
 
