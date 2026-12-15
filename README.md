@@ -6,7 +6,7 @@
 
 Every "best open source" suite follows the same script: a crippled free tier, a sponsor banner, and a sales call for the version that actually works. DAY RUINER PROTOCOL is the opposite bet — one local-first suite that catalogs, installs, and actually *runs* the open-source competitors to the closed-source tools, from identity enumeration all the way to red-team C2/AD, with every result filed as a hashed evidence pack in a case graph you own.
 
-![tools](https://img.shields.io/badge/catalog-86_tools-ffb300?style=flat-square&labelColor=140d00)
+![tools](https://img.shields.io/badge/catalog-134_tools-ffb300?style=flat-square&labelColor=140d00)
 ![recipes](https://img.shields.io/badge/recipes-25-ffb300?style=flat-square&labelColor=140d00)
 ![glossary](https://img.shields.io/badge/glossary-142_terms-ffb300?style=flat-square&labelColor=140d00)
 ![windows audit](https://img.shields.io/badge/windows_audit-86%2F86_routes-ffb300?style=flat-square&labelColor=140d00)
