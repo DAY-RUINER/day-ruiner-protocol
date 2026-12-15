@@ -618,6 +618,121 @@ def mod_image(target):
     return summary, out, ents
 
 
+# ---------------- people search (name = the works, by default) ----------------
+def _q(x): return urllib.parse.quote_plus(x)
+def people_links(name):
+    parts = [w for w in re.split(r"\s+", name.strip()) if w]
+    first = parts[0] if parts else name
+    last = parts[-1] if len(parts) > 1 else ""
+    full = " ".join(parts); slug = "-".join(parts); uslug = "_".join(parts)
+    g = lambda query: f"https://www.google.com/search?q={_q(query)}"
+    return {
+     "People-search engines (address, phone, relatives)": [
+      ("TruePeopleSearch", f"https://www.truepeoplesearch.com/results?name={_q(full)}"),
+      ("FastPeopleSearch", f"https://www.fastpeoplesearch.com/name/{slug}"),
+      ("Whitepages", f"https://www.whitepages.com/name/{slug}"),
+      ("PeopleFinders", f"https://www.peoplefinders.com/people/{slug}"),
+      ("Spokeo", f"https://www.spokeo.com/{slug}"),
+      ("USPhoneBook", f"https://www.usphonebook.com/{slug}"),
+      ("AnyWho", f"https://www.anywho.com/people/{slug}"),
+      ("ZabaSearch", f"https://www.zabasearch.com/people/{uslug}/"),
+      ("Radaris", f"https://radaris.com/p/{first}/{last}/"),
+      ("ThatsThem", f"https://thatsthem.com/name/{slug}"),
+      ("CyberBackgroundChecks", f"https://www.cyberbackgroundchecks.com/people/{slug}"),
+      ("411", f"https://www.411.com/name/{slug}")],
+     "Address lookup & reverse phone": [
+      ("TruePeopleSearch address", "https://www.truepeoplesearch.com/findaddress"),
+      ("FastPeopleSearch address", "https://www.fastpeoplesearch.com/address"),
+      ("USPhoneBook reverse phone", "https://www.usphonebook.com/reverse-phone-lookup"),
+      ("TruePeopleSearch reverse phone", "https://www.truepeoplesearch.com/findphone"),
+      ("Whitepages reverse phone", "https://www.whitepages.com/reverse-phone"),
+      ("411 reverse phone", "https://www.411.com/reverse-phone-lookup")],
+     "News hits": [
+      ("Google News", f"https://news.google.com/search?q={_q(full)}"),
+      ("Bing News", f"https://www.bing.com/news/search?q={_q(full)}"),
+      ("DuckDuckGo News", f"https://duckduckgo.com/?q={_q(full)}&ia=news"),
+      ("News: arrested/charged", g(f'"{full}" arrested OR charged OR convicted')),
+      ("News: lawsuit/court", g(f'"{full}" lawsuit OR court OR sued')),
+      ("News: obituary", g(f'"{full}" obituary')),
+      ("News: accident/missing", g(f'"{full}" accident OR missing OR found'))],
+     "Court, jail & public records": [
+      ("PACER federal court", "https://pacer.uscourts.gov/"),
+      ("CourtListener", f"https://www.courtlistener.com/?q={_q(full)}"),
+      ("JudyRecords", f"https://www.judyrecords.com/search?q={_q(full)}"),
+      ("VINELink custody", "https://www.vinelink.com/"),
+      ("NSOPW offender registry", "https://www.nsopw.gov/"),
+      ("State court directories", g(f'"{full}" court records'))],
+     "Social profiles": [
+      ("LinkedIn", f"https://www.linkedin.com/search/results/people/?keywords={_q(full)}"),
+      ("Facebook", f"https://www.facebook.com/search/people/?q={_q(full)}"),
+      ("Instagram", g(f'site:instagram.com "{full}"')),
+      ("X / Twitter", f"https://x.com/search?q={_q(full)}&f=user"),
+      ("TikTok", f"https://www.tiktok.com/search/user?q={_q(full)}"),
+      ("YouTube", f"https://www.youtube.com/results?search_query={_q(full)}")],
+     "Property, money & business": [
+      ("OpenCorporates officer", f"https://opencorporates.com/officers?q={_q(full)}"),
+      ("FEC donor search", f"https://www.fec.gov/data/receipts/individual-contributions/?contributor_name={_q(full)}"),
+      ("OpenSecrets donor", f"https://www.opensecrets.org/donor-lookup/results?name={_q(full)}"),
+      ("County assessor / property", g(f'"{full}" property records assessor')),
+      ("Secretary of State business", g(f'"{full}" business registration secretary of state'))],
+     "Genealogy & obituary": [
+      ("FamilySearch", f"https://www.familysearch.org/search/record/results?q.givenName={_q(first)}&q.surname={_q(last)}"),
+      ("Find a Grave", f"https://www.findagrave.com/memorial/search?firstname={_q(first)}&lastname={_q(last)}"),
+      ("Legacy obituaries", f"https://www.legacy.com/search?query={_q(full)}")],
+     "Search-engine dorks": [
+      ("Exact name + address", g(f'"{full}" address')),
+      ("Exact name + phone", g(f'"{full}" phone')),
+      ("Exact name + email", g(f'"{full}" email OR "@gmail.com"')),
+      ("Exact name + city/employer", g(f'"{full}" works at OR lives in')),
+      ("Exact name documents", g(f'"{full}" filetype:pdf'))]}
+
+def name_variations(name):
+    parts = [re.sub(r"[^a-z0-9]", "", w.lower()) for w in name.split() if w]
+    if len(parts) < 2: return parts
+    f, l = parts[0], parts[-1]
+    return list(dict.fromkeys([f"{f}.{l}", f"{f}{l}", f"{f[0]}{l}", f"{l}.{f}",
+                               f"{f}_{l}", f"{f}{l[0]}", f"{l}{f[0]}"]))
+
+def mod_people(target, progress=None):
+    name = " ".join(target.strip().split())
+    links = people_links(name)
+    variations = name_variations(name)
+    email_patterns = [f"{v}@gmail.com" for v in variations[:4]]
+    sweeps = {}
+    for i, var in enumerate(variations[:2]):
+        if progress: progress(i, 2, f"sweeping username {var}")
+        try:
+            _, raw, _ = mod_username(var)
+            sweeps[var] = raw["hits"]
+        except Exception as e:
+            sweeps[var] = [{"error": str(e)}]
+    n_links = sum(len(v) for v in links.values())
+    n_hits = sum(len(v) for v in sweeps.values())
+    ents = [("person", name)] + [("username", v) for v in variations] + \
+           [("url", h["url"]) for v in sweeps.values() for h in v if h.get("url")]
+    flat = [{"category": c, "name": n, "url": u} for c, items in links.items() for n, u in items]
+    return (f"{name}: {n_links} people-search/news/records doors pre-filled, "
+            f"{n_hits} likely profiles for top username variations — open the links, verify by eye",
+            {"name": name, "links_by_category": links, "links": flat,
+             "username_variations": variations, "email_patterns": email_patterns,
+             "username_sweeps": sweeps}, ents)
+
+def mod_phone(target):
+    digits = re.sub(r"\D", "", target)
+    links = {"Reverse phone lookup": [
+      ("TruePeopleSearch", f"https://www.truepeoplesearch.com/resultphone?phoneno={digits}"),
+      ("USPhoneBook", f"https://www.usphonebook.com/{digits}"),
+      ("FastPeopleSearch", f"https://www.fastpeoplesearch.com/{digits}"),
+      ("Whitepages", f"https://www.whitepages.com/phone/{digits}"),
+      ("411", f"https://www.411.com/phone/{digits}"),
+      ("Google exact", f"https://www.google.com/search?q={_q(chr(34)+target+chr(34))}"),
+      ("Google digits", f"https://www.google.com/search?q={_q(chr(34)+digits+chr(34))}")]}
+    flat = [{"category": c, "name": n, "url": u} for c, items in links.items() for n, u in items]
+    return (f"{target}: {len(flat)} reverse-phone doors pre-filled",
+            {"phone": target, "digits": digits, "links_by_category": links, "links": flat},
+            [("phone", target)])
+
+
 NATIVE = {
  "dns":      {"name":"DNS Resolve","inputs":["domain","url"],"risk":"passive","fn":mod_dns,
               "desc":"Resolve a domain to IPs and aliases using system DNS."},
@@ -635,6 +750,10 @@ NATIVE = {
               "desc":"Certificate issuer, expiry and every SAN hostname — free subdomain intel."},
  "email":    {"name":"Email Surface","inputs":["email"],"risk":"passive","fn":mod_email,
               "desc":"MX/TXT records for the domain plus Gravatar existence. Sends no mail."},
+ "people":   {"name":"People Search (the works)","inputs":["person"],"risk":"passive","fn":mod_people,
+              "desc":"A typed name runs everything: people-search engines, address + reverse-phone doors, news hits, court/records, social, property/money, genealogy, dorks — plus username-variation sweeps and email patterns."},
+ "phone":    {"name":"Reverse Phone Lookup","inputs":["phone"],"risk":"passive","fn":mod_phone,
+              "desc":"Reverse-phone lookup doors pre-filled with the number."},
  "username": {"name":"Username Sweep","inputs":["username"],"risk":"active","fn":mod_username,
               "desc":f"Check {len(USERNAME_SITES)} major platforms for a handle. Verify hits by eye."},
  "port_scan":{"name":"Port Scan (common)","inputs":["domain","ip","host"],"risk":"offensive","fn":mod_port_scan,
@@ -981,7 +1100,7 @@ ENUM_PLAN = {  # entity type -> native modules, in order
  "hash": ["hash_id"],
  "wallet": ["wallet_id"],
  "file": ["file"],
- "phone": [], "person": [], "org": [], "image": ["image"], "audio": ["voice", "file"],
+ "phone": ["phone"], "person": ["people"], "org": [], "image": ["image"], "audio": ["voice", "file"],
 }
 def enumerate_target(target, case_id, include_offensive=False, include_installed_tools=False, job=None, recipe_id=None, no_proxy=False):
     etype = detect_type(target)
@@ -1008,6 +1127,7 @@ def enumerate_target(target, case_id, include_offensive=False, include_installed
         try:
             r = run_native(mid, target, case_id, progress=prog)
             results.append({"module": mid, "summary": r["summary"],
+                            "links": (r.get("raw") or {}).get("links", []),
                             "evidence_id": r.get("evidence_id"), "pack": r.get("pack"),
                             "entities_added": r.get("entities_added", [])})
             if job: job_event(job, f"✓ {NATIVE[mid]['name']}: {r['summary']}", step, total)
@@ -1259,7 +1379,7 @@ body.loud-flash{animation:loudflash .5s steps(2) infinite}
 <main>
 <section id="tab-enum" class="tab on">
  <div class="card"><h2 style="margin-top:0">Enumerate anything</h2>
- <p class="mut">Paste a username, email, domain, IP, URL, wallet or hash. The suite detects the type,
+ <p class="mut">Paste a person's name, username, email, domain, IP, URL, wallet or hash. <b>A name runs people-search by default — address lookup, reverse phone, news hits, court/records, social, the works.</b> The suite detects the type,
  runs every applicable module, and builds your case graph automatically. No terminal, ever.</p>
  <div class="row"><label><b>🧪 Enumeration recipe</b></label>
  <select id="recipeSel" style="flex:1" onchange="showRecipe()">
@@ -1275,7 +1395,7 @@ body.loud-flash{animation:loudflash .5s steps(2) infinite}
   <div class="small mut">Images get reverse-image/face/geo pivots + EXIF. Audio gets reverse voice search pivots. Files stay local in uploads/.</div>
   <div id="dropPreview" class="small"></div></div>
  <input type="file" id="dropFile" accept="image/*,audio/*" style="display:none">
- <div class="row"><input id="target" class="big" style="flex:1" placeholder="e.g. example.com · johndoe · jane@example.com · 8.8.8.8">
+ <div class="row"><input id="target" class="big" style="flex:1" placeholder="e.g. Jane Doe · example.com · johndoe · jane@example.com · 8.8.8.8">
  <button class="btn" id="goBtn" onclick="startEnum()">ENUMERATE →</button></div>
  <div style="margin-top:10px">
   <span class="pill p-div" id="detected">type: —</span>
@@ -1615,6 +1735,9 @@ async function pollJob(id){ let j; try{ j=await api("/api/jobs/"+id); }catch(e){
     <b>${esc(r.module||r.tool)}</b> ${r.error?`<span class="pill p-offensive">error</span>`:`<span class="pill p-ok">done</span>`}
     <div class="small">${esc(r.summary||r.error)}</div>
     ${r.evidence_id?`<button class="btn2" onclick="openPack('${r.evidence_id}')">📦 View pack</button>`:""}
+    ${(r.links||[]).length?`<div class="small" style="margin:6px 0">${[...new Set(r.links.map(l=>l.category))].map(c=>
+      `<div style="margin:4px 0"><b>${esc(c)}:</b> ${r.links.filter(l=>l.category===c).map(l=>
+        `<a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.name)}</a>`).join(" · ")}</div>`).join("")}</div>`:""}
     ${(r.entities_added||[]).length?`<div class="small mut">+${r.entities_added.length} entities: ${
       r.entities_added.slice(0,12).map(e=>esc(e.type)+":"+esc(e.value)).join(" · ")}</div>`:""}</div>`).join("");
   toast("Enumeration complete", j.results.filter(r=>!r.error).length+" searches finished, "+
