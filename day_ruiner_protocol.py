@@ -1339,7 +1339,7 @@ body.loud-flash{animation:loudflash .5s steps(2) infinite}
 #crtText.big{font-size:19px;line-height:1.5}
 #crtText{position:absolute;inset:14px 18px;overflow:hidden;display:flex;flex-direction:column;
  justify-content:flex-end;font-family:ui-monospace,Consolas,monospace;font-size:13px;line-height:1.45;
- color:var(--crt,#ffb300);text-shadow:0 0 6px var(--crt,#ffb300)99,0 0 2px var(--crt,#ffb300)}
+ color:#ffb300;text-shadow:0 0 6px #ffb30099,0 0 2px #ffb300}
 #crtText .ln{white-space:pre-wrap;word-break:break-all;animation:crtin .35s ease-out}
 #crtText .src{color:#ff7847}
 #crtText .hb{color:#8a6a20}
@@ -1658,7 +1658,11 @@ const CRT_SPEEDS=[["slow",1400,"0.7s"],["normal",700,"0.35s"],["fast",300,"0.15s
 let crtColorI=0,crtSpeedI=1,crtBig=false;
 function crtKnobColor(){ crtColorI=(crtColorI+1)%CRT_COLORS.length;
  const [name,hex]=CRT_COLORS[crtColorI];
- document.documentElement.style.setProperty("--crt",hex);
+ const box=$("crtText"); box.style.color=hex;
+ box.style.textShadow=`0 0 6px ${hex}99,0 0 2px ${hex}`;
+ document.querySelector(".crt-screen").style.boxShadow=
+   `inset 0 0 60px #000,inset 0 0 18px ${hex}55`;
+ $("knobColor").style.background=`radial-gradient(circle at 35% 30%,${hex},#2c251b)`;
  $("knobColor").style.transform=`rotate(${crtColorI*60}deg)`;
  crtLine(`· phosphor: ${name} ·`,"hb"); }
 function crtKnobSpeed(){ crtSpeedI=(crtSpeedI+1)%CRT_SPEEDS.length;
