@@ -132,7 +132,7 @@ class GoBootstrap(unittest.TestCase):
         state = {"go": None}
         inst.platform.system = lambda: "Windows"
         inst.shutil.which = lambda x: state["go"] if x == "go" else "winget"
-        def fake_run(argv, job=None, timeout=1800, env=None, cwd=None):
+        def fake_run(argv, job=None, timeout=1800, env=None, cwd=None, **kw):
             calls.append(argv); state["go"] = r"C:\Program Files\Go\bin\go.exe"
         inst.run_cmd = fake_run
         try:
@@ -164,16 +164,23 @@ class Recipes(unittest.TestCase):
 class WindowsRoutes(unittest.TestCase):
     def test_no_manual_dead_ends(self):
         import install_all_tools as inst
+        # masscan/hydra/aircrack-ng have no winget/MSYS2 package (verified);
+        # they are honestly manual on Windows instead of fake pacman commands
+        honest_manual = {"masscan", "hydra", "aircrack-ng"}
         for t in drp.catalog():
             cmds = " ".join(inst.commands_for(t)).lower()
-            self.assertNotIn("manual install", cmds, t["id"])
+            self.assertNotIn("pacman", cmds, t["id"])
+            self.assertNotIn("mingw-w64", cmds, t["id"])
+            if t["id"] not in honest_manual:
+                self.assertNotIn("manual install", cmds, t["id"])
+                self.assertNotIn("windows: manual", cmds, t["id"])
     def test_git_bootstrap(self):
         import install_all_tools as inst
         calls=[]; state={"git":None}
         orig=(inst.platform.system,inst.shutil.which,inst.run_cmd)
         inst.platform.system=lambda:"Windows"
         inst.shutil.which=lambda x: state["git"] if x=="git" else "winget"
-        def fake(argv,job=None,timeout=1800,env=None,cwd=None):
+        def fake(argv,job=None,timeout=1800,env=None,cwd=None,**kw):
             calls.append(argv); state["git"]=r"C:\Program Files\Git\cmd\git.exe"
         inst.run_cmd=fake
         try:
@@ -323,3 +330,93 @@ class SocialScanVerdicts(unittest.TestCase):
         for needle in ("TAKEN     GitLab", "AVAILABLE Tumblr",
                        "ERROR     GitHub", "rate-limited", "INVALID   Firefox"):
             self.assertIn(needle, joined)
+
+class InstallerRetryList20261218(unittest.TestCase):
+    """Jay's 26-item retry list: winget false failures, Docker daemon down,
+    dead repos, nonexistent MSYS2 packages, Go module paths, pip pins."""
+    def test_winget_already_installed_is_success(self):
+        import install_all_tools as inst
+        self.assertTrue(inst.is_winget_already_installed(2316632107, ""))
+        self.assertTrue(inst.is_winget_already_installed(-1978335189, ""))
+        self.assertTrue(inst.is_winget_already_installed(
+            1, "Found an existing package already installed. "
+               "No available upgrade found."))
+        self.assertFalse(inst.is_winget_already_installed(1, "network error"))
+        self.assertFalse(inst.is_winget_already_installed(0, "already installed"))
+
+    def test_no_fake_msys2_packages(self):
+        import install_all_tools as inst
+        for tid in ("masscan", "hashcat", "john", "hydra", "aircrack-ng"):
+            method, tier, mb, mins, payload = inst.SPECS[tid]
+            self.assertNotEqual(method, "msys2", tid)
+            self.assertNotIn("mingw", json.dumps(payload), tid)
+        self.assertEqual(inst.SPECS["masscan"][0], "manual-os")
+        self.assertEqual(inst.SPECS["hashcat"][0], "hashcat")
+        self.assertEqual(inst.SPECS["john"][0], "john")
+
+    def test_dead_repos_replaced(self):
+        import install_all_tools as inst
+        payloads = json.dumps({k: str(v[4]) for k, v in inst.SPECS.items()})
+        self.assertNotIn("StrangeBeeCorp/TheHive", payloads)
+        self.assertNotIn("issamelferkh", payloads)
+        self.assertEqual(inst.SPECS["thehive"][0], "docker-image")
+        self.assertIn("strangebee/thehive", inst.SPECS["thehive"][4])
+        self.assertIn("graphsense-dashboard", inst.SPECS["graphsense"][4])
+        for t in drp.catalog():
+            self.assertNotIn("issamelferkh", t.get("repo") or "")
+            self.assertNotEqual(t.get("repo"), "https://github.com/graphsense")
+
+    def test_go_and_binary_routes(self):
+        import install_all_tools as inst
+        self.assertEqual(inst.SPECS["zgrab2"][4],
+                         "github.com/zmap/zgrab2/cmd/zgrab2@latest")
+        for tid in ("phoneinfoga", "bettercap", "gitleaks"):
+            self.assertEqual(inst.SPECS[tid][0], "binary", tid)
+
+    def test_requirements_sanitizer(self):
+        import install_all_tools as inst
+        out = inst.sanitize_requirements(
+            "pyinstaller==6.8.0\npytest==9.0.3\nlxml>=4.9.2,<5\n"
+            "pillow==11.3.0\ncryptography>=3.4.8,<4\nrequests>=2.28.2,<3\n"
+            "whl_files/lz4-4.3.3-cp313-cp313-win_amd64.whl; python_version == \"3.13\"\n")
+        self.assertNotIn("\npyinstaller==", "\n" + out)
+        self.assertNotIn("\npytest==", "\n" + out)
+        self.assertIn("lxml>=4.9.2\n", out)
+        self.assertIn("pillow>=11.3.0\n", out)
+        self.assertIn("cryptography>=3.4.8\n", out)
+        self.assertIn("requests>=2.28.2,<3", out)  # untouched
+        self.assertIn("whl_files/lz4-4.3.3", out)  # relative wheels kept
+
+    def test_release_asset_picking(self):
+        import install_all_tools as inst
+        assets = [{"name": n} for n in (
+            "phoneinfoga_Windows_arm64.tar.gz", "phoneinfoga_Windows_i386.tar.gz",
+            "phoneinfoga_Windows_x86_64.tar.gz", "phoneinfoga_checksums.txt")]
+        pick = inst._pick_release_asset(assets, "windows", "amd64")
+        self.assertEqual(pick["name"], "phoneinfoga_Windows_x86_64.tar.gz")
+        assets = [{"name": n} for n in (
+            "winX64_1_JtR.7z", "winX64_1_JtR.zip", "winX64_2_buildlog.txt",
+            "macOS-ARM_1_JtR.zip", "flatpak_1_JtR.zip")]
+        pick = inst._pick_release_asset(assets, "windows", "amd64")
+        self.assertEqual(pick["name"], "winX64_1_JtR.zip")
+
+    def test_docker_daemon_down_degrades_not_fails(self):
+        import install_all_tools as inst
+        orig = (inst.ensure_docker_daemon, inst.ensure_git, inst.run_cmd)
+        inst.ensure_docker_daemon = lambda job=None: False
+        inst.ensure_git = lambda job=None: "git"
+        def fake_clone(argv, job=None, timeout=1800, env=None, cwd=None, **kw):
+            if argv[:2] == ["git", "clone"]:
+                dest = inst.Path(argv[-1]); dest.mkdir(parents=True, exist_ok=True)
+                (dest / "docker-compose.yml").write_text("services: {}\n")
+        inst.run_cmd = fake_clone
+        try:
+            tool = next(t for t in drp.catalog() if t["id"] == "aleph")
+            msg = inst.install_one(tool)
+            self.assertIn("Docker engine is not running", msg)
+            self.assertIn("start Docker Desktop", msg)
+            tool = next(t for t in drp.catalog() if t["id"] == "thehive")
+            msg = inst.install_one(tool)
+            self.assertIn("docker pull strangebee/thehive", msg)
+        finally:
+            inst.ensure_docker_daemon, inst.ensure_git, inst.run_cmd = orig

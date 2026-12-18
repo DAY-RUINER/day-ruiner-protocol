@@ -33,7 +33,7 @@ SPECS = {
  "user-scanner": ("pip","light",60,2,"user-scanner"), "maigret": ("pip","light",80,2,"maigret"),
  "sherlock": ("pip","light",40,1,"sherlock-project"), "holehe": ("pip","light",50,1,"holehe"),
  "h8mail": ("pip","light",50,1,"h8mail"), "ignorant": ("pip","light",40,1,"ignorant"),
- "phoneinfoga": ("go","light",40,2,"github.com/sundowndev/phoneinfoga/v2@latest"),
+ "phoneinfoga": ("binary","light",40,2,"sundowndev/phoneinfoga"),  # go install fails: embed client/dist not in module
  "whatsmyname": ("git","light",30,1,"https://github.com/WebBreacher/WhatsMyName"),
  "spiderfoot": ("git","medium",250,5,"https://github.com/smicallef/spiderfoot"),
  "recon-ng": ("git","medium",120,3,"https://github.com/lanmaster53/recon-ng"),
@@ -41,7 +41,7 @@ SPECS = {
  "opencti": ("docker","heavy",6000,40,"https://github.com/OpenCTI-Platform/opencti"),
  "misp": ("docker","heavy",4000,30,"https://github.com/MISP/MISP"),
  "intelowl": ("docker","heavy",3000,25,"https://github.com/intelowlproject/IntelOwl"),
- "thehive": ("docker","heavy",2500,20,"https://github.com/StrangeBeeCorp/TheHive"),
+ "thehive": ("docker-image","heavy",2500,20,"strangebee/thehive:5.7"),  # StrangeBeeCorp/TheHive repo gone; official Docker Hub image
  "wayback-cdx": ("none","light",0,0,None), "archive-today": ("none","light",0,0,None),
  "internetdb": ("none","light",0,0,None), "overpass": ("none","light",0,0,None),
  "ahmia": ("none","light",0,0,None),
@@ -54,8 +54,8 @@ SPECS = {
  "nuclei": ("go","medium",150,4,"github.com/projectdiscovery/nuclei/v3/cmd/nuclei@latest"),
  "theharvester": ("pip","light",80,2,"theHarvester"),
  "nmap": ("os","medium",120,3,{"apt":"nmap","winget":"Insecure.Nmap","brew":"nmap"}),
- "masscan": ("masscan","medium",400,10,{"apt":"masscan","brew":"masscan"}),
- "zgrab2": ("go","light",50,2,"github.com/zmap/zgrab2@latest"),
+ "masscan": ("manual-os","medium",400,10,{"apt":"masscan","brew":"masscan","windows":"no MSYS2/winget package exists - use WSL/Kali (apt install masscan) or build from source under MSYS2 with libpcap; see https://github.com/robertdavidgraham/masscan"}),
+ "zgrab2": ("go","light",50,2,"github.com/zmap/zgrab2/cmd/zgrab2@latest"),
  "ffuf": ("go","light",40,2,"github.com/ffuf/ffuf/v2@latest"),
  "yt-dlp": ("pip","light",30,1,"yt-dlp"), "gallery-dl": ("pip","light",40,1,"gallery-dl"),
  "instaloader": ("pip","light",60,2,"instaloader"), "ghunt": ("pip","light",80,2,"ghunt"),
@@ -63,7 +63,7 @@ SPECS = {
  "osintgram": ("git","medium",150,4,"https://github.com/Datalux/Osintgram"),
  "compreface": ("docker","heavy",3500,25,"https://github.com/exadel-inc/CompreFace"),
  "onionscan": ("go","light",40,2,"github.com/s-rah/onionscan@latest"),
- "graphsense": ("docker","heavy",5000,40,"https://github.com/graphsense"),
+ "graphsense": ("docker","heavy",5000,40,"https://github.com/graphsense/graphsense-dashboard"),  # org page is not a repo; dashboard ships compose
  "autopsy": ("os","medium",600,8,{"apt":"autopsy","winget":"SleuthKit.Autopsy","brew":"autopsy"}),
  "sleuthkit": ("sleuthkit","medium",90,3,"sleuthkit/sleuthkit"),
  "aleapp": ("git","medium",200,4,"https://github.com/abrignoni/ALEAPP"),
@@ -110,13 +110,13 @@ SPECS = {
  "socialscan": ("pip", "light", 40, 1, "socialscan"),
  "nexfil": ("pip", "light", 40, 1, "nexfil"),
  "toutatis": ("pip", "light", 40, 1, "toutatis"),
- "userrecon": ("git", "light", 20, 1, "https://github.com/issamelferkh/userrecon"),
+ "userrecon": ("git", "light", 20, 1, "https://github.com/wishihab/userrecon"),  # issamelferkh/userrecon deleted; community copy
  "gobuster": ("go", "light", 40, 2, "github.com/OJ/gobuster/v3@latest"),
  "feroxbuster": ("binary", "light", 30, 1, "epi052/feroxbuster"),
  "nikto": ("git", "light", 40, 2, "https://github.com/sullo/nikto"),
  "wpscan": ("docker", "medium", 400, 6, "https://github.com/wpscanteam/wpscan"),
  "testssl": ("git", "light", 30, 1, "https://github.com/testssl/testssl.sh"),
- "gitleaks": ("go", "light", 40, 2, "github.com/gitleaks/gitleaks/v8@latest"),
+ "gitleaks": ("binary", "light", 40, 2, "gitleaks/gitleaks"),  # go module declares zricethezav/gitleaks/v8; official binaries instead
  "trufflehog": ("binary", "medium", 80, 2, "trufflesecurity/trufflehog"),
  "gau": ("go", "light", 30, 1, "github.com/lc/gau/v2/cmd/gau@latest"),
  "waybackurls": ("go", "light", 20, 1, "github.com/tomnomnom/waybackurls@latest"),
@@ -144,16 +144,16 @@ SPECS = {
  "capa": ("binary", "medium", 90, 2, "mandiant/capa"),
  "floss": ("binary", "medium", 70, 2, "mandiant/flare-floss"),
  "wireshark": ("os", "medium", 300, 5, {"apt": "tshark", "winget": "WiresharkFoundation.Wireshark", "brew": "wireshark"}),
- "bettercap": ("go", "medium", 120, 4, "github.com/bettercap/bettercap@latest"),
+ "bettercap": ("binary", "medium", 120, 4, "bettercap/bettercap"),  # go build needs CGO+libusb; official release zip instead
  "mitmproxy": ("pip", "medium", 120, 3, "mitmproxy"),
  "certipy": ("pip", "medium", 100, 3, "certipy-ad"),
  "bloodyad": ("pip", "light", 60, 2, "bloodyAD"),
  "kerbrute": ("go", "light", 40, 2, "github.com/ropnop/kerbrute@latest"),
  "enum4linux-ng": ("git", "light", 50, 2, "https://github.com/cddmp/enum4linux-ng"),
- "hashcat": ("msys2", "medium", 200, 6, {"apt": "hashcat", "brew": "hashcat", "msys2": "mingw-w64-ucrt-x86_64-hashcat", "binary": "hashcat"}),
- "john": ("msys2", "medium", 150, 5, {"apt": "john", "brew": "john-jumbo", "msys2": "mingw-w64-ucrt-x86_64-john", "binary": "john"}),
- "hydra": ("msys2", "medium", 150, 5, {"apt": "hydra", "brew": "hydra", "msys2": "mingw-w64-ucrt-x86_64-hydra", "binary": "hydra"}),
- "aircrack-ng": ("msys2", "medium", 150, 5, {"apt": "aircrack-ng", "brew": "aircrack-ng", "msys2": "mingw-w64-ucrt-x86_64-aircrack-ng", "binary": "aircrack-ng"}),
+ "hashcat": ("hashcat", "medium", 200, 6, {"apt": "hashcat", "brew": "hashcat"}),  # no MSYS2/winget pkg; official zip from hashcat.net
+ "john": ("john", "medium", 150, 5, {"apt": "john", "brew": "john-jumbo"}),  # Windows: official openwall/john-packages zip
+ "hydra": ("manual-os", "medium", 150, 5, {"apt": "hydra", "brew": "hydra", "windows": "no MSYS2/winget package exists - use WSL/Kali (apt install hydra) or Cygwin; see https://github.com/vanhauser-thc/thc-hydra"}),
+ "aircrack-ng": ("manual-os", "medium", 150, 5, {"apt": "aircrack-ng", "brew": "aircrack-ng", "windows": "no MSYS2/winget package exists - use WSL/Kali (apt install aircrack-ng); monitor-mode capture needs a compatible adapter/driver anyway"}),
 }
 PRESETS = {
  "all": lambda t, s: s[0] not in ("dead",),
@@ -206,14 +206,32 @@ def commands_for(tool):
                 "Linux/macOS: apt/brew install sleuthkit"]
     if method == "msi": return ["Windows: download official MSI + silent install + tools/bin shim","Linux/macOS: apt/brew package"]
     if method == "zeek": return ["Windows: auto-install Docker if needed, pull official zeek/zeek image, tools/bin/zeek.bat wrapper","Linux/macOS: apt/brew zeek"]
-    if method == "masscan": return ["Windows: auto-install MSYS2 if needed, pacman mingw masscan package, tools/bin/masscan.bat wrapper (DLLs via PATH)","Linux/macOS: apt/brew masscan"]
-    if method == "msys2": return [f"Windows: auto-install MSYS2 if needed, pacman {(payload or {}).get('msys2')} package, tools/bin wrapper (DLLs via PATH)","Linux/macOS: apt/brew package"]
+    if method == "docker-image": return [f"docker pull {payload}",
+                                          "(image only - full stack needs its backing services; see descriptor)"]
+    if method == "manual-os": return [f"Windows: manual - {(payload or {}).get('windows','see descriptor')}",
+                                       f"Linux/macOS: apt/brew install {(payload or {}).get('apt','')}"]
+    if method == "hashcat": return ["Windows: download official hashcat zip from hashcat.net/files/, extract to tools/hashcat/, tools/bin/hashcat.bat wrapper (runs from its own folder)",
+                                     "Linux/macOS: apt/brew install hashcat"]
+    if method == "john": return ["Windows: download official winX64 zip from github.com/openwall/john-packages releases, extract to tools/john/, tools/bin/john.bat wrapper",
+                                  "Linux/macOS: apt install john / brew install john-jumbo"]
     if method == "none": return ["nothing to install — API/web service, ready now"]
     if method == "dead": return ["DEAD upstream — installer refuses; see descriptor"]
     return [f"manual install — see {tool.get('repo')}"]
 
 # ---------------- execution ----------------
-def run_cmd(argv, job=None, timeout=1800, env=None, cwd=None):
+# winget exit code when already installed and no upgrade applies
+# (APPINSTALLER_CLI_ERROR_UPDATE_NOT_APPLICABLE, signed or unsigned form)
+WINGET_ALREADY_INSTALLED_CODES = {-1978335189, 2316632107}
+WINGET_ALREADY_INSTALLED_TEXT = ("already installed", "no available upgrade",
+                                 "no newer package versions")
+
+def is_winget_already_installed(returncode, output=""):
+    if returncode in WINGET_ALREADY_INSTALLED_CODES:
+        return True
+    out = (output or "").lower()
+    return returncode != 0 and any(t in out for t in WINGET_ALREADY_INSTALLED_TEXT)
+
+def run_cmd(argv, job=None, timeout=1800, env=None, cwd=None, winget=False):
     if job: job_event(job, "$ " + " ".join(argv))
     with open(LOG_FILE, "a", encoding="utf-8") as log:
         log.write(f"\n$ {' '.join(argv)}\n")
@@ -221,9 +239,18 @@ def run_cmd(argv, job=None, timeout=1800, env=None, cwd=None):
                               env=env, cwd=cwd)
         log.write(proc.stdout[-20000:] + proc.stderr[-20000:])
     if proc.returncode != 0:
+        if winget and is_winget_already_installed(proc.returncode,
+                                                  proc.stdout + proc.stderr):
+            if job: job_event(job, "already installed (winget: no upgrade applicable) - counting as success")
+            return proc
         tail = (proc.stderr or proc.stdout).strip().splitlines()[-3:]
         raise RuntimeError(f"exit {proc.returncode}: {' | '.join(tail)[:300]}")
     return proc
+
+def winget_install(pkg_id, job=None, timeout=1800):
+    return run_cmd(["winget", "install", "--id", pkg_id, "-e",
+                    "--accept-source-agreements", "--accept-package-agreements"],
+                   job, timeout=timeout, winget=True)
 
 def make_shim(binary, target_path):
     bindir = TOOLS_DIR / "bin"; bindir.mkdir(parents=True, exist_ok=True)
@@ -257,8 +284,7 @@ def ensure_go(job=None):
     if system == "Windows":
         if not shutil.which("winget"):
             raise RuntimeError("Go missing and winget unavailable — install Go from go.dev, then retry")
-        run_cmd(["winget", "install", "--id", "GoLang.Go", "-e",
-                 "--accept-source-agreements", "--accept-package-agreements"], job, timeout=900)
+        winget_install("GoLang.Go", job, timeout=900)
     elif system == "Darwin":
         if not shutil.which("brew"):
             raise RuntimeError("Go missing and Homebrew unavailable — install Go from go.dev, then retry")
@@ -283,8 +309,7 @@ def _ensure_prereq(name, winget_id, apt_pkg, brew_pkg, job=None, note=""):
     if system == "Windows":
         if not shutil.which("winget"):
             raise RuntimeError(f"{name} missing and winget unavailable — install {name} manually, then retry")
-        run_cmd(["winget","install","--id",winget_id,"-e",
-                 "--accept-source-agreements","--accept-package-agreements"], job, timeout=1800)
+        winget_install(winget_id, job, timeout=1800)
     elif system == "Darwin":
         if not shutil.which("brew"):
             raise RuntimeError(f"{name} missing and Homebrew unavailable — install {name} manually, then retry")
@@ -304,19 +329,6 @@ def ensure_git(job=None):
 def ensure_docker(job=None):
     return _ensure_prereq("docker", "Docker.DockerDesktop", "docker.io", "docker", job,
                           note="— start Docker Desktop once so the engine runs")
-
-def ensure_msys2(job=None):
-    for cand in (r"C:\msys64\usr\bin\bash.exe", r"C:\msys2\usr\bin\bash.exe"):
-        if Path(cand).exists(): return cand
-    if platform.system() != "Windows":
-        raise RuntimeError("MSYS2 route is Windows-only")
-    if not shutil.which("winget"):
-        raise RuntimeError("MSYS2 missing and winget unavailable")
-    run_cmd(["winget","install","--id","MSYS2.MSYS2","-e",
-             "--accept-source-agreements","--accept-package-agreements"], job, timeout=1800)
-    for cand in (r"C:\msys64\usr\bin\bash.exe", r"C:\msys2\usr\bin\bash.exe"):
-        if Path(cand).exists(): return cand
-    raise RuntimeError("MSYS2 installed but bash.exe not found under C:\\msys64 — restart installer and retry")
 
 def _write_wrapper(binary, lines):
     bindir = TOOLS_DIR / "bin"; bindir.mkdir(parents=True, exist_ok=True)
@@ -356,6 +368,109 @@ def install_msi(tool, payload, job=None):
         status += " (live capture also needs Npcap from npcap.com)"
     return status
 
+# ---------------- docker daemon ----------------
+def docker_daemon_up():
+    if not shutil.which("docker"):
+        return False
+    try:
+        r = subprocess.run(["docker", "info", "--format", "{{.ServerVersion}}"],
+                           capture_output=True, text=True, timeout=20)
+        return r.returncode == 0 and bool(r.stdout.strip())
+    except Exception:
+        return False
+
+def ensure_docker_daemon(job=None, wait_s=120):
+    """True if the Docker engine answers. On Windows, try launching Docker
+    Desktop and wait for the engine; never raise — callers degrade to a
+    clear 'start Docker Desktop and re-run' note instead of a failure."""
+    try:
+        ensure_docker(job)
+    except Exception as e:
+        if job: job_event(job, f"Docker auto-install: {e}")
+    if docker_daemon_up():
+        return True
+    if platform.system() == "Windows":
+        for cand in (r"C:\Program Files\Docker\Docker\Docker Desktop.exe",
+                     str(Path.home() / "AppData/Local/Programs/Docker/Docker Desktop.exe")):
+            if Path(cand).exists():
+                if job: job_event(job, "Docker engine not running — starting Docker Desktop…")
+                try:
+                    subprocess.Popen([cand], stdout=subprocess.DEVNULL,
+                                     stderr=subprocess.DEVNULL)
+                except Exception:
+                    break
+                deadline = time.time() + wait_s
+                while time.time() < deadline:
+                    time.sleep(5)
+                    if docker_daemon_up():
+                        if job: job_event(job, "Docker engine is up")
+                        return True
+                break
+    return docker_daemon_up()
+
+# ---------------- python requirements ----------------
+# Build/test-only packages that break installs on new Pythons (e.g.
+# pyinstaller==6.8.0 has no distribution for Python 3.13) and are not
+# needed to RUN the tool.
+_REQ_DROP = {"pyinstaller", "pyinstaller-hooks-contrib", "pytest",
+             "pytest-cov", "pytest-anyio", "iniconfig", "pluggy"}
+# Binary-wheel packages whose old pins/caps have no wheel for current
+# Python (lxml<5, pillow==old, cryptography<4, numpy==old, ...):
+# relax to a floor so pip can pick a wheel that exists.
+_REQ_RELAX = {"lxml", "pillow", "cryptography", "networkx", "pyopenssl",
+              "numpy", "scipy", "scikit-learn", "igraph", "pyyaml"}
+
+def sanitize_requirements(text):
+    import re as _re
+    out = []
+    for line in text.splitlines():
+        stripped = line.strip()
+        m = _re.match(r"^([A-Za-z0-9_.-]+)\s*(\[[^\]]*\])?\s*(.*)$", stripped)
+        if not stripped or stripped.startswith(("#", "-", ".")) or not m:
+            out.append(line); continue
+        name = m.group(1).lower().replace("_", "-")
+        if name in _REQ_DROP:
+            out.append(f"# dropped by DRP installer (build/test-only): {stripped}")
+            continue
+        if name in _REQ_RELAX and m.group(3):
+            spec, _, marker = m.group(3).partition(";")
+            floor = _re.search(r"(?:==|>=|~=)\s*([0-9][^,;\s]*)", spec)
+            if floor:
+                rebuilt = f"{m.group(1)}{m.group(2) or ''}>={floor.group(1)}"
+                if marker.strip():
+                    rebuilt += f" ; {marker.strip()}"
+                out.append(rebuilt)
+                continue
+        out.append(line)
+    return "\n".join(out) + "\n"
+
+def ensure_venv(tid, job=None):
+    venv = TOOLS_DIR / "venvs" / tid
+    fresh = not venv.exists()
+    if fresh:
+        run_cmd([sys.executable, "-m", "venv", str(venv)], job)
+    pip = venv / ("Scripts/pip.exe" if platform.system() == "Windows" else "bin/pip")
+    if fresh:
+        # bundled ensurepip can be too old for current package metadata
+        try:
+            run_cmd([str(pip), "install", "--upgrade", "pip", "setuptools", "wheel"], job)
+        except Exception as e:
+            if job: job_event(job, f"pip self-upgrade skipped: {e}")
+    return venv, pip
+
+def install_requirements(tid, dest, job=None):
+    """Install dest/requirements.txt into the tool venv, sanitized, with
+    cwd=dest so relative wheel paths (ALEAPP/iLEAPP whl_files/) resolve."""
+    req = dest / "requirements.txt"
+    if not req.exists():
+        return False
+    venv, pip = ensure_venv(tid, job)
+    sanitized = dest / ".drp-requirements.txt"
+    sanitized.write_text(sanitize_requirements(
+        req.read_text(encoding="utf-8", errors="replace")), encoding="utf-8")
+    run_cmd([str(pip), "install", "-r", str(sanitized)], job, cwd=str(dest))
+    return True
+
 def _git_install(tool, repo, job=None):
     ensure_git(job)
     tid = tool["id"]
@@ -363,12 +478,7 @@ def _git_install(tool, repo, job=None):
     dest.parent.mkdir(parents=True, exist_ok=True)
     if dest.exists(): run_cmd(["git","-C",str(dest),"pull","--ff-only"], job)
     else: run_cmd(["git","clone","--depth","1",repo,str(dest)], job)
-    req = dest / "requirements.txt"
-    if req.exists():
-        venv = TOOLS_DIR / "venvs" / tid
-        if not venv.exists(): run_cmd([sys.executable,"-m","venv",str(venv)], job)
-        pip = venv / ("Scripts/pip.exe" if platform.system()=="Windows" else "bin/pip")
-        run_cmd([str(pip),"install","-r",str(req)], job)
+    if install_requirements(tid, dest, job):
         return f"cloned to tools/git/{tid} + venv requirements installed"
     return f"cloned to tools/git/{tid}"
 
@@ -378,9 +488,7 @@ def install_one(tool, job=None, start_services=False):
     if method == "none": return "ready (no install needed)"
     if method == "dead": raise RuntimeError("dead upstream — refused, see descriptor")
     if method == "pip":
-        venv = TOOLS_DIR / "venvs" / tid
-        if not venv.exists(): run_cmd([sys.executable, "-m", "venv", str(venv)], job)
-        pip = venv / ("Scripts/pip.exe" if platform.system() == "Windows" else "bin/pip")
+        venv, pip = ensure_venv(tid, job)
         try:
             run_cmd([str(pip), "install", "--upgrade", payload], job)
         except Exception:
@@ -400,31 +508,31 @@ def install_one(tool, job=None, start_services=False):
         return f"go-installed to tools/bin/{binary}"
     if method in ("git", "docker"):
         ensure_git(job)
-        if method == "docker":
-            try: ensure_docker(job)
-            except Exception as e:
-                if job: job_event(job, f"Docker auto-install: {e} — cloning anyway")
         dest = TOOLS_DIR / method / tid
         dest.parent.mkdir(parents=True, exist_ok=True)
         if dest.exists():
             run_cmd(["git", "-C", str(dest), "pull", "--ff-only"], job)
         else:
             run_cmd(["git", "clone", "--depth", "1", payload, str(dest)], job)
-        req = dest / "requirements.txt"
-        if method == "git" and req.exists():
-            venv = TOOLS_DIR / "venvs" / tid
-            if not venv.exists(): run_cmd([sys.executable, "-m", "venv", str(venv)], job)
-            pip = venv / ("Scripts/pip.exe" if platform.system() == "Windows" else "bin/pip")
-            run_cmd([str(pip), "install", "-r", str(req)], job)
+        if method == "git" and install_requirements(tid, dest, job):
             return f"cloned to tools/git/{tid} + venv requirements installed"
         if method == "docker":
-            if not shutil.which("docker"):
-                return f"cloned to tools/docker/{tid} — start Docker Desktop once, then re-run to pull images"
             compose = next((dest / n for n in ("docker-compose.yml","docker-compose.yaml","compose.yml")
                             if (dest / n).exists()), None)
             if not compose:
                 return f"cloned to tools/docker/{tid} — no compose file at repo root, follow its README"
-            run_cmd(["docker", "compose", "-f", str(compose), "pull"], job, timeout=3600)
+            if not ensure_docker_daemon(job):
+                return (f"cloned to tools/docker/{tid} — Docker engine is not running; "
+                        f"start Docker Desktop, wait until it says running, then re-run "
+                        f"the installer for {tool['name']} to pull images")
+            try:
+                run_cmd(["docker", "compose", "-f", str(compose), "pull"], job, timeout=3600)
+            except Exception as e:
+                low = str(e).lower()
+                if "docker" in low and any(k in low for k in ("connect", "daemon", "pipe")):
+                    return (f"cloned to tools/docker/{tid} — Docker engine stopped answering; "
+                            f"start Docker Desktop and re-run to pull images")
+                raise
             if start_services:
                 run_cmd(["docker", "compose", "-f", str(compose), "up", "-d"], job, timeout=1800)
                 return f"images pulled and services started from tools/docker/{tid}"
@@ -445,24 +553,47 @@ def install_one(tool, job=None, start_services=False):
                 run_cmd(["brew","install","zeek"], job); return "brew installed zeek"
             if shutil.which("apt-get"):
                 run_cmd(["sudo","-n","apt-get","install","-y","zeek"], job); return "apt installed zeek"
-        ensure_docker(job)
-        run_cmd(["docker","pull","zeek/zeek"], job, timeout=1800)
         _write_wrapper("zeek", ["@echo off", 'docker run --rm -v "%cd%:/work" -w /work zeek/zeek zeek %*'])
+        if not ensure_docker_daemon(job):
+            return ("tools/bin/zeek.bat wrapper created — Docker engine is not running; "
+                    "start Docker Desktop and the first zeek run pulls the official "
+                    "zeek/zeek image automatically (no native Windows build exists)")
+        run_cmd(["docker","pull","zeek/zeek"], job, timeout=1800)
         return "official zeek/zeek Docker image pulled; tools/bin/zeek.bat wrapper created (no native Windows build exists)"
-    if method == "masscan":
+    if method == "docker-image":
+        if not ensure_docker_daemon(job):
+            return (f"Docker engine is not running — start Docker Desktop, then run: "
+                    f"docker pull {payload} (or re-run the installer for {tool['name']})")
+        run_cmd(["docker", "pull", payload], job, timeout=3600)
+        return (f"official image {payload} pulled — note: {tool['name']} also needs its "
+                f"backing services (see descriptor/README) before it can run")
+    if method == "manual-os":
+        system = platform.system()
+        if system == "Darwin" and payload.get("brew") and shutil.which("brew"):
+            run_cmd(["brew", "install", payload["brew"]], job)
+            return f"brew installed {payload['brew']}"
+        if system == "Linux" and payload.get("apt") and shutil.which("apt-get"):
+            run_cmd(["sudo", "-n", "apt-get", "install", "-y", payload["apt"]], job)
+            return f"apt installed {payload['apt']}"
+        raise RuntimeError(f"manual install on {system}: {payload.get('windows') or tool.get('repo')}")
+    if method == "hashcat":
         if platform.system() != "Windows":
             if platform.system() == "Darwin" and shutil.which("brew"):
-                run_cmd(["brew","install","masscan"], job); return "brew installed masscan"
+                run_cmd(["brew", "install", "hashcat"], job); return "brew installed hashcat"
             if shutil.which("apt-get"):
-                run_cmd(["sudo","-n","apt-get","install","-y","masscan"], job); return "apt installed masscan"
-        bash = ensure_msys2(job)
-        run_cmd([bash,"-lc","pacman -Sy --noconfirm mingw-w64-ucrt-x86_64-masscan || pacman -Sy --noconfirm mingw-w64-x86_64-masscan"], job, timeout=1800)
-        for cand in (r"C:\msys64\ucrt64\bin\masscan.exe", r"C:\msys64\mingw64\bin\masscan.exe"):
-            if Path(cand).exists():
-                bindir = Path(cand).parent
-                _write_wrapper("masscan", ["@echo off", f'set "PATH={bindir};%PATH%"', f'"{cand}" %*'])
-                return f"MSYS2 package installed; tools/bin/masscan.bat wrapper -> {cand} (DLLs stay in {bindir})"
-        raise RuntimeError("MSYS2 pacman ran but masscan.exe not found — check pacman output in install.log")
+                run_cmd(["sudo", "-n", "apt-get", "install", "-y", "hashcat"], job)
+                return "apt installed hashcat"
+            raise RuntimeError("manual install: https://hashcat.net/hashcat/")
+        return install_hashcat_windows(job)
+    if method == "john":
+        if platform.system() != "Windows":
+            if platform.system() == "Darwin" and shutil.which("brew"):
+                run_cmd(["brew", "install", "john-jumbo"], job); return "brew installed john-jumbo"
+            if shutil.which("apt-get"):
+                run_cmd(["sudo", "-n", "apt-get", "install", "-y", "john"], job)
+                return "apt installed john"
+            raise RuntimeError("manual install: https://www.openwall.com/john/")
+        return download_release(tool, "openwall/john-packages", job)
     if method == "sleuthkit":
         if platform.system() == "Windows":
             return download_sleuthkit_windows(job)
@@ -472,27 +603,10 @@ def install_one(tool, job=None, start_services=False):
             run_cmd(["sudo", "-n", "apt-get", "install", "-y", "sleuthkit"], job)
             return "apt installed sleuthkit"
         return download_sleuthkit_windows(job)
-    if method == "msys2":
-        if platform.system() != "Windows":
-            if platform.system() == "Darwin" and shutil.which("brew"):
-                run_cmd(["brew","install",payload["brew"]], job); return f"brew installed {payload['brew']}"
-            if shutil.which("apt-get"):
-                run_cmd(["sudo","-n","apt-get","install","-y",payload["apt"]], job); return f"apt installed {payload['apt']}"
-        bash = ensure_msys2(job)
-        pkg = payload["msys2"]; alt = pkg.replace("ucrt64","x86_64")
-        run_cmd([bash,"-lc",f"pacman -Sy --noconfirm {pkg} || pacman -Sy --noconfirm {alt}"], job, timeout=1800)
-        binary = payload.get("binary") or tool["id"]
-        for cand in (rf"C:\msys64\ucrt64\bin\{binary}.exe", rf"C:\msys64\mingw64\bin\{binary}.exe"):
-            if Path(cand).exists():
-                bindir = Path(cand).parent
-                _write_wrapper(binary, ["@echo off", f'set "PATH={bindir};%PATH%"', f'"{cand}" %*'])
-                return f"MSYS2 package installed; tools/bin/{binary}.bat wrapper -> {cand}"
-        raise RuntimeError(f"MSYS2 pacman ran but {binary}.exe not found — check pacman output in install.log")
     if method == "os":
         system = platform.system()
         if system == "Windows" and payload.get("winget") and shutil.which("winget"):
-            run_cmd(["winget", "install", "--id", payload["winget"], "-e",
-                     "--accept-source-agreements", "--accept-package-agreements"], job)
+            winget_install(payload["winget"], job)
             return f"winget installed {payload['winget']}"
         if system == "Darwin" and payload.get("brew") and shutil.which("brew"):
             run_cmd(["brew", "install", payload["brew"]], job); return f"brew installed {payload['brew']}"
@@ -531,38 +645,118 @@ def download_sleuthkit_windows(job=None):
         raise RuntimeError(f"extracted {count} files but fls not found in tools/bin")
     return f"{asset['name']}: {count} files (exe+dll) extracted to tools/bin/ — Doctor should now find fls"
 
+def _extract_archive(archive, dest_dir):
+    """Extract .zip/.tar.gz/.tgz into dest_dir; return list of file paths."""
+    import tarfile, zipfile as _zip
+    dest_dir.mkdir(parents=True, exist_ok=True)
+    name = archive.name.lower()
+    if name.endswith(".zip"):
+        with _zip.ZipFile(archive) as z:
+            z.extractall(dest_dir)
+            return [dest_dir / n for n in z.namelist() if not n.endswith("/")]
+    if name.endswith((".tar.gz", ".tgz")):
+        with tarfile.open(archive) as t:
+            try:
+                t.extractall(dest_dir, filter="data")
+            except TypeError:
+                t.extractall(dest_dir)
+            return [dest_dir / m.name for m in t.getmembers() if m.isfile()]
+    return []
+
+def _pick_release_asset(assets, system, machine):
+    """Best official release asset for this OS/arch, or None."""
+    os_keys = {"windows": ["windows", "winx64", "win64", "_win", "-win"],
+               "darwin": ["darwin", "macos"],
+               "linux": ["linux", "flatpak"]}.get(system, [system])
+    best, best_score = None, -1
+    for a in assets:
+        name = a["name"].lower()
+        if name.endswith((".sha256", ".sig", ".txt", ".asc", ".gpg")):
+            continue
+        if "buildlog" in name or "checksum" in name:
+            continue
+        if not any(k in name for k in os_keys):
+            continue
+        score = 0
+        if any(k in name for k in ("amd64", "x86_64", "x64")):
+            score += 4
+        if "arm" in name:
+            score += 4 if ("arm" in machine or "aarch" in machine) else -10
+        if any(k in name for k in ("386", "i386", "x32", "armv")):
+            score -= 10
+        if name.endswith((".zip", ".tar.gz", ".tgz")):
+            score += 2
+        if name.endswith(".7z"):
+            score -= 5  # stdlib cannot extract 7z; prefer zip/tar
+        if score > best_score:
+            best, best_score = a, score
+    return best if best_score >= 0 else None
+
 def download_release(tool, repo, job=None):
     system = platform.system().lower(); machine = platform.machine().lower()
-    os_keys = {"windows": ["windows", "_win", "-win"], "darwin": ["darwin", "macos"],
-               "linux": ["linux"]}.get(system, [system])
     req = urllib.request.Request(f"https://api.github.com/repos/{repo}/releases/latest",
                                  headers={"User-Agent": "DayRuinerProtocol"})
     with urllib.request.urlopen(req, timeout=30) as r: rel = json.loads(r.read())
-    assets = rel.get("assets", [])
-    pick = None
-    for a in assets:
-        name = a["name"].lower()
-        if any(k in name for k in os_keys) and not name.endswith((".sha256", ".sig", ".txt")):
-            if "arm" in name and "arm" not in machine and "aarch" not in machine: continue
-            if system == "windows" and ("386" in name or "darwin" in name): continue
-            pick = a
-            if any(k in name for k in ("amd64", "x86_64", "x64")): break
+    pick = _pick_release_asset(rel.get("assets", []), system, machine)
     if not pick: raise RuntimeError(f"no {system} asset in latest {repo} release — manual: {tool.get('repo')}")
     bindir = TOOLS_DIR / "bin"; bindir.mkdir(parents=True, exist_ok=True)
+    binary = tool.get("binary") or tool["id"]
     dest = bindir / pick["name"]
     if system == "windows" and pick["name"].lower().endswith(".exe"):
-        dest = bindir / ((tool.get("binary") or tool["id"]) + ".exe")
+        dest = bindir / (binary + ".exe")
     if job: job_event(job, f"downloading {pick['name']} ({pick['size']//1048576} MB)")
     urllib.request.urlretrieve(pick["browser_download_url"], dest)
-    if pick["name"].lower().endswith(".gz"):
+    lname = pick["name"].lower()
+    if lname.endswith((".zip", ".tar.gz", ".tgz")):
+        extract_dir = TOOLS_DIR / tool["id"]
+        files = _extract_archive(dest, extract_dir)
+        dest.unlink(missing_ok=True)
+        exe_names = {binary.lower(), binary.lower() + ".exe"}
+        exe = next((f for f in files if f.name.lower() in exe_names), None)
+        if exe is None:
+            exe = next((f for f in files if f.suffix.lower() == ".exe"), None)
+        if exe is None:
+            raise RuntimeError(f"{pick['name']} extracted to {extract_dir} but no {binary} executable inside")
+        if system != "windows":
+            exe.chmod(0o755)
+        if platform.system() == "Windows":
+            _write_wrapper(binary, ["@echo off", f'cd /d "{exe.parent}"', f'"{exe}" %*'])
+        else:
+            make_shim(binary, exe)
+        return f"downloaded {pick['name']} -> {extract_dir}, shim tools/bin/{binary} (verify against upstream checksums)"
+    if lname.endswith(".gz"):
         import gzip as _gz
         raw = dest.with_suffix("") if dest.suffix == ".gz" else dest
         if system == "windows":
-            raw = bindir / ((tool.get("binary") or tool["id"]) + ".exe")
+            raw = bindir / (binary + ".exe")
         raw.write_bytes(_gz.decompress(dest.read_bytes()))
         dest.unlink(missing_ok=True); dest = raw
     if system != "windows": dest.chmod(0o755)
     return f"downloaded {pick['name']} -> {dest} (verify against upstream checksums)"
+
+def install_hashcat_windows(job=None):
+    """Official hashcat zip from hashcat.net (no winget/MSYS2 package exists)."""
+    import re as _re
+    req = urllib.request.Request("https://hashcat.net/hashcat/",
+                                 headers={"User-Agent": "DayRuinerProtocol"})
+    page = urllib.request.urlopen(req, timeout=30).read().decode("utf-8", "ignore")
+    versions = _re.findall(r"hashcat-([0-9]+(?:\.[0-9]+)+)\.7z", page)
+    if not versions:
+        raise RuntimeError("could not find current hashcat version on hashcat.net — manual: https://hashcat.net/hashcat/")
+    version = max(versions, key=lambda v: [int(x) for x in v.split(".")])
+    url = f"https://hashcat.net/files/hashcat-{version}.zip"
+    dest_dir = TOOLS_DIR / "installers"; dest_dir.mkdir(parents=True, exist_ok=True)
+    archive = dest_dir / f"hashcat-{version}.zip"
+    if job: job_event(job, f"downloading official {url}")
+    urllib.request.urlretrieve(url, archive)
+    extract_dir = TOOLS_DIR / "hashcat"
+    files = _extract_archive(archive, extract_dir)
+    exe = next((f for f in files if f.name.lower() == "hashcat.exe"), None)
+    if exe is None:
+        raise RuntimeError(f"hashcat-{version}.zip extracted but hashcat.exe not found under {extract_dir}")
+    _write_wrapper("hashcat", ["@echo off", f'cd /d "{exe.parent}"', f'"{exe}" %*'])
+    return (f"hashcat {version} from hashcat.net -> {exe.parent}; "
+            f"tools/bin/hashcat.bat wrapper (hashcat must run from its own folder)")
 
 JOBS = {}
 def job_event(job, msg, done=None, total=None):

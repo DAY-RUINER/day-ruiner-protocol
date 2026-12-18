@@ -17,7 +17,7 @@ from urllib.parse import urlparse, parse_qs, quote
 BASE = Path(__file__).resolve().parent
 DB_PATH = BASE / "cases.db"
 EVIDENCE_DIR = BASE / "evidence_packs"
-VERSION = "1.1.4"
+VERSION = "1.1.5"
 
 def now(): return datetime.now(timezone.utc).isoformat()
 def sha256_text(s): return hashlib.sha256(s.encode("utf-8", "replace")).hexdigest()
