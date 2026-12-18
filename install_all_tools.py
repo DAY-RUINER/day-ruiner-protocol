@@ -677,6 +677,18 @@ input,select{background:#000;color:#ffe9b0;border:1px solid #6b4a00;border-radiu
 box-shadow:0 0 18px rgba(255,179,0,.35)}
 .btn2{background:#0a0700;color:#ffcf6e;border:1px solid #6b4a00;border-radius:2px;font-family:inherit;letter-spacing:1px}
 #dock{background:rgba(10,7,0,.96);border-top:1px solid #ffb300;padding:14px 18px}
+#selBarWrap{display:flex;height:26px}
+#selBarInstalled{height:100%;width:0%;transition:width .45s ease;
+background:repeating-linear-gradient(90deg,#ffcf6e 0 16px,#0a0700 16px 20px);
+box-shadow:0 0 16px rgba(255,207,110,.65)}
+#selBarSelected{height:100%;width:0%;transition:width .45s ease;
+background:repeating-linear-gradient(90deg,#ff7b00 0 16px,#0a0700 16px 20px);
+box-shadow:0 0 16px rgba(255,123,0,.55)}
+#selBarFailed{height:100%;width:0%;transition:width .45s ease;
+background:repeating-linear-gradient(90deg,#ff5252 0 16px,#0a0700 16px 20px)}
+.dockLegend{font-size:11px;letter-spacing:1px;color:var(--mut);margin-top:4px}
+.dockLegend b{color:#ffcf6e}.dockLegend i{color:#ff7b00;font-style:normal}
+.dockLegend u{color:#ff5252;text-decoration:none}
 .barwrap{background:#000;border:1px solid #6b4a00;border-radius:2px}
 .bar{background:repeating-linear-gradient(90deg,#ffb300 0 16px,#0a0700 16px 20px);
 box-shadow:0 0 16px rgba(255,179,0,.5);animation:none;border-radius:0}
@@ -733,8 +745,10 @@ ISOLATED VENVS · ALREADY-INSTALLED SKIPPED AUTOMATICALLY</p></div></header>
 </main>
 <div id="ticker"><span id="tickerText">ALERT: ASSET ACQUISITION ONLINE /// SELECT TOOLS TO INSTALL /// OFFICIAL SOURCES ONLY ///</span></div>
 <div id="dock">
- <div><b id="totals">0 tools</b><div class="mut small" id="totals2"></div></div>
- <div class="barwrap"><div class="bar" id="selBar"></div></div>
+ <div><b id="totals">0 tools</b><div class="mut small" id="totals2"></div>
+ <div class="dockLegend" id="dockLegend"></div></div>
+ <div class="barwrap" id="selBarWrap" title="installed / selected to install / failed">
+  <div id="selBarInstalled"></div><div id="selBarSelected"></div><div id="selBarFailed"></div></div>
  <button class="btn2" onclick="review()">Review commands</button>
  <button class="btn" id="goBtn" onclick="go()">INSTALL SELECTED →</button>
 </div>
@@ -742,17 +756,34 @@ ISOLATED VENVS · ALREADY-INSTALLED SKIPPED AUTOMATICALLY</p></div></header>
 <h3>Exact commands that will run</h3><div class="log" id="revBody" style="height:55vh"></div>
 <div class="row" style="margin-top:12px"><button class="btn2" onclick="document.getElementById('revDlg').close()">Close</button></div></dialog>
 <script>
-let ROWS=[], SEL=new Set();
+let ROWS=[], SEL=new Set(), FAILED=new Set(), INSTALLING=false;
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 async function api(p,o){const r=await fetch(p,o);const j=await r.json();if(!r.ok)throw new Error(j.error||r.status);return j;}
-async function init(presetName){
+async function init(presetName,keepSel){
+ const prevSel=keepSel?new Set(SEL):null;
  ROWS=await api("/api/plan"+(presetName?"?preset="+presetName:""));
  const saved=JSON.parse(localStorage.getItem("drp-install-sel")||"null");
- ROWS.forEach(r=>{ if(r.default_on||(!presetName&&saved&&saved.includes(r.id)&&!r.installed))SEL.add(r.id); });
+ SEL=new Set();
+ ROWS.forEach(r=>{ if(r.installed||r.method==="dead")return;
+  if(prevSel?prevSel.has(r.id)
+     :(r.default_on||(!presetName&&saved&&saved.includes(r.id))))SEL.add(r.id); });
+ FAILED=new Set([...FAILED].filter(id=>{const r=ROWS.find(x=>x.id===id);
+  return r&&!r.installed;}));
  const divs=[...new Set(ROWS.map(r=>r.division))].sort();
  $("divBtns").innerHTML=divs.map(d=>`<button class="btn2" onclick="division('${d}')">${d}</button>`).join("");
  render(); }
+/* live installed-state refresh: reacts to tools installed outside this page */
+async function refreshInstalled(){
+ if(INSTALLING||!ROWS.length)return;
+ let fresh; try{fresh=await api("/api/plan");}catch(e){return;}
+ const byId=Object.fromEntries(fresh.map(r=>[r.id,r]));
+ let changed=false;
+ ROWS.forEach(r=>{ const f=byId[r.id];
+  if(f&&f.installed!==r.installed){ r.installed=f.installed; changed=true;
+   if(r.installed){SEL.delete(r.id);FAILED.delete(r.id);} } });
+ if(changed)render(); }
+setInterval(refreshInstalled,15000);
 function render(){ const q=$("q").value.toLowerCase();
  const list=ROWS.filter(r=>!q||JSON.stringify(r).toLowerCase().includes(q));
  $("grid").innerHTML=list.map(r=>`<div class="card tool ${SEL.has(r.id)?"on":""} ${r.installed?"installed":""}"
@@ -767,19 +798,54 @@ function render(){ const q=$("q").value.toLowerCase();
   <div class="small mut">replaces ${esc(r.replaces)} · ~${r.est_mb} MB · ~${r.est_min} min</div>
   <div class="small"><code>${esc(r.install||"")}</code></div></div>`).join("");
  totals(); }
-function totals(){ const sel=ROWS.filter(r=>SEL.has(r.id));
+function totals(){
+ /* dynamic dock: counts only what still needs installing, reacts live
+    as tools land (installed segment grows, GB/min estimate shrinks) */
+ ROWS.forEach(r=>{ if(r.installed||r.method==="dead")SEL.delete(r.id); });
+ const installed=ROWS.filter(r=>r.installed);
+ const sel=ROWS.filter(r=>SEL.has(r.id)&&!r.installed);
+ const failed=ROWS.filter(r=>FAILED.has(r.id)&&!r.installed&&!SEL.has(r.id));
  const mb=sel.reduce((a,r)=>a+r.est_mb,0), mins=sel.reduce((a,r)=>a+r.est_min,0);
- $("totals").textContent=sel.length+" tools selected";
- $("totals2").textContent=`~${(mb/1024).toFixed(2)} GB · ~${mins} min estimated`+
-   (sel.some(r=>r.tier==="heavy")?" · includes heavy Docker stacks":"");
- $("selBar").style.width=(ROWS.length?sel.length/ROWS.length*100:0)+"%";
+ const pct=n=>ROWS.length?(n/ROWS.length*100):0;
+ $("selBarInstalled").style.width=pct(installed.length)+"%";
+ $("selBarSelected").style.width=pct(sel.length)+"%";
+ $("selBarFailed").style.width=pct(failed.length)+"%";
+ $("totals").textContent=INSTALLING
+  ? "installing… "+installed.length+" of "+ROWS.length+" tools installed"
+  : sel.length+" to install · "+installed.length+" already installed";
+ $("totals2").textContent=sel.length
+  ? `~${(mb/1024).toFixed(2)} GB · ~${mins} min estimated for the ${sel.length} not yet installed`+
+    (sel.some(r=>r.tier==="heavy")?" · includes heavy Docker stacks":"")
+  : (installed.length===ROWS.length&&ROWS.length
+     ? "entire catalog installed ✓ — nothing left to acquire"
+     : "nothing selected — pick tools above, installed ones are skipped automatically");
+ $("dockLegend").innerHTML=
+  `<b>■ installed ${installed.length}/${ROWS.length} (${Math.round(pct(installed.length))}%)</b>`+
+  ` · <i>■ selected ${sel.length}</i>`+
+  (FAILED.size?` · <u>■ failed ${FAILED.size} (still selected for retry)</u>`:"")+
+  ` · □ remaining ${ROWS.length-installed.length-sel.length-failed.length}`;
+ const go=$("goBtn");
+ go.disabled=INSTALLING||!sel.length;
+ go.textContent=INSTALLING?"INSTALLING…"
+  : sel.length?`INSTALL ${sel.length} SELECTED →`
+  : installed.length===ROWS.length&&ROWS.length?"ALL INSTALLED ✓":"INSTALL SELECTED →";
+ if(!INSTALLING){
+  $("threatLvl").textContent="THREAT LVL: "+(
+   installed.length===ROWS.length&&ROWS.length?"FULLY ARMED"
+   : sel.some(r=>r.tier==="heavy")?"HEAVY ASSETS QUEUED"
+   : sel.length?"ASSETS QUEUED":"SELECT ASSETS");
+  $("tickerText").textContent=
+   `ALERT: ${installed.length} OF ${ROWS.length} TOOLS INSTALLED /// `+
+   `${sel.length} SELECTED TO INSTALL /// ~${(mb/1024).toFixed(2)} GB /// `+
+   `OFFICIAL SOURCES ONLY /// ALREADY-INSTALLED SKIPPED AUTOMATICALLY ///`;
+ }
  localStorage.setItem("drp-install-sel",JSON.stringify([...SEL])); }
 function toggle(id){ const r=ROWS.find(x=>x.id===id);
  if(r.installed||r.method==="dead")return;
  SEL.has(id)?SEL.delete(id):SEL.add(id); render(); }
 async function preset(name){ SEL.clear();
  if(name!=="none"){ const rows=await api("/api/plan?preset="+name);
-   rows.forEach(r=>{if(r.default_on)SEL.add(r.id)}); }
+   rows.forEach(r=>{if(r.default_on&&!r.installed&&r.method!=="dead")SEL.add(r.id)}); }
  render(); }
 function division(d){ const rows=ROWS.filter(r=>r.division===d&&!r.installed&&r.method!=="dead");
  const allOn=rows.every(r=>SEL.has(r.id));
@@ -792,12 +858,24 @@ async function review(){ const r=await api("/api/review",{method:"POST",
  $("revBody").textContent=r.lines.join("\n"); $("revDlg").showModal(); }
 let poll=null;
 async function go(){ if(!SEL.size){alert("Select at least one tool.");return;}
- $("jobCard").style.display="block"; $("goBtn").disabled=true; $("bar").className="bar";
+ INSTALLING=true; FAILED.clear();
+ $("jobCard").style.display="block"; $("goBtn").disabled=true; $("bar").className="bar"; totals();
  $("jobCard").scrollIntoView({behavior:"smooth"});
  const {job_id}=await api("/api/install",{method:"POST",headers:{"Content-Type":"application/json"},
   body:JSON.stringify({ids:[...SEL],start_services:$("startSvc").checked,dry_run:$("dryRun").checked})});
  clearInterval(poll); poll=setInterval(()=>pollJob(job_id),400); pollJob(job_id); }
 async function pollJob(id){ let j; try{j=await api("/api/jobs/"+id);}catch(e){return;}
+ /* react live: every finished tool flips to installed in the grid + dock,
+    drops out of the selection, and shrinks the GB/min estimate */
+ let dockChanged=false;
+ (j.results||[]).forEach(res=>{ const r=ROWS.find(x=>x.id===res.id); if(!r)return;
+  if(res.ok&&!r.installed){r.installed=true;SEL.delete(r.id);FAILED.delete(r.id);dockChanged=true;}
+  if(!res.ok&&!FAILED.has(r.id)){FAILED.add(r.id);dockChanged=true;} });
+ if(dockChanged)render(); else totals();
+ $("tickerText").textContent=
+  `ALERT: INSTALLING ${esc(j.current||"")} /// ${j.done}/${j.total} DONE /// `+
+  `${ROWS.filter(r=>r.installed).length} OF ${ROWS.length} TOOLS INSTALLED ///`;
+ $("threatLvl").textContent="THREAT LVL: ACQUIRING ASSETS";
  const pct=j.total?Math.round(j.done/j.total*100):0;
  $("bar").style.width=pct+"%"; $("pct").textContent=pct+"%";
  $("jobState").textContent=j.current+` · ${Math.round((j.finished||Date.now()/1000)-j.started)}s`;
@@ -805,15 +883,15 @@ async function pollJob(id){ let j; try{j=await api("/api/jobs/"+id);}catch(e){re
  $("log").scrollTop=$("log").scrollHeight;
  $("chips").innerHTML=(j.results||[]).map(r=>
   `<span class="chip ${r.ok?"ok":"bad"}">${r.ok?"✓":"✗"} ${esc(r.id)}</span>`).join("");
- if(j.status!=="running"){ clearInterval(poll); $("goBtn").disabled=false;
+ if(j.status!=="running"){ clearInterval(poll); INSTALLING=false;
   $("bar").className="bar done";
   const fails=(j.results||[]).filter(r=>!r.ok);
   $("retry").innerHTML=fails.length?`<b>Retry list (${fails.length}):</b> `+
     fails.map(r=>`<div class="small">✗ ${esc(r.id)} — ${esc(r.error)}</div>`).join("")+
     `<button class="btn2" onclick="retryFails(${JSON.stringify(fails.map(r=>r.id)).replace(/"/g,"&quot;")})">Select only failures</button>`
     :"<b>All selected tools installed ✓</b> — open the workspace and enumerate.";
-  init(); } }
-function retryFails(ids){ SEL=new Set(ids); render(); window.scrollTo({top:0,behavior:"smooth"}); }
+  init(null,true); } }
+function retryFails(ids){ SEL=new Set(ids); FAILED.clear(); render(); window.scrollTo({top:0,behavior:"smooth"}); }
 setInterval(()=>{const d=new Date();
  $("utcClock").textContent=d.toISOString().slice(11,19)+" UTC";},1000);
 init(new URLSearchParams(location.search).get("preset"));
@@ -873,7 +951,7 @@ def serve_picker(port=8766, preset=None):
     srv = ThreadingHTTPServer(("127.0.0.1", port), PickerHandler)
     url = f"http://127.0.0.1:{port}/" + (f"?preset={preset}" if preset else "")
     print(f"DAY RUINER PROTOCOL installer — {url}  (Ctrl+C to stop)")
-    threading.Timer(0.6, lambda: webbrowser.open(url)).start()
+    threading.Timer(0.6, lambda: drp.open_in_browser(url)).start()  # Chrome first, then Edge
     try: srv.serve_forever()
     except KeyboardInterrupt: print("\nstopped.")
 

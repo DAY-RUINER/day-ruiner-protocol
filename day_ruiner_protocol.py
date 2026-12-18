@@ -17,7 +17,7 @@ from urllib.parse import urlparse, parse_qs, quote
 BASE = Path(__file__).resolve().parent
 DB_PATH = BASE / "cases.db"
 EVIDENCE_DIR = BASE / "evidence_packs"
-VERSION = "1.0.0"
+VERSION = "1.1.4"
 
 def now(): return datetime.now(timezone.utc).isoformat()
 def sha256_text(s): return hashlib.sha256(s.encode("utf-8", "replace")).hexdigest()
@@ -1006,6 +1006,43 @@ def doctor():
                      "path": which_tool(b), "install": t.get("install")})
     return rows
 
+def socialscan_verdicts(data, target):
+    """SocialScan encodes taken/available in terminal COLORS, which plain-text
+    capture strips. Parse its --json output into explicit verdict lines."""
+    rows = []
+    if isinstance(data, dict):
+        for q, items in data.items():
+            if isinstance(items, list):
+                rows += [(q, it) for it in items if isinstance(it, dict)]
+    lines, counts = [], {"taken": 0, "available": 0, "invalid": 0, "error": 0}
+    for q, it in rows:
+        plat = it.get("platform") or "?"
+        ok = str(it.get("success")).lower() == "true"
+        avail = str(it.get("available")).lower() == "true"
+        valid = str(it.get("valid")).lower() == "true"
+        msg = (it.get("message") or "").strip()
+        if not ok:
+            counts["error"] += 1
+            hint = (" (rate-limited/blocked — wait, or use a proxy)"
+                    if any(k in msg.lower() for k in ("token", "too many", "content type"))
+                    else "")
+            lines.append(f"ERROR     {plat} — {msg or 'query failed'}{hint}")
+        elif avail:
+            counts["available"] += 1
+            lines.append(f"AVAILABLE {plat} — '{q}' is not in use")
+        elif not valid:
+            counts["invalid"] += 1
+            lines.append(f"INVALID   {plat} — '{q}' is not a valid name there")
+        else:
+            counts["taken"] += 1
+            lines.append(f"TAKEN     {plat} — '{q}' is taken/reserved")
+    if not lines:
+        return [], counts
+    header = (f"=== SocialScan verdicts for {target}: "
+              f"{counts['taken']} taken · {counts['available']} available · "
+              f"{counts['invalid']} invalid · {counts['error']} error ===")
+    return [header] + lines, counts
+
 def run_tool(tool_id, target, case_id=None, extra_args=None, timeout=600, no_proxy=False):
     t = tool_by_id(tool_id)
     if not t: raise ValueError(f"unknown tool {tool_id}")
@@ -1015,6 +1052,14 @@ def run_tool(tool_id, target, case_id=None, extra_args=None, timeout=600, no_pro
     if not tmpl:
         raise ValueError(f"{t['name']} is a console/service tool — launch note: {t.get('launch_note') or t.get('install')}")
     argv = [a.replace("{target}", target) for a in tmpl] + list(extra_args or [])
+    json_out = None
+    if tool_id == "socialscan" and "--json" not in argv:
+        # verdicts live in terminal colors; force structured output instead
+        # (NOT --cache-tokens: a token-fetch failure there kills the whole run)
+        import tempfile
+        fd, json_out = tempfile.mkstemp(prefix="drp-socialscan-", suffix=".json")
+        os.close(fd)
+        argv += ["--json", json_out]
     resolved = which_tool(argv[0])
     if not resolved:
         raise FileNotFoundError(f"{argv[0]} not installed. Install: {t.get('install')}")
@@ -1045,10 +1090,25 @@ def run_tool(tool_id, target, case_id=None, extra_args=None, timeout=600, no_pro
     finally:
         killer.cancel()
     stdout = "\n".join(out_lines)
+    verdict_summary = ""
+    if json_out:
+        try:
+            data = json.loads(Path(json_out).read_text(errors="replace"))
+            vlines, counts = socialscan_verdicts(data, target)
+            if vlines:
+                for vl in vlines: term_log(t["id"], vl)
+                stdout = "\n".join(vlines) + "\n\n--- raw SocialScan output ---\n" + stdout
+                verdict_summary = (f" — {counts['taken']} taken, {counts['available']} available, "
+                                   f"{counts['invalid']} invalid, {counts['error']} error")
+        except Exception:
+            pass
+        finally:
+            try: os.unlink(json_out)
+            except OSError: pass
     term_log(t["id"], f"[exit {proc.returncode} · {round(time.time()-started,2)}s]")
     raw = {"argv": argv, "returncode": proc.returncode, "seconds": round(time.time()-started, 2),
            "stdout": stdout[-100000:], "stderr": ""}
-    summary = f"{t['name']} exit {proc.returncode} in {raw['seconds']}s, {len(stdout)} bytes stdout"
+    summary = f"{t['name']} exit {proc.returncode} in {raw['seconds']}s, {len(stdout)} bytes stdout{verdict_summary}"
     return store_result(case_id, t["id"], target, detect_type(target), summary, raw, [])
 
 def pivots_for(entity_type):
@@ -1287,6 +1347,40 @@ main{padding:2px 18px 70px}
 .card h2,.card h3{letter-spacing:3px;text-transform:uppercase;font-weight:600}
 input,select,textarea{background:#000;color:#ffe9b0;border:1px solid #6b4a00;border-radius:2px;font-family:inherit}
 input:focus,select:focus,textarea:focus{outline:1px solid #ffb300}
+/* containment: nothing may stretch the page sideways (long dropdown text did) */
+html,body{overflow-x:hidden;max-width:100vw}
+*,*::before,*::after{box-sizing:border-box}
+main,.card,.row{min-width:0;max-width:100%}
+.row>*{min-width:0}
+input,select,textarea{max-width:100%;min-width:0}
+.card{overflow-wrap:anywhere}
+code{overflow-wrap:anywhere;white-space:normal}
+pre.log{max-width:100%}
+/* custom scrollable dropdowns (recipe + tool pickers): panel scrolls,
+   items wrap inside the card width instead of blowing out the layout */
+.dd{position:relative;flex:1 1 320px;min-width:0}
+.ddBtn{width:100%;max-width:100%;text-align:left;background:#000;color:#ffe9b0;
+border:1px solid #ffb300;border-radius:2px;font-family:inherit;font-size:15px;
+padding:12px 36px 12px 14px;cursor:pointer;white-space:normal;overflow-wrap:anywhere;
+position:relative;line-height:1.45}
+.ddBtn::after{content:"▾";position:absolute;right:12px;top:50%;transform:translateY(-50%);color:#ffb300}
+.ddBtn:hover{background:#140c00}
+.ddPanel{position:absolute;z-index:60;left:0;right:0;top:calc(100% + 4px);
+background:#050300;border:1px solid #ffb300;box-shadow:0 18px 50px rgba(0,0,0,.85)}
+.ddSearch{width:100%;border:0;border-bottom:1px solid #6b4a00;border-radius:0;padding:11px 14px}
+.ddList{max-height:55vh;overflow-y:auto;overflow-x:hidden;scrollbar-width:thin;
+scrollbar-color:#ffb300 #140c00}
+.ddList::-webkit-scrollbar{width:10px}
+.ddList::-webkit-scrollbar-track{background:#140c00}
+.ddList::-webkit-scrollbar-thumb{background:#6b4a00;border:2px solid #140c00}
+.ddItem{padding:9px 12px;cursor:pointer;border-bottom:1px solid #2a1c00;
+white-space:normal;overflow-wrap:anywhere;line-height:1.5;font-size:14px}
+.ddItem:hover,.ddItem:focus{background:#1d1200;outline:none}
+.ddItem.sel{background:#2a1a00;box-shadow:inset 3px 0 0 #ffb300}
+.ddItem .ddSub{display:block;color:var(--mut);font-size:12.5px;margin-top:2px}
+.ddHead{padding:8px 12px 4px;color:#ff7b00;letter-spacing:2px;font-size:12px;
+text-transform:uppercase;border-bottom:1px solid #2a1c00;background:#0a0700;
+position:sticky;top:0}
 .btn{background:#ffb300;color:#140c00;border-radius:2px;letter-spacing:2px;font-family:inherit;
 box-shadow:0 0 18px rgba(255,179,0,.35)}
 .btn2{background:#0a0700;color:#ffcf6e;border:1px solid #6b4a00;border-radius:2px;font-family:inherit;letter-spacing:1px}
@@ -1392,9 +1486,23 @@ body.loud-flash{animation:loudflash .5s steps(2) infinite}
  <p class="mut">Paste a person's name, username, email, domain, IP, URL, wallet or hash. <b>A name runs people-search by default — address lookup, reverse phone, news hits, court/records, social, the works.</b> The suite detects the type,
  runs every applicable module, and builds your case graph automatically. No terminal, ever.</p>
  <div class="row"><label><b>🧪 Enumeration recipe</b></label>
- <select id="recipeSel" style="flex:1" onchange="showRecipe()">
-  <option value="">— no recipe (auto-detect modules) —</option></select></div>
+ <div class="dd" id="recipeDD">
+  <button type="button" class="ddBtn" id="recipeBtn" onclick="toggleDD('recipePanel',event)">— no recipe (auto-detect modules) —</button>
+  <div class="ddPanel" id="recipePanel" hidden>
+   <input class="ddSearch" id="recipeSearch" placeholder="🔎 filter recipes / tools / commands…"
+    oninput="filterDD('recipeList',this.value)" onclick="event.stopPropagation()">
+   <div class="ddList" id="recipeList"></div></div></div>
+ <input type="hidden" id="recipeSel" value=""></div>
  <div id="recipeCard" class="small" style="margin:8px 0"></div>
+ <div class="row"><label><b>🛠 Run one tool by itself</b></label>
+ <div class="dd" id="toolDD">
+  <button type="button" class="ddBtn" id="toolBtn" onclick="toggleDD('toolPanel',event)">— pick a tool: its exact command is typed into the command bar for you, you only add the target —</button>
+  <div class="ddPanel" id="toolPanel" hidden>
+   <input class="ddSearch" id="toolSearch" placeholder="🔎 filter 134 tools by name, division, command…"
+    oninput="filterDD('toolList',this.value)" onclick="event.stopPropagation()">
+   <div class="ddList" id="toolList"></div></div></div>
+ <input type="hidden" id="toolSel" value=""></div>
+ <div id="toolCard" class="small" style="margin:8px 0"></div>
  <div class="row"><input id="cmdbar" class="big" style="flex:1;font-family:ui-monospace,Consolas,monospace"
   placeholder="⌘ type a command:  drp-enumeration-example.com   ·   drp-username-johndoe   ·   drp-doctor">
  <button class="btn2" onclick="runCommand()">Run command</button></div>
@@ -1551,9 +1659,35 @@ $("target").addEventListener("input",e=>$("detected").textContent="type: "+detec
 $("target").addEventListener("keydown",e=>{if(e.key==="Enter")startEnum()});
 $("cmdbar").addEventListener("keydown",e=>{if(e.key==="Enter")runCommand()});
 const DRP_NATIVE={dns:"dns",rdap:"rdap_domain",whois:"whois",tls:"tls",http:"http_probe",
- email:"email",username:"username",ports:"port_scan",subdomains:"subdomains",banner:"banner",
- hash:"hash_id",wallet:"wallet_id",file:"file"};
+ email:"email",people:"people",phone:"phone",username:"username",ports:"port_scan",subdomains:"subdomains",banner:"banner",
+ hash:"hash_id",wallet:"wallet_id",file:"file",image:"image",voice:"voice"};
 async function runCommand(){ if(STANDALONE){toast('Standalone export','Modules cannot run here — open the live app.');return;} let v=$("cmdbar").value.trim(); if(!v)return;
+ let tm=v.match(/^drp[ -]tool[ -]([a-z0-9][a-z0-9-]*)(?:\s+(.*))?$/i);
+ if(tm){ const tool=CATALOG.find(t=>t.id===tm[1].toLowerCase()), target=(tm[2]||"").trim();
+  if(!tool){alert("Unknown tool: "+tm[1]+"\nPick one from the “Run one tool by itself” dropdown — clicking its name types the exact command for you.");return;}
+  if(!target){pickToolById(tool.id);
+   alert(tool.name+" needs a target.\nThe command is already typed for you:  drp tool "+tool.id+" \n"+
+    "Type only the "+((tool.inputs||[])[0]||"target")+" after it — e.g.  drp tool "+tool.id+" "+
+    (EXAMPLE_TARGET[(tool.inputs||[])[0]]||"<target>")+"  — then press Enter.");return;}
+  if(!tool.command_template){pickToolById(tool.id); $("cmdbar").value="drp tool "+tool.id+" "+target;
+   $("jobCard").style.display="block"; $("jobState").textContent=tool.name+" — console / service tool";
+   $("bar").className="bar done"; $("bar").style.width="100%"; $("pct").textContent="—";
+   $("results").innerHTML=`<div class="card"><b>${esc(tool.name)}</b> has no one-shot CLI, so there is nothing to run against <code>${esc(target)}</code> directly.
+    <div class="small" style="margin-top:6px">Launch it exactly like this: ${esc(tool.launch_note||"")}</div>
+    <div class="small mut">Install: <code>${esc(tool.install||"")}</code> · then use <code>${esc(target)}</code> inside it.</div></div>`;
+   return;}
+  $("jobCard").style.display="block";
+  $("jobState").textContent="running drp tool "+tool.id+" "+target; $("bar").className="bar";
+  $("bar").style.width="60%"; $("pct").textContent="…";
+  try{ const r=await api("/api/run_tool",{method:"POST",headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({tool:tool.id,target,case_id:$("caseSel").value,no_proxy:$("noProxy").checked})});
+   $("bar").className="bar done"; $("bar").style.width="100%"; $("pct").textContent="100%";
+   $("jobState").textContent=r.summary;
+   $("results").innerHTML=`<div class="card"><b>drp tool ${esc(tool.id)} ${esc(target)}</b>
+    <div class="small">${esc(r.summary)}</div><pre class="log">${esc(JSON.stringify(r.raw,null,2))}</pre></div>`;
+   await loadCases();
+  }catch(e){ $("bar").className="bar err"; $("jobState").textContent="⚠ "+e.message; }
+  return; }
  let m=v.match(/^drp(?:-function)?[- ](\w+)(?:[- ](.*))?$/i)||v.match(/^(\w+)[- ](.*)$/);
  if(!m){alert("Try: drp-enumeration-example.com");return;}
  const fn=m[1].toLowerCase(), target=(m[2]||"").trim();
@@ -1794,8 +1928,7 @@ function showDesc(id){ const t=CATALOG.find(x=>x.id===id); if(!t)return;
  ${t.launch_note?`<tr><td class="mut">Launch</td><td>${esc(t.launch_note)}</td></tr>`:""}
  ${t.command_template?`<tr><td class="mut">Command</td><td><code>${esc(t.command_template.join(" "))}</code></td></tr>`:""}
  </table>`;
- $("descRun").onclick=()=>{ $("descDlg").close();
-   document.querySelector('[data-tab="enum"]').click(); $("target").focus(); };
+ $("descRun").onclick=()=>{ $("descDlg").close(); pickToolById(id); };
  $("descDlg").showModal(); }
 function renderGlossary(){ const q=$("glossQ").value.toLowerCase();
  const list=GLOSSARY.filter(t=>!q||(t.term+" "+t.definition).toLowerCase().includes(q));
@@ -1974,28 +2107,194 @@ async function enableNotifications(){
    :"In-app toasts will still fire for every finished search."); }
 
 
+/* exact per-tool / per-module commands, shared by recipes + tool picker */
+const toolById=id=>CATALOG.find(t=>t.id===id);
+const EXAMPLE_TARGET={username:"johndoe",email:"jane@example.com",domain:"example.com",
+ url:"https://example.com",ip:"8.8.8.8",host:"host.example.com",network:"192.168.1.0/24",
+ file:"path/to/file",image:"path/to/image.jpg",audio:"path/to/clip.wav",hash:"<64-hex-digits>",
+ wallet:"<wallet-address>",phone:"+1-555-0100",person:"Jane Doe",org:"Example Org",
+ location:"city, country",target:"<target>"};
+const targetHint=t=>"<"+((t.inputs||[])[0]||"target")+">";
+const suiteCmd=t=>"drp tool "+t.id+" "+targetHint(t);
+const directCmd=t=>t.command_template
+ ? t.command_template.join(" ").split("{target}").join(targetHint(t)) : null;
+const MODULE_CMD={dns:"drp-dns-<domain>",rdap_domain:"drp-rdap-<domain>",rdap_ip:"drp-rdap-<ip>",
+ whois:"drp-whois-<domain>",tls:"drp-tls-<domain>",http_probe:"drp-http-<domain>",
+ email:"drp-email-<email>",people:"drp-people-<name>",phone:"drp-phone-<number>",
+ username:"drp-username-<username>",port_scan:"drp-ports-<domain-or-ip>",
+ banner:"drp-banner-<host:port>",subdomains:"drp-subdomains-<domain>",
+ file:"drp-file-<path>",hash_id:"drp-hash-<hash>",wallet_id:"drp-wallet-<address>",
+ image:"drp-image-<image-url-or-path>",voice:"drp-voice-<audio-path>",
+ reverse_dns:"python day_ruiner_protocol.py native reverse_dns <ip>"};
+function toolCommandLines(t){
+ const direct=directCmd(t);
+ return `<div>Suite command (works in the command bar below and in a terminal): <code>${esc(suiteCmd(t))}</code>
+   <button class="btn2" onclick="pickToolById('${t.id}')">⌘ type this command for me</button></div>`+
+  (direct?`<div>Direct command (the tool itself, in any terminal, no suite needed): <code>${esc(direct)}</code></div>`
+   :`<div>Direct command: none — this is a console / web / service tool, it has no one-shot CLI.
+     Launch it exactly like this: ${esc(t.launch_note||"")} (install: <code>${esc(t.install||"")}</code>).
+     Running <code>${esc(suiteCmd(t))}</code> prints those launch instructions instead of pretending to run it.</div>`)+
+  `<div class="mut">Replace ${esc(targetHint(t))} with ${(t.inputs||["target"]).join(" or ")} — e.g. <code>drp tool ${t.id} ${esc(EXAMPLE_TARGET[(t.inputs||[])[0]]||"<target>")}</code>.
+   Install if Doctor says it is missing: <code>${esc(t.install||"")}</code>${t.risk==="offensive"
+   ?' <span class="pill p-offensive">offensive — refuses to run until an authorization + scope is recorded in the selected case (below)</span>':""}</div>`; }
+function recipeToolNames(r){ return r.tools.map(id=>{const t=toolById(id);
+ return t?t.name+" ("+suiteCmd(t)+")":id;}).join(" · "); }
+function recipeModuleNames(r){ return r.modules.map(m=>{const n=NATIVE[m];
+ return (n?n.name:m)+" ("+(MODULE_CMD[m]||m)+")";}).join(" · "); }
+
+/* custom scrollable dropdowns: native <select> stretched the page sideways
+   on long option text; these panels scroll and wrap inside the card */
+function toggleDD(panelId,ev){ if(ev)ev.stopPropagation();
+ const panel=$(panelId), opening=panel.hidden;
+ document.querySelectorAll(".ddPanel").forEach(p=>p.hidden=true);
+ panel.hidden=!opening;
+ if(opening){ const s=panel.querySelector(".ddSearch"); if(s){s.value="";filterDD(panel.querySelector(".ddList").id,"");s.focus();} } }
+function closeDDs(){ document.querySelectorAll(".ddPanel").forEach(p=>p.hidden=true); }
+document.addEventListener("click",e=>{ if(!e.target.closest||!e.target.closest(".dd"))closeDDs(); });
+document.addEventListener("keydown",e=>{ if(e.key==="Escape")closeDDs(); });
+function filterDD(listId,q){ q=(q||"").toLowerCase();
+ $(listId).querySelectorAll(".ddItem,.ddHead").forEach(el=>{
+  el.style.display=(!q||el.textContent.toLowerCase().includes(q))?"":"none"; }); }
+function markSel(listId,id){ $(listId).querySelectorAll(".ddItem").forEach(el=>
+ el.classList.toggle("sel",el.dataset.id===id)); }
+
 /* enumeration recipes */
-function recipeOptions(){ $("recipeSel").innerHTML=
- '<option value="">— no recipe (auto-detect modules) —</option>'+
- RECIPES.map(r=>`<option value="${r.id}">${esc(r.name)} · ${esc(r.style)} · for ${r.target_types.join("/")}</option>`).join("");
+function chooseRecipe(id){ const r=RECIPES.find(x=>x.id===id);
+ $("recipeSel").value=id||"";
+ $("recipeBtn").textContent=r
+  ? r.name+" · "+r.style+" · for "+r.target_types.join("/")
+    +(r.tools.length?" · tools: "+r.tools.map(t=>(toolById(t)||{}).name||t).join(", "):"")
+  : "— no recipe (auto-detect modules) —";
+ markSel("recipeList",id||""); closeDDs(); showRecipe(); }
+function recipeOptions(){ $("recipeList").innerHTML=
+ `<div class="ddItem" data-id="" tabindex="0" onclick="chooseRecipe('')">
+   <b>— no recipe (auto-detect modules) —</b>
+   <span class="ddSub">The suite detects the target type and runs every applicable module.</span></div>`+
+ RECIPES.map(r=>`<div class="ddItem" data-id="${r.id}" tabindex="0" onclick="chooseRecipe('${r.id}')">
+   <b>${esc(r.name)}</b> · ${esc(r.style)} · for ${esc(r.target_types.join("/"))}
+   <span class="ddSub">${esc(r.description)}</span>
+   ${r.modules.length?`<span class="ddSub">modules: ${esc(recipeModuleNames(r))}</span>`:""}
+   <span class="ddSub">tools: ${r.tools.length?esc(recipeToolNames(r)):"none"}</span></div>`).join("");
  $("recipeGrid").innerHTML=RECIPES.map(r=>`<div class="card tool" style="margin:0"
    onclick="loadRecipe('${r.id}')">
   <b>${esc(r.name)}</b> <span class="pill p-div">${esc(r.style)}</span>
   <p class="small">${esc(r.description)}</p>
   <p class="small mut">${esc(r.scenario)}</p>
-  <div class="small mut">modules: ${r.modules.join(", ")||"—"} · tools: ${r.tools.join(", ")}</div></div>`).join(""); }
+  <div class="small">Modules: ${esc(r.modules.map(m=>(NATIVE[m]||{}).name||m).join(", ")||"none")}<br>
+  Tools: ${esc(r.tools.map(id=>(toolById(id)||{}).name||id).join(", ")||"none")}</div>
+  <details class="small" onclick="event.stopPropagation()">
+   <summary>Exact tools + exact commands to run each one by itself later</summary>
+   ${r.modules.map(m=>`<div style="margin:6px 0"><b>${esc((NATIVE[m]||{}).name||m)}</b> (built-in module <code>${esc(m)}</code>)<br>
+     Run it alone: <code>${esc(MODULE_CMD[m]||m)}</code></div>`).join("")}
+   ${r.tools.map(id=>{const t=toolById(id);return t?`<div style="margin:6px 0"><b>${esc(t.name)}</b> (<code>${esc(t.id)}</code>)${toolCommandLines(t)}</div>`:"";}).join("")}
+  </details></div>`).join(""); }
 function showRecipe(){ const r=RECIPES.find(x=>x.id===$("recipeSel").value);
  if(!r){$("recipeCard").innerHTML="";return;}
- const offensive=r.modules.some(m=>NATIVE[m]&&NATIVE[m].risk==="offensive");
+ const offensive=r.modules.some(m=>NATIVE[m]&&NATIVE[m].risk==="offensive")
+   ||r.tools.some(id=>{const t=toolById(id);return t&&t.risk==="offensive";});
  if(offensive)$("incOff").checked=true;
  $("recipeCard").innerHTML=`<div class="card" style="margin:0;border-color:#ffb300">
   <b>${esc(r.name)}</b> <span class="pill p-div">${esc(r.style)}</span>
   ${offensive?'<span class="pill p-offensive">offensive steps — authorization required</span>':""}
   <div>${esc(r.description)}</div><div class="mut">${esc(r.scenario)}</div>
-  <div class="mut">Runs modules: ${r.modules.join(", ")||"none"} · catalog tools (if installed): ${r.tools.join(", ")}</div></div>`; }
+  <div style="margin-top:8px"><b>Exactly what this recipe runs</b> — type a ${esc(r.target_types.join(" or "))} in the target box
+   below and press ENUMERATE. Built-in modules always run; catalog tools run only if they are installed
+   (Doctor tab tells you) and “also run installed catalog tools” is ticked. Every piece can also be
+   called up by itself later with the exact command shown under it:</div>
+  ${r.modules.length?`<div style="margin-top:6px"><b>Built-in modules (${r.modules.length}):</b></div>`+
+   r.modules.map(m=>{const n=NATIVE[m]||{};return `<div style="margin:6px 0 6px 14px">
+     <b>${esc(n.name||m)}</b> (module <code>${esc(m)}</code>) <span class="pill p-${esc(n.risk||"passive")}">${esc(n.risk||"")}</span>
+     <div class="mut">${esc(n.desc||"")}</div>
+     <div>Run it alone later: <code>${esc(MODULE_CMD[m]||m)}</code> — in the command bar below or a terminal.</div></div>`;}).join("")
+   :'<div style="margin-top:6px">Built-in modules: none.</div>'}
+  ${r.tools.length?`<div style="margin-top:6px"><b>Catalog tools (${r.tools.length}):</b></div>`+
+   r.tools.map(id=>{const t=toolById(id);if(!t)return `<div style="margin:6px 0 6px 14px"><code>${esc(id)}</code></div>`;
+    return `<div style="margin:6px 0 6px 14px"><b>${esc(t.name)}</b> (<code>${esc(t.id)}</code>)
+     <span class="pill p-div">${esc(t.division)}</span><span class="pill p-${esc(t.risk)}">${esc(t.risk)}</span>
+     <div class="mut">${esc(t.description)} Takes: ${(t.inputs||[]).join(", ")||"target"}.</div>
+     ${toolCommandLines(t)}</div>`;}).join("")
+   :'<div style="margin-top:6px">Catalog tools: none.</div>'}
+  </div>`; }
 function loadRecipe(id){ document.querySelector('[data-tab="enum"]').click();
- $("recipeSel").value=id; showRecipe(); $("target").focus();
+ chooseRecipe(id); $("target").focus();
  toast("Recipe loaded", RECIPES.find(r=>r.id===id).name+" — enter a target and enumerate."); }
+
+/* single-tool picker: click a tool name, its command is typed for you */
+function chooseTool(id){ const t=toolById(id);
+ $("toolSel").value=id||"";
+ $("toolBtn").textContent=t
+  ? t.name+" · "+t.division+" · "+t.risk+" · "+suiteCmd(t)
+  : "— pick a tool: its exact command is typed into the command bar for you, you only add the target —";
+ markSel("toolList",id||""); closeDDs(); pickTool(); }
+function toolOptions(){
+ const divisions=[...new Set(CATALOG.map(t=>t.division))].sort();
+ $("toolList").innerHTML=
+  `<div class="ddItem" data-id="" tabindex="0" onclick="chooseTool('')">
+    <b>— pick a tool —</b>
+    <span class="ddSub">Its exact command is typed into the command bar for you; you only add the target.</span></div>`+
+  divisions.map(d=>`<div class="ddHead">${esc(d)}</div>`+
+   CATALOG.filter(t=>t.division===d).slice().sort((a,b)=>a.name.localeCompare(b.name))
+    .map(t=>`<div class="ddItem" data-id="${t.id}" tabindex="0" onclick="chooseTool('${t.id}')">
+      <b>${esc(t.name)}</b> · ${esc(t.risk)} · takes ${esc((t.inputs||["target"]).join("/"))}
+      <span class="ddSub"><code>${esc(suiteCmd(t))}</code>${directCmd(t)
+        ?` · direct: <code>${esc(directCmd(t))}</code>`:" · console/web tool — exact launch instructions on its card"}</span></div>`).join("")
+   ).join("");
+ $("toolCard").innerHTML=`<div class="card" style="margin:0">
+  <b>How the single-tool picker works, step by step:</b>
+  <ol style="margin:6px 0 0 18px;padding:0">
+   <li>Open the <b>“Run one tool by itself”</b> dropdown above and click a tool's name.
+       All ${CATALOG.length} catalog tools are listed there, grouped by division.</li>
+   <li>The tool's exact command is auto-typed into the command bar below, ending with a space —
+       for example <code>drp tool sherlock </code>. You do not type the command yourself.</li>
+   <li>You only type the <b>target</b> after it — the thing the tool should look at.
+       The card that appears when you pick a tool tells you exactly what kind of target it takes
+       (username, email, domain, file path…) and shows a filled-in example.</li>
+   <li>Press <b>Enter</b> or click <b>Run command</b>. The result lands in the results area and is
+       filed as evidence in the case selected below.</li>
+   <li>The same command works later in a plain terminal, and the card also shows the tool's own
+       direct command (e.g. <code>sherlock &lt;username&gt;</code>) for running it with no suite at all.</li>
+  </ol>
+  <div class="mut" style="margin-top:6px">Console / web / service tools (no one-shot CLI) say so plainly on their card,
+  with exact launch instructions instead of a fake command. Offensive tools refuse to run until an
+  authorization + scope is recorded in the selected case.</div></div>`; }
+function pickToolById(id){ document.querySelector('[data-tab="enum"]').click();
+ chooseTool(id);
+ $("cmdbar").scrollIntoView({behavior:"smooth",block:"center"}); }
+function pickTool(){ const t=toolById($("toolSel").value);
+ if(!t){toolOptions();return;}
+ const bar=$("cmdbar"); bar.value="drp tool "+t.id+" ";
+ bar.focus(); bar.setSelectionRange(bar.value.length,bar.value.length);
+ const direct=directCmd(t), example=EXAMPLE_TARGET[(t.inputs||[])[0]]||"<target>";
+ $("toolCard").innerHTML=`<div class="card" style="margin:0;border-color:#ffb300">
+  <b>${esc(t.name)}</b> (<code>${esc(t.id)}</code>)
+  <span class="pill p-div">${esc(t.division)}</span><span class="pill p-${esc(t.risk)}">${esc(t.risk)}</span>
+  <div>${esc(t.description)}</div>
+  <div class="mut"><b>Does not:</b> ${esc(t.does_not||"")}</div>
+  <ol style="margin:8px 0 0 18px;padding:0">
+   <li><b>Done for you:</b> the exact command <code>drp tool ${esc(t.id)} </code> is already typed in the
+       command bar below, cursor at the end. Do not delete it.</li>
+   <li><b>You type only the target</b> right after it. ${esc(t.name)} takes:
+       <b>${(t.inputs||["target"]).join(" or ")}</b>. Filled in, it looks like
+       <code>drp tool ${esc(t.id)} ${esc(example)}</code> — your target goes where
+       <code>${esc(example)}</code> is, with nothing after it.</li>
+   <li><b>Press Enter</b> (or click <b>Run command</b>).
+       ${direct?`That runs exactly <code>${esc(direct)}</code> with your target substituted in,
+       streams its output here, and files the result as evidence in the case selected below.`
+       :`This tool has no one-shot CLI, so instead of faking a run it shows you the exact launch
+       instructions: ${esc(t.launch_note||"")}`}</li>
+   <li><b>Later, on your own:</b> type <code>${esc(suiteCmd(t))}</code> in the command bar or any terminal
+       ${direct?`— or skip the suite entirely and run the tool directly: <code>${esc(direct)}</code>.`
+       :"— or follow the launch instructions above."}</li>
+  </ol>
+  <div class="mut" style="margin-top:6px">If it is not installed yet, install it with
+   <code>${esc(t.install||"")}</code> (or tick it in the installer: <code>drp-install-${esc(t.id)}</code>).
+   The Doctor tab shows what is installed.${t.api_key?" API key required: "+esc(t.api_key_note||""):" No API key required."}
+   OPSEC: ${esc(t.opsec||"")}</div>
+  ${t.risk==="offensive"?'<div style="margin-top:6px"><span class="pill p-offensive">offensive tool</span> '+
+   'It will refuse to run until you record an authorization + scope for the selected case in the '+
+   '“Authorization record” section below. That gate is deliberate and stays on.</div>':""}
+  </div>`;
+ toast("Command typed for you", "drp tool "+t.id+" — now type only the "+((t.inputs||[])[0]||"target")+" and press Enter."); }
 
 
 /* drag & drop image/audio */
@@ -2021,7 +2320,7 @@ function initDrop(){ const z=$("dropZone"); if(!z)return;
  document.addEventListener("dragover",e=>e.preventDefault());
  document.addEventListener("drop",e=>e.preventDefault()); }
 
-async function init(){ tickClock(); recipeOptions(); initDrop(); $("modeBadge").textContent=STANDALONE?"standalone catalog":"local suite";
+async function init(){ tickClock(); recipeOptions(); toolOptions(); initDrop(); $("modeBadge").textContent=STANDALONE?"standalone catalog":"local suite";
  const divs=[...new Set(CATALOG.map(t=>t.division))].sort();
  $("catDiv").innerHTML='<option value="">all divisions</option>'+divs.map(d=>`<option>${esc(d)}</option>`).join("");
  renderCatalog(); renderGlossary();
@@ -2136,6 +2435,57 @@ class Handler(BaseHTTPRequestHandler):
         except PermissionError as e: self.send_json({"error": str(e)}, 403)
         except Exception as e: self.send_json({"error": str(e)}, 500)
 
+# ---------------- browser preference: Chrome first, then Edge ----------------
+def _browser_candidates(environ=None):
+    """(name, [PATH names], [well-known install paths]) in preference order."""
+    env = os.environ if environ is None else environ
+    pf = env.get("ProgramFiles", r"C:\Program Files")
+    pf86 = env.get("ProgramFiles(x86)", r"C:\Program Files (x86)")
+    local = env.get("LOCALAPPDATA", "")
+    home = str(Path.home())
+    chrome_paths = [rf"{pf}\Google\Chrome\Application\chrome.exe",
+                    rf"{pf86}\Google\Chrome\Application\chrome.exe",
+                    "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+                    f"{home}/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"]
+    edge_paths = [rf"{pf86}\Microsoft\Edge\Application\msedge.exe",
+                  rf"{pf}\Microsoft\Edge\Application\msedge.exe",
+                  "/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge",
+                  f"{home}/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge"]
+    if local:
+        chrome_paths.append(rf"{local}\Google\Chrome\Application\chrome.exe")
+        edge_paths.append(rf"{local}\Microsoft\Edge\Application\msedge.exe")
+    return [("Chrome", ["google-chrome", "google-chrome-stable", "chrome"], chrome_paths),
+            ("Chromium", ["chromium", "chromium-browser"], []),
+            ("Edge", ["msedge", "microsoft-edge", "microsoft-edge-stable"], edge_paths)]
+
+def find_browser(which=None, exists=None, environ=None):
+    """Return (name, executable) for Chrome if present, else Edge, else None."""
+    which = shutil.which if which is None else which
+    exists = (lambda p: Path(p).exists()) if exists is None else exists
+    for name, path_names, install_paths in _browser_candidates(environ):
+        for cand in path_names:
+            found = which(cand)
+            if found: return name, found
+        for cand in install_paths:
+            if exists(cand): return name, cand
+    return None
+
+def open_in_browser(url):
+    """Open url in Chrome if found, else Edge, else the system default."""
+    found = find_browser()
+    if found:
+        name, exe = found
+        try:
+            kwargs = {"stdout": subprocess.DEVNULL, "stderr": subprocess.DEVNULL}
+            if os.name != "nt": kwargs["start_new_session"] = True
+            subprocess.Popen([exe, url], **kwargs)
+            print(f"opening in {name}: {url}")
+            return name
+        except OSError as e:
+            print(f"could not launch {name} ({e}) — falling back to default browser")
+    webbrowser.open(url)
+    return "default browser"
+
 def serve(port=8765, open_browser=True):
     refresh_proxies_async()
     srv = ThreadingHTTPServer(("127.0.0.1", port), Handler)
@@ -2143,7 +2493,7 @@ def serve(port=8765, open_browser=True):
     print(f"DAY RUINER PROTOCOL v{VERSION} — {url}  (Ctrl+C to stop)")
     print(f"catalog: {len(catalog())} tools · glossary: {len(glossary())} terms · native modules: {len(NATIVE)}")
     if open_browser:
-        threading.Timer(0.6, lambda: webbrowser.open(url)).start()
+        threading.Timer(0.6, lambda: open_in_browser(url)).start()
     try: srv.serve_forever()
     except KeyboardInterrupt: print("\nstopped.")
 
@@ -2158,6 +2508,7 @@ DRP_FUNCTIONS = {
  "enumeration": ("enumerate", None), "enumerate": ("enumerate", None), "enum": ("enumerate", None),
  "dns": ("native", "dns"), "rdap": ("native", "rdap_domain"), "whois": ("native", "whois"),
  "tls": ("native", "tls"), "http": ("native", "http_probe"), "email": ("native", "email"),
+ "people": ("native", "people"), "phone": ("native", "phone"),
  "username": ("native", "username"), "ports": ("native", "port_scan"),
  "subdomains": ("native", "subdomains"), "banner": ("native", "banner"),
  "hash": ("native", "hash_id"), "wallet": ("native", "wallet_id"), "file": ("native", "file"),
@@ -2183,6 +2534,18 @@ def parse_drp_command(argv, prog="drp"):
         if _cand == "drp-install" or _cand.startswith("drp-install-"):
             _rest = _cand.removeprefix("drp-install").lstrip("-")
             return ("install", _rest or None)
+    # one catalog tool by itself: drp tool <tool-id> [target...]
+    #                             drp-tool-<tool-id> [target...]  (also as prog name)
+    # Returns ("tool", "<tool-id> [target...]"); run_drp_command splits it.
+    if _base0.startswith("drp-tool-") and _base0 != "drp-tool":
+        return ("tool", " ".join([_base0.removeprefix("drp-tool-")] + argv) or None)
+    if (_first == "drp" and len(argv) >= 2 and argv[1].lower() == "tool") or _first == "drp-tool":
+        _rest = argv[2:] if _first == "drp" else argv[1:]
+        return ("tool", " ".join(_rest) or None)
+    if _first == "tool":  # drp.bat tool <tool-id> [target] / python day_ruiner_protocol.py tool ...
+        return ("tool", " ".join(argv[1:]) or None)
+    if _first.startswith("drp-tool-"):
+        return ("tool", " ".join([_first.removeprefix("drp-tool-")] + argv[1:]) or None)
     base = Path(prog).name.lower().removesuffix(".py").removesuffix(".bat").removesuffix(".exe")
     # invoked as drp-<function> [target]  (console script / symlink / .bat)
     if base.startswith("drp-"):
@@ -2193,9 +2556,9 @@ def parse_drp_command(argv, prog="drp"):
     first = argv[0].lower()
     # drp-function <fn> [target]  /  drp function <fn> [target]
     if first in ("drp-function", "drp") and len(argv) >= 2 and argv[1].lower() in DRP_FUNCTIONS:
-        return argv[1].lower(), (argv[2] if len(argv) > 2 else None)
+        return argv[1].lower(), (" ".join(argv[2:]) if len(argv) > 2 else None)
     if first == "function" and len(argv) >= 2 and argv[1].lower() in DRP_FUNCTIONS:
-        return argv[1].lower(), (argv[2] if len(argv) > 2 else None)
+        return argv[1].lower(), (" ".join(argv[2:]) if len(argv) > 2 else None)
     # drp <fn> [target]
     if first == "drp":
         return None
@@ -2208,16 +2571,44 @@ def parse_drp_command(argv, prog="drp"):
     if first in DRP_FUNCTIONS and base in ("drp", "day_ruiner_protocol") \
             and first not in ("serve", "workspace", "list", "doctor", "catalog", "glossary", "help") \
             and not (len(argv) > 1 and argv[1].startswith("-")):
-        return first, (argv[1] if len(argv) > 1 else None)
+        return first, (" ".join(argv[1:]) if len(argv) > 1 else None)
     return None
 
 def drp_help():
     lines = ["DAY RUINER PROTOCOL — command syntax (all forms equivalent):",
              "  drp-enumeration-example.com",
              "  drp enumeration example.com",
-             "  drp-function enumeration example.com", "  add --no-proxy anywhere for a direct connection", "", "Functions:"]
+             "  drp-function enumeration example.com", "  add --no-proxy anywhere for a direct connection", "",
+             "One catalog tool by itself (exact command per tool is in the app's",
+             "“Run one tool by itself” dropdown and on every recipe):",
+             "  drp tool <tool-id> <target>      e.g. drp tool sherlock johndoe",
+             "  drp-tool-<tool-id> <target>      e.g. drp-tool-sherlock johndoe",
+             "  drp tool <tool-id>               (no target: prints exactly what to type)",
+             "  drp-list                         (every tool id + its exact command)", "", "Functions:"]
     for fn in sorted(set(DRP_FUNCTIONS)):
         lines.append(f"  drp-{fn}-<target>")
+    return "\n".join(lines)
+
+def tool_usage(t):
+    """Verbose exact-command instructions for one catalog tool."""
+    hint = "<" + ((t.get("inputs") or ["target"])[0]) + ">"
+    lines = [f"{t['name']}  ({t['id']})  ·  {t.get('division','')}  ·  risk: {t.get('risk','')}",
+             t.get("description", ""),
+             f"Takes: {', '.join(t.get('inputs') or ['target'])}",
+             f"Suite command (command bar or terminal):  drp tool {t['id']} {hint}",
+             f"Same thing, hyphen form:                  drp-tool-{t['id']} {hint}"]
+    if t.get("command_template"):
+        direct = " ".join(t["command_template"]).replace("{target}", hint)
+        lines.append(f"Direct command (tool itself, no suite):   {direct}")
+        lines.append(f"Type only the target after the command — replace {hint} with the "
+                     f"{(t.get('inputs') or ['target'])[0]} and press Enter.")
+    else:
+        lines.append("Direct command: none — console / web / service tool, no one-shot CLI.")
+        lines.append(f"Launch it exactly like this: {t.get('launch_note') or ''}")
+    lines.append(f"Install if missing: {t.get('install') or ''}   (or: drp-install-{t['id']})")
+    if t.get("risk") == "offensive":
+        lines.append("Offensive tool: refuses to run until an authorization + scope is "
+                     "recorded in a case (app: Authorization record section).")
     return "\n".join(lines)
 
 def run_drp_command(fn, target):
@@ -2233,6 +2624,31 @@ def run_drp_command(fn, target):
         else:
             print(f"unknown preset/tool: {target} — opening picker"); inst.main([])
         return
+    if fn == "tool":
+        parts = (target or "").split(None, 1)
+        if not parts:
+            print("usage: drp tool <tool-id> <target>   e.g. drp tool sherlock johndoe")
+            print("Every tool id + its exact command: drp-list")
+            return
+        t = tool_by_id(parts[0].lower())
+        if not t:
+            print(f"unknown tool: {parts[0]} — every tool id + exact command: drp-list")
+            return
+        if len(parts) < 2 or not parts[1].strip():
+            print(tool_usage(t)); return
+        tool_target = parts[1].strip()
+        if not t.get("command_template"):
+            print(tool_usage(t))
+            print(f"\nNothing was run against {tool_target!r}: use that target inside "
+                  f"{t['name']} after launching it as above.")
+            return
+        try:
+            print(json.dumps(run_tool(t["id"], tool_target, no_proxy=_DRP_NO_PROXY),
+                             indent=2, default=str))
+        except (PermissionError, FileNotFoundError, ValueError) as e:
+            print(f"⚠ {e}")
+            print(tool_usage(t))
+        return
     kind, module = DRP_FUNCTIONS[fn]
     if kind == "help": print(drp_help()); return
     if kind == "serve": serve(); return
@@ -2243,12 +2659,14 @@ def run_drp_command(fn, target):
         for d in rows: print(f"{'✓' if d['installed'] else '·'} {d['name']:28s} {d['division']}")
         print(f"\n{ok}/{len(rows)} installed"); return
     if kind == "list":
-        for t in catalog(): print(f"drp-{t['id']:<24s} {t['division']:24s} replaces {t['replaces']}")
+        for t in catalog():
+            hint = "<" + ((t.get("inputs") or ["target"])[0]) + ">"
+            print(f"drp tool {t['id']} {hint:<28s} {t['name']:28s} {t['division']:24s} replaces {t['replaces']}")
         return
     if kind == "catalog":
         out = BASE / "day-ruiner-protocol-catalog.html"
         out.write_text(render_ui(standalone=True), encoding="utf-8")
-        print(f"catalog: {out}"); webbrowser.open(out.as_uri()); return
+        print(f"catalog: {out}"); open_in_browser(out.as_uri()); return
     if kind == "glossary":
         q = (target or "").lower()
         for t in glossary():

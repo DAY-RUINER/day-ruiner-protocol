@@ -37,12 +37,30 @@ drp enumeration example.com
 drp-function enumeration example.com
 ```
 
-Functions: `enumeration dns rdap whois tls http email username ports subdomains banner hash wallet file image reverse geo voice audio doctor catalog glossary workspace install proxy`
+Functions: `enumeration dns rdap whois tls http email people phone username ports subdomains banner hash wallet file image reverse geo voice audio doctor catalog glossary workspace install proxy`
+
+**One catalog tool by itself** — every one of the 134 tools has an exact individual command:
+
+```text
+drp tool sherlock johndoe        # suite command: command bar or terminal
+drp-tool-sherlock johndoe        # same thing, hyphen form
+sherlock johndoe                 # the tool's own direct command, no suite needed
+drp tool sherlock                # no target: prints exactly what to type
+drp-list                         # every tool id with its exact command
+```
+
+In the app, the **“Run one tool by itself”** dropdown lists every tool grouped by division.
+Click a tool's name and its exact command is auto-typed into the command bar for you —
+you only type the target after it and press Enter, with verbose step-by-step instructions
+on the card (what kind of target it takes, a filled-in example, the direct command for
+later, install command, OPSEC). Console/web/service tools with no one-shot CLI say so
+plainly and give exact launch instructions instead of a fake command. Offensive tools
+still refuse to run until an authorization + scope is recorded in the case.
 
 ## What you get
 
 - **Enumerate** — paste a person's name, username, email, domain, IP, URL, wallet, hash, or image. **A name runs people-search by default**: 50 pre-filled doors — people-search engines, address lookup, reverse phone, news hits, court/records, social, property/money, genealogy, dorks — plus username-variation sweeps. A phone number defaults to reverse-phone lookup. Type is auto-detected, modules stream live with a segmented status bar, and **each finished search notifies you immediately** with a jump straight to its evidence pack — no waiting for the whole run.
-- **25 enumeration recipes** — investigation presets with fictional scenarios (below). Pick from the dropdown, read the scenario, run the exact bundle.
+- **25 enumeration recipes** — investigation presets with fictional scenarios (below). The recipe dropdown names exactly which built-in modules and which catalog tools each recipe uses, with the exact command to call every one of them up individually later (suite command + the tool's own direct command, or exact launch instructions for console/web tools). Pick from the dropdown, read the scenario, run the exact bundle — or click “type this command for me” next to any single tool in the recipe to run just that one.
 - **TRUE LIVE CRT terminal** — an illustrated old-school CRT monitor in the Enumerate tab. The monitor is a display; the text is **true live**: real output lines from real tools cascading as they happen, with a heartbeat showing time since the last true line so slow never looks dead. Knobs change phosphor color and cascade speed; toggle big/small text.
 - **Evidence packs** — every tool result filed individually: `evidence_packs/<case>/<tool>/<timestamp>_<id>/` with manifest, summary, raw output, discovered entities, and SHA-256. Viewable and downloadable as zip from the Workspace.
 - **Workspace** — draggable entity graph, entities-by-type donut, geo plot, catalog coverage, timeline, JSON/CSV/GraphML export.

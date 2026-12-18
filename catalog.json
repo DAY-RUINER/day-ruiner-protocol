@@ -3102,7 +3102,7 @@
    "division": "identity",
    "replaces": "username/email availability checkers",
    "closeness": 3,
-   "description": "Checks username and email availability/registration across platforms.",
+   "description": "Checks username and email availability/registration across platforms. In the suite, results come back as explicit TAKEN / AVAILABLE / INVALID / ERROR verdicts (parsed from SocialScan's JSON output, since its terminal colors are stripped in capture); GitHub/Instagram/Reddit often rate-limit \u2014 wait or use a proxy.",
    "does_not": "Availability is not proof of ownership.",
    "inputs": [
     "username",

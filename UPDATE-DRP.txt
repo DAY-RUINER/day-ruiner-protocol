@@ -1,0 +1,28 @@
+HOW TO UPDATE drp.bat TO v1.1.0 (recipe + tool commands)
+==========================================================
+
+drp.bat itself does not change. It just runs day_ruiner_protocol.py
+from its own folder, so updating = replacing that one file next to it.
+
+1. Download day-ruiner-protocol-tool-commands.zip from the Drive folder
+   "Day Ruiner Protocol - recipe + tool commands (2026-12-18)".
+2. Open the folder that contains your drp.bat.
+3. Extract the zip INTO that folder. When Windows asks, choose
+   "Replace the files in the destination" / overwrite.
+   - day_ruiner_protocol.py is the important one (the dashboard lives in it).
+   - catalog.json / glossary.json / install_all_tools.py overwrite safely.
+   - Your cases.db, evidence_packs\ and tools\ are NOT in the zip,
+     so nothing of yours gets touched or deleted. Do not delete the folder.
+4. Double-click UPDATE-CHECK.bat (in the zip). It should print the
+   Sherlock usage card starting with "Sherlock (sherlock)".
+   If it errors instead, the new .py did not land next to drp.bat.
+5. Run the dashboard like always:
+     drp.bat
+   or RUN-DAY-RUINER-PROTOCOL.bat
+   The banner/badge should say v1.1.0, and the Enumerate tab should have
+   the new "Run one tool by itself" dropdown under the recipe dropdown.
+
+Single-tool commands from a terminal in that folder:
+  drp.bat tool sherlock johndoe     <- type only the target after the tool
+  drp.bat tool sherlock             <- no target: prints exactly what to type
+  sherlock johndoe                  <- the tool itself, no suite needed

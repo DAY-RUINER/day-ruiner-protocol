@@ -201,3 +201,125 @@ class Proxies(unittest.TestCase):
             self.assertTrue((tmp/"tools"/"proxy"/"proxy.env").exists())
         finally:
             drp.BASE, drp.PROXY_DIR = orig_base, orig_dir
+
+class ToolPickerCommands(unittest.TestCase):
+    """Recipe/tool dropdowns name exact tools + exact individual commands."""
+    def test_tool_command_forms(self):
+        p = drp.parse_drp_command
+        self.assertEqual(p(["drp", "tool", "sherlock", "johndoe"]), ("tool", "sherlock johndoe"))
+        self.assertEqual(p(["drp-tool-sherlock", "johndoe"]), ("tool", "sherlock johndoe"))
+        self.assertEqual(p(["drp-tool", "user-scanner", "jane@example.com"]),
+                         ("tool", "user-scanner jane@example.com"))
+        self.assertEqual(p(["drp", "tool", "sherlock"]), ("tool", "sherlock"))
+        self.assertEqual(p(["drp", "tool"]), ("tool", None))
+        self.assertEqual(p(["johndoe"], prog="drp-tool-sherlock"), ("tool", "sherlock johndoe"))
+        # existing forms untouched
+        self.assertEqual(p(["drp-enumeration-example.com"]), ("enumeration", "example.com"))
+        self.assertEqual(p(["drp-install-user-scanner"]), ("install", "user-scanner"))
+        self.assertIsNone(p(["serve", "--port", "1"]))
+    def test_people_phone_commands(self):
+        p = drp.parse_drp_command
+        self.assertEqual(p(["drp", "people", "Jane", "Doe"]), ("people", "Jane Doe"))
+        self.assertEqual(p(["drp", "phone", "+1-555-0100"]), ("phone", "+1-555-0100"))
+    def test_tool_usage_exact_commands(self):
+        sherlock = drp.tool_by_id("sherlock")
+        usage = drp.tool_usage(sherlock)
+        self.assertIn("drp tool sherlock <username>", usage)
+        self.assertIn("sherlock <username>", usage)
+        lens = drp.tool_by_id("google-lens")  # console/web tool, no CLI template
+        self.assertFalse(lens.get("command_template"))
+        usage = drp.tool_usage(lens)
+        self.assertIn("drp tool google-lens <image>", usage)
+        self.assertIn("no one-shot CLI", usage)
+        self.assertIn(lens["launch_note"], usage)
+    def test_every_tool_has_exact_command(self):
+        for t in drp.catalog():
+            usage = drp.tool_usage(t)
+            self.assertIn(f"drp tool {t['id']} <", usage, t["id"])
+            if t.get("command_template"):
+                self.assertIn(t["command_template"][0], usage, t["id"])
+            else:
+                self.assertTrue(t.get("launch_note"), t["id"])
+    def test_ui_tool_picker_and_recipe_commands(self):
+        html = drp.render_ui(standalone=True)
+        self.assertIn('id="toolSel"', html)
+        self.assertIn('id="toolList"', html)
+        self.assertIn('id="recipeList"', html)
+        self.assertIn("ddList", html)  # custom scrollable dropdown panels
+        self.assertIn("overflow-y:auto", html)
+        self.assertNotIn('<select id="recipeSel"', html)  # native select blew out layout
+        self.assertNotIn('<select id="toolSel"', html)
+        self.assertIn('id="toolCard"', html)
+        self.assertIn("Run one tool by itself", html)
+        self.assertIn("function pickTool", html)
+        self.assertIn("function toolOptions", html)
+        self.assertIn("Exactly what this recipe runs", html)
+        self.assertIn("Exact tools + exact commands", html)
+        self.assertIn("type this command for me", html)
+        self.assertIn("You type only the target", html)
+
+class DrpBatToolForm(unittest.TestCase):
+    def test_bare_tool_form_for_drp_bat(self):
+        # drp.bat passes %* straight through: argv starts at "tool"
+        p = drp.parse_drp_command
+        self.assertEqual(p(["tool", "sherlock", "johndoe"]), ("tool", "sherlock johndoe"))
+        self.assertEqual(p(["tool", "sherlock"]), ("tool", "sherlock"))
+        self.assertEqual(p(["tool"]), ("tool", None))
+
+class BrowserPreference(unittest.TestCase):
+    """Launchers open Chrome first, Edge only in Chrome's absence."""
+    def test_chrome_beats_edge_on_path(self):
+        found = drp.find_browser(
+            which=lambda n: {"chrome": r"C:\Chrome\chrome.exe",
+                             "msedge": r"C:\Edge\msedge.exe"}.get(n),
+            exists=lambda p: False, environ={})
+        self.assertEqual(found, ("Chrome", r"C:\Chrome\chrome.exe"))
+    def test_edge_when_no_chrome(self):
+        found = drp.find_browser(
+            which=lambda n: {"msedge": r"C:\Edge\msedge.exe"}.get(n),
+            exists=lambda p: False, environ={})
+        self.assertEqual(found, ("Edge", r"C:\Edge\msedge.exe"))
+    def test_windows_install_paths(self):
+        env = {"ProgramFiles": r"C:\Program Files",
+               "ProgramFiles(x86)": r"C:\Program Files (x86)",
+               "LOCALAPPDATA": r"C:\Users\jay\AppData\Local"}
+        chrome = r"C:\Users\jay\AppData\Local\Google\Chrome\Application\chrome.exe"
+        edge = r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe"
+        found = drp.find_browser(which=lambda n: None,
+                                 exists=lambda p: p in (chrome, edge), environ=env)
+        self.assertEqual(found, ("Chrome", chrome))
+        found = drp.find_browser(which=lambda n: None,
+                                 exists=lambda p: p == edge, environ=env)
+        self.assertEqual(found, ("Edge", edge))
+    def test_none_when_neither(self):
+        self.assertIsNone(drp.find_browser(which=lambda n: None,
+                                           exists=lambda p: False, environ={}))
+
+class DynamicInstallerDock(unittest.TestCase):
+    def test_dock_reacts_to_installed(self):
+        import install_all_tools as inst
+        html = inst.PICKER_HTML
+        for needle in ("selBarInstalled", "selBarSelected", "selBarFailed",
+                       "already installed", "not yet installed",
+                       "refreshInstalled", "INSTALLING"):
+            self.assertIn(needle, html)
+
+class SocialScanVerdicts(unittest.TestCase):
+    def test_verdict_lines(self):
+        data = {"killfuturelogic": [
+            {"platform": "GitLab", "available": "False", "valid": "True",
+             "success": "True", "message": ""},
+            {"platform": "Tumblr", "available": "True", "valid": "True",
+             "success": "True", "message": ""},
+            {"platform": "GitHub", "available": "False", "valid": "False",
+             "success": "False",
+             "message": "QueryError - Could not retrieve token. too many requests"},
+            {"platform": "Firefox", "available": "False", "valid": "False",
+             "success": "True", "message": ""}]}
+        lines, counts = drp.socialscan_verdicts(data, "killfuturelogic")
+        self.assertEqual(counts, {"taken": 1, "available": 1,
+                                  "invalid": 1, "error": 1})
+        joined = "\n".join(lines)
+        for needle in ("TAKEN     GitLab", "AVAILABLE Tumblr",
+                       "ERROR     GitHub", "rate-limited", "INVALID   Firefox"):
+            self.assertIn(needle, joined)
