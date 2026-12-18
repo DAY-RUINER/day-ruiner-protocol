@@ -23,6 +23,10 @@ import day_ruiner_protocol as drp
 
 TOOLS_DIR = BASE / "tools"
 CHOICES_FILE = BASE / "install_choices.json"
+# Persistent record of completed installs (winget/OS/docker-image routes can
+# leave no marker under tools/). Deliberately NOT shipped in the update zip,
+# so extracting an update over an existing folder never wipes it.
+STATE_FILE = BASE / "install_state.json"
 LOG_FILE = BASE / "install.log"
 
 # method, tier, est MB, est minutes, payload
@@ -169,16 +173,174 @@ PRESETS = {
 def spec_for(tool):
     return SPECS.get(tool["id"], ("manual", "medium", 100, 5, None))
 
+# ---------------- installed-state detection ----------------
+# v1.1.6 fix: the old check was which(binary) or tools/bin/<binary> with no
+# extension, so on Windows it missed every .bat shim (make_shim) and .exe
+# binary (go/binary/sleuthkit routes) and never looked at git/docker clones.
+# Tools were retained on disk; reopening the picker just couldn't see them
+# and reverted to "~98 to install". Detection below mirrors what each route
+# actually leaves behind, plus a persistent registry for routes that leave
+# no local marker (winget/OS packages, pulled Docker images).
+_BIN_EXTS = ("", ".bat", ".exe", ".cmd", ".ps1")
+
+# winget/OS installs that may not land on PATH under the catalog binary name.
+_KNOWN_OS_PATHS = {
+    "nmap": [r"C:\Program Files (x86)\Nmap\nmap.exe",
+             r"C:\Program Files\Nmap\nmap.exe"],
+    "exiftool": [r"%LOCALAPPDATA%\Microsoft\WinGet\Links\exiftool.exe"],
+    "autopsy": [r"C:\Program Files\Autopsy*\bin\autopsy64.exe",
+                r"C:\Program Files\Autopsy*\bin\autopsy.exe",
+                r"C:\Program Files (x86)\Autopsy*\bin\autopsy.exe"],
+    "osquery": [r"C:\Program Files\osquery\osqueryi.exe"],
+    "zap": [r"C:\Program Files\ZAP\Zed Attack Proxy\zap.bat",
+            r"C:\Program Files\ZAP\Zed Attack Proxy\zap.exe",
+            r"C:\Program Files (x86)\OWASP\Zed Attack Proxy\zap.bat"],
+    "mediainfo": [r"C:\Program Files\MediaInfo\MediaInfo.exe"],
+    "yara": [r"%LOCALAPPDATA%\Microsoft\WinGet\Links\yara.exe",
+             r"%LOCALAPPDATA%\Microsoft\WinGet\Links\yara64.exe"],
+    "wireshark": [r"C:\Program Files\Wireshark\tshark.exe"],
+}
+
+def load_install_state():
+    """{"installed": {id: {...}}, "incomplete": {id: {...}}} — tolerant of a
+    missing/corrupt file (disk evidence still counts without a registry)."""
+    state = {"installed": {}, "incomplete": {}}
+    try:
+        data = json.loads(STATE_FILE.read_text(encoding="utf-8"))
+    except Exception:
+        return state
+    if isinstance(data, dict):
+        for key in state:
+            if isinstance(data.get(key), dict):
+                state[key] = data[key]
+    return state
+
+def record_install_result(tool, msg, complete=True):
+    """Merge one install outcome into install_state.json (never wiped).
+    Incomplete outcomes are kept out of "installed" and recorded separately
+    so they stay retryable instead of looking done on the next open."""
+    state = load_install_state()
+    entry = {"method": spec_for(tool)[0], "msg": str(msg), "saved": drp.now()}
+    bucket, other = ("installed", "incomplete") if complete else \
+                    ("incomplete", "installed")
+    state[bucket][tool["id"]] = entry
+    state[other].pop(tool["id"], None)
+    try:
+        tmp = STATE_FILE.with_suffix(".json.tmp")
+        tmp.write_text(json.dumps(state, indent=2), encoding="utf-8")
+        tmp.replace(STATE_FILE)
+    except Exception:
+        pass
+    return state
+
+def outcome_is_complete(tool, msg):
+    """False for outcomes that explicitly say re-run to finish (Docker
+    engine down / images not pulled, MSI silent install failed). Zeek's
+    wrapper is usable as-is (first run pulls the image), so it counts."""
+    method = spec_for(tool)[0]
+    text = str(msg)
+    if method in ("docker", "docker-image") and (
+            "Docker engine is not running" in text
+            or "Docker engine stopped answering" in text):
+        return False
+    if "silent install failed" in text:
+        return False
+    return True
+
+def _is_file(path):
+    try: return path.is_file()
+    except Exception: return False
+
+def _nonempty_clone(path):
+    """A clone dir with real content — an empty dir or a bare .git from an
+    interrupted clone does not count."""
+    try:
+        return path.is_dir() and any(
+            p.name != ".git" for p in path.iterdir())
+    except Exception:
+        return False
+
+def _bin_evidence(binary):
+    bindir = TOOLS_DIR / "bin"
+    return any(_is_file(bindir / (binary + ext)) for ext in _BIN_EXTS)
+
+def _dir_has_binary(root, binary):
+    """Extract dirs (tools/<id>, tools/hashcat, tools/john): count only if
+    the actual executable is in there, not just leftover archive files."""
+    if not root.is_dir():
+        return False
+    names = {(binary + ext).lower() for ext in _BIN_EXTS if ext}
+    names.add(binary.lower())
+    try:
+        for i, p in enumerate(root.rglob("*")):
+            if i > 20000: break
+            if p.is_file() and p.name.lower() in names:
+                return True
+    except Exception:
+        pass
+    return False
+
+def _known_os_evidence(tool):
+    import glob as _glob
+    for pattern in _KNOWN_OS_PATHS.get(tool["id"], []):
+        pattern = os.path.expandvars(pattern)
+        if "*" in pattern:
+            if any(_is_file(Path(p)) for p in _glob.glob(pattern)):
+                return True
+        elif _is_file(Path(pattern)):
+            return True
+    return False
+
+def is_installed(tool, state=None):
+    """True if the tool is already on this machine, from the persistent
+    registry or from what its install route leaves on disk. Pre-registry
+    installs are recognized from disk evidence alone."""
+    method, tier, mb, mins, payload = spec_for(tool)
+    if method == "none":
+        return True  # API/web service, ready now
+    if method == "dead":
+        return False
+    if state is None:
+        state = load_install_state()
+    if tool["id"] in state.get("incomplete", {}):
+        return False  # started but not finished — keep it retryable
+    if tool["id"] in state.get("installed", {}):
+        return True
+    binary = tool.get("binary") or tool["id"]
+    if shutil.which(binary) or _bin_evidence(binary):
+        return True
+    if isinstance(payload, dict) and payload.get("exe") \
+            and _is_file(Path(payload["exe"])):
+        return True
+    if _known_os_evidence(tool):
+        return True
+    tid = tool["id"]
+    if method == "pip":
+        venv = TOOLS_DIR / "venvs" / tid
+        for sub in ("Scripts", "bin"):
+            if any(_is_file(venv / sub / (binary + ext))
+                   for ext in _BIN_EXTS):
+                return True
+        # pip-with-no-distribution fallback clones the repo instead
+        return _nonempty_clone(TOOLS_DIR / "git" / tid)
+    if method == "git":
+        return _nonempty_clone(TOOLS_DIR / "git" / tid)
+    if method == "docker":
+        return _nonempty_clone(TOOLS_DIR / "docker" / tid)
+    if method in ("binary", "hashcat", "john"):
+        return _dir_has_binary(TOOLS_DIR / tid, binary)
+    return False
+
 def plan_rows(preset=None):
     seen = set()
     if CHOICES_FILE.exists():
         try: seen = set(json.loads(CHOICES_FILE.read_text()).get("seen", []))
         except Exception: pass
+    state = load_install_state()
     rows = []
     for t in drp.catalog():
         method, tier, mb, mins, payload = spec_for(t)
-        installed = bool(t.get("binary") and shutil.which(t["binary"])) or \
-            (TOOLS_DIR / "bin" / (t.get("binary") or "")).exists()
+        installed = is_installed(t, state)
         rows.append({**{k: t.get(k) for k in ("id","name","division","replaces","risk","health","install","repo")},
                      "method": method, "tier": tier, "est_mb": mb, "est_min": mins,
                      "installed": installed, "is_new": bool(seen) and t["id"] not in seen,
@@ -630,17 +792,20 @@ def download_sleuthkit_windows(job=None):
     if not asset:
         raise RuntimeError("no win32 zip in latest Sleuth Kit release — see sleuthkit.org download page")
     bindir = TOOLS_DIR / "bin"; bindir.mkdir(parents=True, exist_ok=True)
-    tmp = TOOLS_DIR / asset["name"]
+    staging_dir = TOOLS_DIR / ".downloads"; staging_dir.mkdir(parents=True, exist_ok=True)
+    tmp = staging_dir / asset["name"]
     if job: job_event(job, f"downloading {asset['name']} ({asset['size']//1048576} MB) from official release")
-    urllib.request.urlretrieve(asset["browser_download_url"], tmp)
     count = 0
-    with _zip.ZipFile(tmp) as z:
-        for name in z.namelist():
-            if "bin" in Path(name).parts and not name.endswith("/"):
-                dest = bindir / Path(name).name
-                dest.write_bytes(z.read(name)); count += 1
-                if platform.system() != "Windows": dest.chmod(0o755)
-    tmp.unlink(missing_ok=True)
+    try:
+        urllib.request.urlretrieve(asset["browser_download_url"], tmp)
+        with _zip.ZipFile(tmp) as z:
+            for name in z.namelist():
+                if "bin" in Path(name).parts and not name.endswith("/"):
+                    dest = bindir / Path(name).name
+                    dest.write_bytes(z.read(name)); count += 1
+                    if platform.system() != "Windows": dest.chmod(0o755)
+    finally:
+        tmp.unlink(missing_ok=True)
     if not (bindir / "fls.exe").exists() and not (bindir / "fls").exists():
         raise RuntimeError(f"extracted {count} files but fls not found in tools/bin")
     return f"{asset['name']}: {count} files (exe+dll) extracted to tools/bin/ — Doctor should now find fls"
@@ -673,6 +838,8 @@ def _pick_release_asset(assets, system, machine):
         name = a["name"].lower()
         if name.endswith((".sha256", ".sig", ".txt", ".asc", ".gpg")):
             continue
+        if name.endswith((".7z", ".msi", ".dmg", ".pkg", ".deb", ".rpm")):
+            continue  # cannot unpack/run these here; never strand one in bin/
         if "buildlog" in name or "checksum" in name:
             continue
         if not any(k in name for k in os_keys):
@@ -692,6 +859,30 @@ def _pick_release_asset(assets, system, machine):
             best, best_score = a, score
     return best if best_score >= 0 else None
 
+_ARCHIVE_EXTS = (".zip", ".tar.gz", ".tgz", ".gz", ".7z")
+_ARCHIVE_ALIASES = {"john": ("jtr",)}  # winX64_1_JtR.zip carries no "john"
+
+def cleanup_stranded_archives(tool):
+    """Remove leftover release archives for this tool from tools/bin (from
+    interrupted/failed extracts). Only archive files whose name carries the
+    tool id/binary/alias are touched; returns how many were removed."""
+    bindir = TOOLS_DIR / "bin"
+    if not bindir.is_dir():
+        return 0
+    needles = {tool["id"].lower(),
+               (tool.get("binary") or tool["id"]).lower()}
+    needles.update(_ARCHIVE_ALIASES.get(tool["id"], ()))
+    removed = 0
+    for p in bindir.iterdir():
+        name = p.name.lower()
+        if p.is_file() and name.endswith(_ARCHIVE_EXTS) \
+                and any(n in name for n in needles):
+            try:
+                p.unlink(); removed += 1
+            except Exception:
+                pass
+    return removed
+
 def download_release(tool, repo, job=None):
     system = platform.system().lower(); machine = platform.machine().lower()
     req = urllib.request.Request(f"https://api.github.com/repos/{repo}/releases/latest",
@@ -699,40 +890,69 @@ def download_release(tool, repo, job=None):
     with urllib.request.urlopen(req, timeout=30) as r: rel = json.loads(r.read())
     pick = _pick_release_asset(rel.get("assets", []), system, machine)
     if not pick: raise RuntimeError(f"no {system} asset in latest {repo} release — manual: {tool.get('repo')}")
+    lname = pick["name"].lower()
+    if lname.endswith((".7z", ".msi", ".dmg", ".pkg", ".deb", ".rpm")):
+        raise RuntimeError(f"{pick['name']} is not an archive this installer "
+                           f"can unpack — manual: {tool.get('repo')}")
     bindir = TOOLS_DIR / "bin"; bindir.mkdir(parents=True, exist_ok=True)
     binary = tool.get("binary") or tool["id"]
-    dest = bindir / pick["name"]
-    if system == "windows" and pick["name"].lower().endswith(".exe"):
-        dest = bindir / (binary + ".exe")
-    if job: job_event(job, f"downloading {pick['name']} ({pick['size']//1048576} MB)")
-    urllib.request.urlretrieve(pick["browser_download_url"], dest)
-    lname = pick["name"].lower()
-    if lname.endswith((".zip", ".tar.gz", ".tgz")):
-        extract_dir = TOOLS_DIR / tool["id"]
-        files = _extract_archive(dest, extract_dir)
-        dest.unlink(missing_ok=True)
-        exe_names = {binary.lower(), binary.lower() + ".exe"}
-        exe = next((f for f in files if f.name.lower() in exe_names), None)
-        if exe is None:
-            exe = next((f for f in files if f.suffix.lower() == ".exe"), None)
-        if exe is None:
-            raise RuntimeError(f"{pick['name']} extracted to {extract_dir} but no {binary} executable inside")
-        if system != "windows":
-            exe.chmod(0o755)
-        if platform.system() == "Windows":
-            _write_wrapper(binary, ["@echo off", f'cd /d "{exe.parent}"', f'"{exe}" %*'])
+    # Stage the download outside tools/bin: an interrupted/failed run must
+    # not strand a partial archive next to the shims (Jay's bin had six).
+    staging_dir = TOOLS_DIR / ".downloads"; staging_dir.mkdir(parents=True, exist_ok=True)
+    tmp = staging_dir / pick["name"]
+    if job: job_event(job, f"downloading {pick['name']} ({pick.get('size', 0)//1048576} MB)")
+    try:
+        urllib.request.urlretrieve(pick["browser_download_url"], tmp)
+        if lname.endswith((".zip", ".tar.gz", ".tgz")):
+            extract_dir = TOOLS_DIR / tool["id"]
+            staging = TOOLS_DIR / f".{tool['id']}.extracting"
+            shutil.rmtree(staging, ignore_errors=True)
+            try:
+                files = _extract_archive(tmp, staging)
+                exe_names = {binary.lower(), binary.lower() + ".exe"}
+                exe = next((f for f in files if f.name.lower() in exe_names), None)
+                if exe is None:
+                    exe = next((f for f in files if f.suffix.lower() == ".exe"), None)
+                if exe is None:
+                    raise RuntimeError(f"{pick['name']} extracted but no "
+                                       f"{binary} executable inside — not installed")
+                try:
+                    # swap the whole extract so no old-version files linger
+                    shutil.rmtree(extract_dir, ignore_errors=True)
+                    staging.rename(extract_dir)
+                    exe = extract_dir / exe.relative_to(staging)
+                except OSError:
+                    # old copy locked (running): extract over it instead
+                    files = _extract_archive(tmp, extract_dir)
+                    exe = next((f for f in files if f.name.lower() in exe_names), None) \
+                        or next((f for f in files if f.suffix.lower() == ".exe"), None)
+                    if exe is None:
+                        raise RuntimeError(f"{pick['name']} extracted to "
+                                           f"{extract_dir} but no {binary} "
+                                           f"executable inside — not installed")
+            finally:
+                shutil.rmtree(staging, ignore_errors=True)
+            if system != "windows":
+                exe.chmod(0o755)
+            if platform.system() == "Windows":
+                _write_wrapper(binary, ["@echo off", f'cd /d "{exe.parent}"', f'"{exe}" %*'])
+            else:
+                make_shim(binary, exe)
+            cleanup_stranded_archives(tool)
+            return f"downloaded {pick['name']} -> {extract_dir}, shim tools/bin/{binary} (verify against upstream checksums)"
+        if lname.endswith(".gz"):
+            import gzip as _gz
+            dest = bindir / (binary + (".exe" if system == "windows" else ""))
+            dest.write_bytes(_gz.decompress(tmp.read_bytes()))
         else:
-            make_shim(binary, exe)
-        return f"downloaded {pick['name']} -> {extract_dir}, shim tools/bin/{binary} (verify against upstream checksums)"
-    if lname.endswith(".gz"):
-        import gzip as _gz
-        raw = dest.with_suffix("") if dest.suffix == ".gz" else dest
-        if system == "windows":
-            raw = bindir / (binary + ".exe")
-        raw.write_bytes(_gz.decompress(dest.read_bytes()))
-        dest.unlink(missing_ok=True); dest = raw
-    if system != "windows": dest.chmod(0o755)
-    return f"downloaded {pick['name']} -> {dest} (verify against upstream checksums)"
+            dest = bindir / (binary + ".exe") if system == "windows" \
+                and lname.endswith(".exe") else bindir / pick["name"]
+            shutil.move(str(tmp), str(dest))
+        if system != "windows": dest.chmod(0o755)
+        cleanup_stranded_archives(tool)
+        return f"downloaded {pick['name']} -> {dest} (verify against upstream checksums)"
+    finally:
+        tmp.unlink(missing_ok=True)
 
 def install_hashcat_windows(job=None):
     """Official hashcat zip from hashcat.net (no winget/MSYS2 package exists)."""
@@ -748,9 +968,12 @@ def install_hashcat_windows(job=None):
     dest_dir = TOOLS_DIR / "installers"; dest_dir.mkdir(parents=True, exist_ok=True)
     archive = dest_dir / f"hashcat-{version}.zip"
     if job: job_event(job, f"downloading official {url}")
-    urllib.request.urlretrieve(url, archive)
-    extract_dir = TOOLS_DIR / "hashcat"
-    files = _extract_archive(archive, extract_dir)
+    try:
+        urllib.request.urlretrieve(url, archive)
+        extract_dir = TOOLS_DIR / "hashcat"
+        files = _extract_archive(archive, extract_dir)
+    finally:
+        archive.unlink(missing_ok=True)  # no stranded duplicate zip
     exe = next((f for f in files if f.name.lower() == "hashcat.exe"), None)
     if exe is None:
         raise RuntimeError(f"hashcat-{version}.zip extracted but hashcat.exe not found under {extract_dir}")
@@ -765,7 +988,9 @@ def job_event(job, msg, done=None, total=None):
     if done is not None: job["done"] = done
     if total is not None: job["total"] = total
 
-def install_selected(ids, start_services=False, job=None, dry_run=False):
+def install_selected(ids, start_services=False, job=None, dry_run=False,
+                     force=False):
+    ids = list(dict.fromkeys(ids))  # dedupe, keep order
     tools = {t["id"]: t for t in drp.catalog()}
     results = []
     if job: job_event(job, f"{len(ids)} tools selected", 0, len(ids))
@@ -775,12 +1000,36 @@ def install_selected(ids, start_services=False, job=None, dry_run=False):
             results.append({"id": tid, "error": "unknown tool"}); continue
         if job: job_event(job, f"installing {tool['name']} ({spec_for(tool)[0]})", i, len(ids))
         try:
+            if not force and is_installed(tool):
+                # no duplicate downloads/clones/venvs for what's already here
+                if dry_run:
+                    msg = "dry-run: already installed — would skip"
+                else:
+                    cleaned = cleanup_stranded_archives(tool)
+                    msg = "already installed — skipped (no re-download)"
+                    if cleaned:
+                        msg += f"; cleaned {cleaned} stranded archive(s) from tools/bin"
+                    record_install_result(tool, msg, True)
+                results.append({"id": tid, "ok": True, "complete": True,
+                                "skipped": True, "msg": msg})
+                if job: job_event(job, f"✓ {tool['name']}: {msg}",
+                                  i + 1, len(ids))
+                continue
             if dry_run:
                 msg = "dry-run: " + " ; ".join(commands_for(tool))
+                complete = True
             else:
                 msg = install_one(tool, job, start_services)
-            results.append({"id": tid, "ok": True, "msg": msg})
-            if job: job_event(job, f"✓ {tool['name']}: {msg}", i + 1, len(ids))
+                complete = outcome_is_complete(tool, msg)
+                # remember across restarts; incomplete stays retryable
+                record_install_result(tool, msg, complete)
+            result = {"id": tid, "ok": complete, "complete": complete,
+                      "msg": msg}
+            if not complete:
+                result["error"] = msg  # lands on the retry list, with reason
+            results.append(result)
+            if job: job_event(job, f"{'✓' if complete else '✗'} "
+                                   f"{tool['name']}: {msg}", i + 1, len(ids))
         except Exception as e:
             results.append({"id": tid, "ok": False, "error": str(e)})
             if job: job_event(job, f"✗ {tool['name']}: {e}", i + 1, len(ids))
@@ -1063,7 +1312,7 @@ async function pollJob(id){ let j; try{j=await api("/api/jobs/"+id);}catch(e){re
     drops out of the selection, and shrinks the GB/min estimate */
  let dockChanged=false;
  (j.results||[]).forEach(res=>{ const r=ROWS.find(x=>x.id===res.id); if(!r)return;
-  if(res.ok&&!r.installed){r.installed=true;SEL.delete(r.id);FAILED.delete(r.id);dockChanged=true;}
+  if(res.ok&&res.complete!==false&&!r.installed){r.installed=true;SEL.delete(r.id);FAILED.delete(r.id);dockChanged=true;}
   if(!res.ok&&!FAILED.has(r.id)){FAILED.add(r.id);dockChanged=true;} });
  if(dockChanged)render(); else totals();
  $("tickerText").textContent=
@@ -1132,7 +1381,8 @@ class PickerHandler(BaseHTTPRequestHandler):
                 def work():
                     try: install_selected(body.get("ids", []),
                                           bool(body.get("start_services")), job,
-                                          bool(body.get("dry_run")))
+                                          bool(body.get("dry_run")),
+                                          bool(body.get("force")))
                     except Exception as e:
                         job["status"] = "error"; job["finished"] = time.time()
                         job_event(job, f"fatal: {e}")
@@ -1159,6 +1409,8 @@ def main(argv=None):
     ap.add_argument("--dry-run", action="store_true", help="show commands, install nothing")
     ap.add_argument("--yes", action="store_true", help="skip confirmation")
     ap.add_argument("--start-services", action="store_true", help="docker compose up after pull")
+    ap.add_argument("--force", action="store_true",
+                    help="reinstall even if already installed (default: skip)")
     ap.add_argument("--port", type=int, default=8766)
     args = ap.parse_args(argv)
     ids = None
@@ -1179,7 +1431,8 @@ def main(argv=None):
     if not args.yes and not args.dry_run:
         if input("\nInstall these? [y/N] ").strip().lower() not in ("y", "yes"):
             print("cancelled — nothing installed."); return
-    results = install_selected(ids, args.start_services, dry_run=args.dry_run)
+    results = install_selected(ids, args.start_services, dry_run=args.dry_run,
+                               force=args.force)
     ok = sum(r.get("ok", False) for r in results)
     print(f"\n{ok}/{len(results)} ok. Log: {LOG_FILE}")
     for r in results:

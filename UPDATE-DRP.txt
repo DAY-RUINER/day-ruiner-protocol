@@ -1,28 +1,34 @@
-HOW TO UPDATE drp.bat TO v1.1.0 (recipe + tool commands)
-==========================================================
+HOW TO UPDATE TO v1.1.6 (installer remembers what's installed)
+==============================================================
 
-drp.bat itself does not change. It just runs day_ruiner_protocol.py
-from its own folder, so updating = replacing that one file next to it.
+What this fixes: the installer picker used to forget tools that were
+already on disk. It checked tools/bin/<name> with no Windows extension,
+so .bat shims and .exe binaries were invisible to it, and it never
+looked at tools/git or tools/docker clones. Closing and reopening it
+reverted to "~98 tools left to download" even though everything was
+retained in your tools\ folder. Nothing was in a temp directory.
 
+v1.1.6 recognizes existing installs from disk (shims, venv executables,
+git/docker clones), remembers winget/OS/Docker-image installs in a new
+install_state.json registry, skips already-installed tools on re-run
+(no duplicate downloads; --force reinstalls), keeps incomplete Docker
+outcomes on the retry list, and cleans stranded release archives out
+of tools\bin when a tool installs or is skipped as already installed.
+
+Updating:
 1. Download day-ruiner-protocol-tool-commands.zip from the Drive folder
    "Day Ruiner Protocol - recipe + tool commands (2026-12-18)".
-2. Open the folder that contains your drp.bat.
-3. Extract the zip INTO that folder. When Windows asks, choose
-   "Replace the files in the destination" / overwrite.
-   - day_ruiner_protocol.py is the important one (the dashboard lives in it).
-   - catalog.json / glossary.json / install_all_tools.py overwrite safely.
-   - Your cases.db, evidence_packs\ and tools\ are NOT in the zip,
-     so nothing of yours gets touched or deleted. Do not delete the folder.
-4. Double-click UPDATE-CHECK.bat (in the zip). It should print the
-   Sherlock usage card starting with "Sherlock (sherlock)".
-   If it errors instead, the new .py did not land next to drp.bat.
-5. Run the dashboard like always:
-     drp.bat
-   or RUN-DAY-RUINER-PROTOCOL.bat
-   The banner/badge should say v1.1.0, and the Enumerate tab should have
-   the new "Run one tool by itself" dropdown under the recipe dropdown.
-
-Single-tool commands from a terminal in that folder:
-  drp.bat tool sherlock johndoe     <- type only the target after the tool
-  drp.bat tool sherlock             <- no target: prints exactly what to type
-  sherlock johndoe                  <- the tool itself, no suite needed
+2. Extract the zip INTO your existing DRP folder (the one with drp.bat
+   and your tools\ folder). Choose "Replace the files in the
+   destination" / overwrite. Do not delete the folder first.
+   - install_all_tools.py and day_ruiner_protocol.py are the important
+     files in this update.
+   - Your cases.db, evidence_packs\, tools\, install_choices.json and
+     install_state.json are NOT in the zip, so nothing of yours is
+     touched or wiped.
+3. Double-click UPDATE-CHECK.bat to confirm the new code landed.
+4. Run drp.bat — the badge should say v1.1.6.
+5. Reopen the installer (INSTALL-ALL-TOOLS.bat). It should now show
+   your real installed count right away, without re-downloading
+   anything. Tools still genuinely missing or incomplete (for example
+   Docker stacks whose images never pulled) stay selectable/retryable.

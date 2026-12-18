@@ -420,3 +420,218 @@ class InstallerRetryList20261218(unittest.TestCase):
             self.assertIn("docker pull strangebee/thehive", msg)
         finally:
             inst.ensure_docker_daemon, inst.ensure_git, inst.run_cmd = orig
+
+
+class InstalledStateV116(unittest.TestCase):
+    """v1.1.6: reopening the installer must see what's already on disk
+    (.bat shims, .exe binaries, git/docker clones, pip venvs), remember
+    marker-less installs in install_state.json, keep incomplete Docker
+    outcomes retryable, skip already-installed tools, and leave no
+    stranded release archives in tools/bin."""
+    def setUp(self):
+        import install_all_tools as inst
+        self.inst = inst
+        self.tmp = tempfile.mkdtemp()
+        self.base = inst.Path(self.tmp)
+        self.orig = (inst.TOOLS_DIR, inst.STATE_FILE, inst.CHOICES_FILE)
+        inst.TOOLS_DIR = self.base / "tools"
+        inst.STATE_FILE = self.base / "install_state.json"
+        inst.CHOICES_FILE = self.base / "install_choices.json"
+        (inst.TOOLS_DIR / "bin").mkdir(parents=True)
+    def tearDown(self):
+        (self.inst.TOOLS_DIR, self.inst.STATE_FILE,
+         self.inst.CHOICES_FILE) = self.orig
+    def tool(self, tid, binary="drp-fake-xyz"):
+        t = next(t for t in drp.catalog() if t["id"] == tid)
+        return {**t, "binary": binary}
+    def touch(self, rel, text="x"):
+        p = self.inst.TOOLS_DIR / rel
+        p.parent.mkdir(parents=True, exist_ok=True)
+        p.write_text(text)
+        return p
+
+    def test_bat_shim_and_exe_binary_detected(self):
+        inst = self.inst
+        self.assertFalse(inst.is_installed(self.tool("socialscan")))
+        self.touch("bin/drp-fake-xyz.bat")  # pip shim on Windows
+        self.assertTrue(inst.is_installed(self.tool("socialscan")))
+        self.assertFalse(inst.is_installed(self.tool("nuclei", "drp-fake-go")))
+        self.touch("bin/drp-fake-go.exe")  # go/binary route
+        self.assertTrue(inst.is_installed(self.tool("nuclei", "drp-fake-go")))
+        self.touch("bin/other.cmd")
+        self.assertTrue(inst.is_installed(self.tool("amass", "other")))
+
+    def test_git_and_docker_clones_detected(self):
+        inst = self.inst
+        self.assertFalse(inst.is_installed(self.tool("spiderfoot")))
+        self.touch("git/spiderfoot/README.md")
+        self.assertTrue(inst.is_installed(self.tool("spiderfoot")))
+        self.assertFalse(inst.is_installed(self.tool("aleph")))
+        self.touch("docker/aleph/docker-compose.yml")
+        self.assertTrue(inst.is_installed(self.tool("aleph")))
+
+    def test_pip_venv_exe_and_git_fallback_detected(self):
+        inst = self.inst
+        self.touch("venvs/maigret/Scripts/drp-fake-xyz.exe")
+        self.assertTrue(inst.is_installed(self.tool("maigret")))
+        self.touch("git/sherlock/sherlock.py")  # pip fallback clone
+        self.assertTrue(inst.is_installed(self.tool("sherlock")))
+
+    def test_none_method_is_ready(self):
+        t = next(t for t in drp.catalog() if t["id"] == "wayback-cdx")
+        self.assertTrue(self.inst.is_installed(t))
+
+    def test_empty_dirs_are_not_installed(self):
+        inst = self.inst
+        (inst.TOOLS_DIR / "git" / "spiderfoot").mkdir(parents=True)
+        self.assertFalse(inst.is_installed(self.tool("spiderfoot")))
+        (inst.TOOLS_DIR / "docker" / "aleph" / ".git").mkdir(parents=True)
+        self.assertFalse(inst.is_installed(self.tool("aleph")))
+        # bare venv (python only, no tool executable) does not count
+        self.touch("venvs/maigret/Scripts/python.exe")
+        self.assertFalse(inst.is_installed(self.tool("maigret")))
+        # extract dir without the executable does not count
+        self.touch("capa/README.txt")
+        self.assertFalse(inst.is_installed(self.tool("capa")))
+        self.touch("capa/capa-v1/drp-fake-xyz.exe")
+        self.assertTrue(inst.is_installed(self.tool("capa")))
+
+    def test_registry_persistence_and_merging(self):
+        inst = self.inst
+        nmap = self.tool("nmap")  # winget route: no local marker
+        self.assertFalse(inst.is_installed(nmap))
+        inst.record_install_result(nmap, "winget installed Insecure.Nmap")
+        self.assertTrue(inst.is_installed(nmap))
+        # recording another tool merges, never wipes, deduped by id
+        inst.record_install_result(self.tool("thehive"),
+                                   "official image pulled")
+        inst.record_install_result(nmap, "winget installed Insecure.Nmap")
+        state = inst.load_install_state()
+        self.assertEqual(sorted(state["installed"]), ["nmap", "thehive"])
+        self.assertTrue(inst.is_installed(self.tool("thehive")))
+        # incomplete moves it out of installed; completing moves it back
+        inst.record_install_result(nmap, "Docker engine is not running",
+                                   complete=False)
+        self.assertFalse(inst.is_installed(nmap))
+        inst.record_install_result(nmap, "winget installed Insecure.Nmap")
+        self.assertTrue(inst.is_installed(nmap))
+        self.assertNotIn("nmap", inst.load_install_state()["incomplete"])
+
+    def test_incomplete_docker_not_recorded_as_installed(self):
+        inst = self.inst
+        self.touch("docker/aleph/docker-compose.yml")  # clone landed
+        orig = inst.install_one
+        inst.install_one = lambda tool, job=None, start_services=False: (
+            "cloned to tools/docker/aleph — Docker engine is not running; "
+            "start Docker Desktop, then re-run the installer for Aleph")
+        try:
+            results = inst.install_selected(["aleph"], force=True)
+        finally:
+            inst.install_one = orig
+        self.assertFalse(results[0]["ok"])
+        self.assertFalse(results[0]["complete"])
+        state = inst.load_install_state()
+        self.assertNotIn("aleph", state["installed"])
+        self.assertIn("aleph", state["incomplete"])
+        # clone on disk must not mask the unfinished pull: still retryable
+        self.assertFalse(inst.is_installed(self.tool("aleph")))
+
+    def test_plan_rows_see_existing_installs(self):
+        inst = self.inst
+        self.touch("bin/nuclei.exe")
+        self.touch("bin/socialscan.bat")
+        self.touch("git/spiderfoot/README.md")
+        rows = {r["id"]: r for r in inst.plan_rows("all")}
+        for tid in ("nuclei", "socialscan", "spiderfoot", "wayback-cdx"):
+            self.assertTrue(rows[tid]["installed"], tid)
+            self.assertFalse(rows[tid]["default_on"], tid)
+
+    def test_skip_already_installed_and_dedupe_ids(self):
+        inst = self.inst
+        self.touch("bin/nuclei.exe")
+        self.touch("bin/nuclei-v3-windows.zip")  # stranded dupe archive
+        calls = []
+        orig = inst.install_one
+        inst.install_one = lambda tool, job=None, s=False: calls.append(
+            tool["id"]) or "installed"
+        try:
+            results = inst.install_selected(["nuclei", "nuclei"])
+            self.assertEqual(calls, [])  # no duplicate download
+            self.assertEqual(len(results), 1)  # ids deduped
+            self.assertTrue(results[0]["skipped"])
+            self.assertFalse(
+                (inst.TOOLS_DIR / "bin" / "nuclei-v3-windows.zip").exists())
+            # force reinstalls
+            results = inst.install_selected(["nuclei"], force=True)
+            self.assertEqual(calls, ["nuclei"])
+        finally:
+            inst.install_one = orig
+
+    def _fake_release(self, asset_name, members):
+        """Mock GitHub release + download of a zip with given members."""
+        import io, zipfile
+        inst = self.inst
+        buf = io.BytesIO()
+        with zipfile.ZipFile(buf, "w") as z:
+            for name, data in members.items():
+                z.writestr(name, data)
+        payload = buf.getvalue()
+        rel = {"assets": [{"name": asset_name, "size": len(payload),
+                           "browser_download_url": "https://example.invalid/x"}]}
+        class Resp:
+            def read(self): return json.dumps(rel).encode()
+            def __enter__(self): return self
+            def __exit__(self, *a): return False
+        orig_open, orig_retrieve = (inst.urllib.request.urlopen,
+                                    inst.urllib.request.urlretrieve)
+        orig_system = inst.platform.system
+        inst.platform.system = lambda: "Windows"  # Jay's machine
+        inst.urllib.request.urlopen = lambda req, timeout=30: Resp()
+        def retrieve(url, dest):
+            inst.Path(dest).write_bytes(payload)
+        inst.urllib.request.urlretrieve = retrieve
+        return orig_open, orig_retrieve, orig_system
+
+    def test_download_release_cleans_archive(self):
+        inst = self.inst
+        orig = self._fake_release(
+            "capa-v10.0.0-windows.zip",
+            {"capa-v10.0.0/capa.exe": "MZ", "capa-v10.0.0/rules.txt": "r"})
+        self.touch("bin/capa-v9.0.0-windows.zip")  # stranded from before
+        try:
+            tool = next(t for t in drp.catalog() if t["id"] == "capa")
+            msg = inst.download_release(tool, "mandiant/capa")
+        finally:
+            (inst.urllib.request.urlopen, inst.urllib.request.urlretrieve,
+             inst.platform.system) = orig
+        self.assertIn("shim tools/bin/capa", msg)
+        bindir = inst.TOOLS_DIR / "bin"
+        self.assertEqual([p.name for p in bindir.iterdir()
+                          if p.name.endswith(".zip")], [])
+        self.assertTrue(inst.is_installed(tool))
+        # no staging leftovers
+        self.assertFalse((inst.TOOLS_DIR / ".capa.extracting").exists())
+        self.assertEqual(list((inst.TOOLS_DIR / ".downloads").iterdir()), [])
+
+    def test_download_release_no_exe_fails_honestly_and_cleans(self):
+        inst = self.inst
+        orig = self._fake_release("floss-v3.2.0-windows.zip",
+                                  {"floss-v3.2.0/README.txt": "no exe here"})
+        try:
+            tool = next(t for t in drp.catalog() if t["id"] == "floss")
+            with self.assertRaises(RuntimeError) as cm:
+                inst.download_release(tool, "mandiant/flare-floss")
+        finally:
+            (inst.urllib.request.urlopen, inst.urllib.request.urlretrieve,
+             inst.platform.system) = orig
+        self.assertIn("not installed", str(cm.exception))
+        bindir = inst.TOOLS_DIR / "bin"
+        self.assertEqual([p.name for p in bindir.iterdir()
+                          if p.name.endswith(".zip")], [])
+        self.assertFalse(inst.is_installed(tool))
+        self.assertEqual(list((inst.TOOLS_DIR / ".downloads").iterdir()), [])
+
+    def test_unsupported_archive_asset_never_downloaded(self):
+        inst = self.inst
+        assets = [{"name": "john-windows-x64.7z"}]
+        self.assertIsNone(inst._pick_release_asset(assets, "windows", "amd64"))
