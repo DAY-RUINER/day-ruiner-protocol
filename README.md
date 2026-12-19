@@ -86,10 +86,11 @@ drp-install-sleuthkit             :: one tool
 - pip tools go into isolated per-tool venvs with shims in `tools/bin/`; a pip package with no distribution for your Python falls back to git clone + requirements automatically.
 - Tools with no native Windows package get a real route, not a shrug: Sleuth Kit official win32 zip (EXE+DLL together into `tools/bin`), Suricata/Metasploit official MSI + shim, Zeek official Docker image + wrapper, Masscan MSYS2 package + wrapper with DLLs on PATH.
 - Docker stacks clone and pull images; services start only if you tick the box.
+- **Verbose recipe instructions (v1.1.7):** every one of the 27 recipes now carries full how-to-use instructions on its card and in the Catalog gallery — when to use it, prerequisites (installs, API keys, authorization), exactly what to type as the target with an example, step-by-step running order, what output to expect and where it lands, how to interpret results, and what to do if it comes back empty — plus a general "How recipes work, step by step" explainer above the recipe picker.
 - **Installed state is remembered (v1.1.6):** reopening the installer recognizes what's already on disk — `tools/bin` shims (`.bat`/`.exe`/`.cmd`/`.ps1`), pip venv executables, and `tools/git` / `tools/docker` clones — plus a persistent `install_state.json` registry for winget/OS/Docker-image installs that leave no local marker. Already-installed tools are skipped on re-run (no duplicate downloads/clones/venvs; `--force` reinstalls), incomplete Docker outcomes stay on the retry list, and release archives are staged outside `tools/bin` and cleaned up, so no stranded zips pile up next to the shims.
 - `python windows_install_audit.py` runs the whole installer in an emulated Windows environment and reports any tool that still dead-ends. Current score: **134/134**.
 
-## 25 enumeration recipes
+## 27 enumeration recipes
 
 | Recipe | Style | What it does |
 |---|---|---|

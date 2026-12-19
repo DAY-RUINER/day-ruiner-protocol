@@ -17,7 +17,7 @@ from urllib.parse import urlparse, parse_qs, quote
 BASE = Path(__file__).resolve().parent
 DB_PATH = BASE / "cases.db"
 EVIDENCE_DIR = BASE / "evidence_packs"
-VERSION = "1.1.6"
+VERSION = "1.1.7"
 
 def now(): return datetime.now(timezone.utc).isoformat()
 def sha256_text(s): return hashlib.sha256(s.encode("utf-8", "replace")).hexdigest()
@@ -814,6 +814,233 @@ RECIPES = [
  {'id':'voice-provenance','name':'Reverse Voice / Audio Provenance','style':'media','target_types':['audio','file'],'modules':['voice','file'],'tools':['aha-music','audiotag','shazam','soundhound','whosampled','pyannote-audio'],'description':'Identify a voice clip or song fragment with every free reverse-audio service, hash the clip, and learn the honest limits of speaker identification.','scenario':'Fictional scenario: a voicemail clip with music behind the caller is the only lead. AHA Music IDs the track, AudioTag confirms it, and the venue in the lyrics narrows the search.'},
  {'id':'loud-mode','name':'🚨 LOUD MODE (easter egg)','style':'self-test','target_types':['username','email'],'modules':[],'tools':[],'description':'Maximum-volume self-test: submit YOUR OWN username/email and get the full simulated notification storm — klaxon, flashing banner, fake alert feed — showing what a loud enumeration would have generated. Nothing is actually sent to anyone.','scenario':'Fictional scenario: you test your own handle, the klaxon goes off, twelve simulated alerts scroll past, and the report card tells you whether your account alerting would have caught a real investigation.'},
 ]
+# Verbose per-recipe instructions (v1.1.7): how to properly utilize each
+# recipe. Every recipe MUST have all seven sections; tests enforce this.
+# Grounded in RECIPES/NATIVE above and catalog.json (risk, inputs, outputs,
+# api_key_note, command_template presence). Console/web/service tools have
+# no command_template and never auto-run: their card shows launch/pivot
+# instructions to follow manually after ENUMERATE.
+RECIPE_INSTRUCTIONS = {
+ 'username-footprint': {
+  'when': "Use when you have ONE handle and want every public account tied to it — checking whether a handle is reused across platforms, or finding where a known alias also lives. Not for real names: use Person Public Footprint for those.",
+  'before': "Nothing to install for the built-in Username Sweep. The four catalog tools (User-Scanner, Maigret, Sherlock, WhatsMyName) run only if installed (Doctor tab) and 'also run installed catalog tools' is ticked; none needs an API key. Public sources only — a hit means a public profile exists, nothing more.",
+  'target': "The bare handle, no @, no URL, no spaces. Example: vex_404",
+  'steps': ["Pick this recipe in the dropdown and read its card.", "Select or create the case below so results file into cases.db + evidence_packs/.", "Type the bare handle in the target box and press ENUMERATE.", "Watch the live log: Username Sweep runs first, then each installed catalog tool in the order listed on the card.", "Open each result pack in Workspace and follow the profile links to verify hits by eye."],
+  'output': "Account URLs, profile fields, linked handles/emails, filed per tool in the results area and as evidence packs in Workspace.",
+  'read': "Treat every hit as a LEAD, not proof of the same person. Confirm with matching avatar, bio phrasing, linked identifiers, and posting history. A handle existing on a site does not mean your subject owns it — common handles collide constantly.",
+  'fix': "Zero hits usually means the handle has underscores/dots you omitted, or tools aren't installed (check Doctor). Rate-limit errors: wait and re-run a single tool from the tool picker instead of the whole recipe."},
+ 'email-surface': {
+  'when': "Use when you have an email address and need to know where it is registered, what its domain exposes, and whether it surfaced in breach/infostealer data — e.g. after a phishing attempt or before a password-reset sweep.",
+  'before': "Built-in Email Surface needs nothing and sends no mail. User-Scanner and Holehe need no API key; h8mail works without keys but optional API keys unlock more breach sources (see its card). Catalog tools run only if installed + the tools checkbox is ticked.",
+  'target': "The full address, exactly as written. Example: jane@example.com",
+  'steps': ["Pick this recipe, select/create the case.", "Type the full email in the target box, press ENUMERATE.", "Email Surface runs first (MX/TXT records + Gravatar existence), then installed catalog tools in card order.", "Read registered-sites and breach results in the packs; note partial recovery hints Holehe returns.", "Pivot: run Username Footprint on any linked handle the results expose."],
+  'output': "Domain mail records, registered sites, partial recovery hints, breach names and exposed fields, in results + evidence packs.",
+  'read': "A registration hit means the address was used to sign up there — it does not prove current control. Breach presence means rotate that password everywhere it was reused and enable 2FA; absence proves nothing, breach corpora are incomplete.",
+  'fix': "No results on a real address often means the tools aren't installed (Doctor) or h8mail has no breach sources configured. Typo'd domain = empty MX section; recheck spelling."},
+ 'domain-attack-surface': {
+  'when': "Use for the full outside view of a domain you own or are assessing: DNS, registration, certificates, live hosts, subdomains. The starting recipe for any domain work.",
+  'before': "Built-ins (DNS, RDAP, WHOIS, TLS, HTTP Probe) need nothing; HTTP Probe and TLS touch the target once each — that is active, so have a legitimate reason. Amass/Subfinder optional API keys improve coverage; dnsx/httpx/katana need none. Catalog tools run only if installed + checkbox ticked.",
+  'target': "Bare domain, no scheme, no path, no www needed. Example: example.com",
+  'steps': ["Pick recipe, select/create case.", "Type the bare domain, press ENUMERATE.", "Built-ins run in order: DNS → RDAP → WHOIS → TLS → HTTP Probe. Note every SAN hostname on the cert — free subdomain intel.", "Installed catalog tools follow in card order (Amass, Subfinder, dnsx, httpx, Katana): subdomain discovery, resolution, live-host probing, crawling.", "Collect live hosts from httpx results; pivot each interesting host into IP Infrastructure or Web App Vuln Sweep (authorized only)."],
+  'output': "IPs/aliases, registrar + dates, cert issuer/expiry/SANs, HTTP status/title/headers, subdomains, live hosts, endpoints — results + packs.",
+  'read': "Forgotten staging/dev subdomains and expired certs are the usual findings. A subdomain resolving does not mean it is maintained — check HTTP title and cert age. Katana endpoints are attack surface inventory, not vulnerabilities.",
+  'fix': "Empty subdomain lists = tools not installed or no provider keys; check Doctor first. WHOIS/RDAP gaps are normal for privacy-protected domains."},
+ 'org-recon': {
+  'when': "Use to assemble an organization's public footprint — people, emails, hosts — into one graph, e.g. verifying a company claim or scoping an authorized assessment.",
+  'before': "Built-ins need nothing (HTTP Probe touches the site once). theHarvester: some sources need API keys. SpiderFoot/Recon-ng: many modules need free/paid keys entered in their own config; core modules work without. OpenCTI is a console/service tool — it does NOT auto-run; launch it from its card instructions and query it manually. Catalog CLI tools run only if installed + checkbox ticked.",
+  'target': "The organization's domain works best; org name also accepted. Example: example.com",
+  'steps': ["Pick recipe, select/create case — the graph builds in Workspace.", "Type the domain, press ENUMERATE.", "Built-ins run DNS → RDAP → WHOIS → HTTP Probe, then installed CLI tools (theHarvester, SpiderFoot, Recon-ng).", "Launch OpenCTI manually from its card if you run it, and search the domain there.", "Review the entity graph: emails, hosts, names become nodes you can pivot from."],
+  'output': "Emails, hosts, names, entities + relationships, raw module data; graph nodes in Workspace, packs per tool.",
+  'read': "Harvested emails show naming patterns (first.last@) — useful for exposure audits, and exactly why they must be handled as sensitive. Stale data is common: verify a person still works there before drawing conclusions.",
+  'fix': "Thin results usually = missing API keys in theHarvester/Recon-ng/SpiderFoot modules, not absence of footprint. Check Doctor for installs before re-running."},
+ 'ip-infrastructure': {
+  'when': "Use when you have an IP address — from logs, a scan, a suspicious connection — and need who owns it, what hostname points back, and what it exposes, e.g. to file an abuse report that lands.",
+  'before': "Built-ins (Reverse DNS, RDAP IP) are passive and need nothing. InternetDB is a web lookup — it does NOT auto-run; follow its card/pivot link manually, no key needed. Nmap is active scanning: only scan IPs you own or are authorized to test; it runs only if installed + checkbox ticked.",
+  'target': "One IPv4/IPv6 address, no port, no CIDR. Example: 8.8.8.8",
+  'steps': ["Pick recipe, select/create case.", "Type the IP, press ENUMERATE.", "Reverse DNS (PTR) and RDAP IP (owner org, allocation, abuse contacts) run first.", "Open the InternetDB pivot from the card for passive ports/hostnames/CVEs without touching the host.", "Only with authorization: let installed Nmap run, or run it alone from the tool picker.", "Send reports to the RDAP abuse contact with timestamps and log excerpts."],
+  'output': "PTR hostname, owner org + abuse contacts; manually: InternetDB ports/CPEs/CVEs; authorized Nmap: open ports/services.",
+  'read': "Hosting-provider ownership means the IP is rented infrastructure, not a person. Shared/CDN IPs host many unrelated sites — do not attribute one tenant's traffic to another. CVE IDs from InternetDB are banner-based guesses until verified.",
+  'fix': "No PTR is normal. RDAP gaps happen for some allocations — try the domain recipes on any hostname you do find."},
+ 'image-provenance': {
+  'when': "Use to find where an image came from: earliest appearance and every copy in circulation — verifying a viral photo, a 'leaked' screenshot, or stolen artwork.",
+  'before': "Built-in image module extracts EXIF/GPS and builds reverse-image/face/geo pivot links; it needs nothing. Google Lens, Yandex Images, Bing Visual Search and TinEye are web services — they do NOT auto-run; you open each pivot link from the results and compare manually. No API keys.",
+  'target': "An image URL, or drag & drop / click the drop zone to upload the file (stays local in uploads/). Example: https://example.com/photo.jpg",
+  'steps': ["Pick recipe, select/create case.", "Drop the image file on the drop zone, or paste its URL in the target box.", "Press ENUMERATE: EXIF/GPS extraction + pivot links are generated.", "Open each reverse-image pivot (Lens, Yandex, Bing, TinEye) and record earliest dated appearance per service.", "Compare crops/context across copies; the earliest credible source usually settles provenance."],
+  'output': "EXIF/GPS metadata if present, similar images, matching copies, earliest appearance, source pages — via results links + your manual checks.",
+  'read': "Earliest indexed appearance is not proof of origin, but a copy predating the claimed event kills the claim. Stripped EXIF is normal for social-media copies — absence of GPS means nothing. Similar ≠ same: check details, not thumbnails.",
+  'fix': "No matches often means the image is cropped/flipped/filtered; try the least-edited version you have. Upload failures: use a common format (jpg/png) and a smaller file."},
+ 'face-lookup': {
+  'when': "Use ONLY with a lawful basis — e.g. finding every fake listing using your own stolen headshot, or verifying a public figure claim. Candidate matches for a face across public web images.",
+  'before': "Lawful basis required; matches are leads, never identification. Built-in image module builds the pivots. PimEyes, FaceCheck.ID, Search4Faces and Lenso.ai are web services — they do NOT auto-run; open each pivot manually, some need their own account/payment. Do not use this to identify private people.",
+  'target': "A clear face image: drag & drop the file, or its URL. Example: path/to/headshot.jpg via the drop zone.",
+  'steps': ["Confirm your lawful basis first; note it in the case.", "Pick recipe, select/create case, drop the image, press ENUMERATE.", "Review EXIF and pivot links from the built-in module.", "Open each face-search pivot manually and record candidate matches + source pages.", "Verify every candidate by context (name, location, other photos) before acting; report impersonation to the hosting platform."],
+  'output': "Face match candidates, confidence scores (FaceCheck.ID), source counts/pages — from the manual pivot services.",
+  'read': "A high confidence score is still a candidate, not an ID. Lookalikes, relatives and AI-generated faces produce convincing false matches. Never confront or accuse based on a match alone.",
+  'fix': "No matches: try a sharper, front-facing, uncropped image. Paywalled results are the services' own limits — the suite cannot unlock them."},
+ 'photo-geolocation': {
+  'when': "Use to pin where a photo was taken: EXIF/GPS first, then terrain, street-view and satellite comparison against visible landmarks.",
+  'before': "Built-in image module extracts EXIF/GPS and builds geo pivots; needs nothing. SunCalc, PeakVisor, Mapillary, Google Earth and Sentinel Hub are web tools — they do NOT auto-run; you drive each from the pivot links. No API keys for basic use.",
+  'target': "The photo file via drag & drop, or its URL. Example: drop warehouse.jpg on the drop zone.",
+  'steps': ["Pick recipe, select/create case, drop the photo, press ENUMERATE.", "Check EXIF/GPS first — if coordinates exist, verify them against visible landmarks before trusting them.", "List fixed features: ridgelines, signs, road markings, vegetation, architecture, language.", "Compare against PeakVisor terrain, Mapillary street-level photos, Google Earth/Sentinel satellite + historical imagery.", "Narrow to a candidate spot, then confirm with a second independent feature (shadow direction via Chronolocation)."],
+  'output': "EXIF/GPS if present; manually: peak names, street-level photos with dates, satellite/historical imagery for comparison.",
+  'read': "One matching feature is a hypothesis; two independent features agreeing is a location. GPS in EXIF can be spoofed or stale — landmarks outrank metadata. Historical imagery dates matter: buildings change.",
+  'fix': "No EXIF and generic scenery may only narrow to a region — say so honestly. Try reverse image (Image Provenance) to find the original post and its context."},
+ 'chronolocation': {
+  'when': "Use to test WHEN a photo was taken — shadow direction, sun position and timestamps against a claimed time.",
+  'before': "Built-in image module gives EXIF timestamps + pivots. SunCalc and Google Earth are web tools — they do NOT auto-run; you set location/date in SunCalc manually. You need a known or hypothesized location for shadow math to mean anything; pair with Photo Geolocation if unknown.",
+  'target': "The photo file via drag & drop, or its URL. Example: drop scene.jpg on the drop zone.",
+  'steps': ["Pick recipe, select/create case, drop the photo, press ENUMERATE.", "Record EXIF timestamp + timezone offset if present; treat as a claim, not truth.", "Identify shadow-casting objects and their direction relative to a known landmark orientation.", "In SunCalc, set the location and claimed date; compare sun azimuth/shadow direction at the claimed time vs the photo.", "Check Google Earth historical imagery/shadow simulation for the same spot; report a time RANGE, not a minute."],
+  'output': "EXIF time claims; manually: sun azimuth, shadow direction, golden-hour times for candidate date/location.",
+  'read': "Shadows constrain time-of-day and season together — a match at one date may also match another. Overcast photos have no usable shadows. EXIF clocks are often wrong by timezone or never set.",
+  'fix': "No shadows/no location = inconclusive; get location first via Photo Geolocation. Recheck hemisphere: shadow logic flips south of the equator."},
+ 'social-cluster': {
+  'when': "Use to cluster one person's public accounts around a handle and archive their public media before it changes — e.g. documenting fake-merch or impersonation accounts for a takedown.",
+  'before': "Built-in Username Sweep needs nothing. Maigret/Instaloader/yt-dlp/gallery-dl/GHunt need no API keys and run only if installed + checkbox ticked. Archiving downloads public media to your disk — check you have space and a legitimate purpose; respect platform terms and copyright.",
+  'target': "The bare handle, no @. Example: vex_404 — for yt-dlp/gallery-dl pivots you will later feed specific profile/post URLs to those tools individually.",
+  'steps': ["Pick recipe, select/create case.", "Type the handle, press ENUMERATE: Username Sweep first, then installed tools in card order.", "Verify clustered accounts by avatar/bio/links before treating them as one person.", "Archive priority public media promptly (posts get deleted); note capture dates in the case.", "File takedown/report with archived evidence packs, not just live links."],
+  'output': "Account URLs, profile fields, linked identifiers; downloaded posts/media + metadata from archiving tools.",
+  'read': "GHunt takes email/person inputs, so it may return little from a bare handle — run it alone later if an email surfaces. Follower lists and metadata are snapshots; timestamp everything. Private accounts are out of scope: public only.",
+  'fix': "Download failures are usually rate limits or login walls; update the tool via the installer and retry the single tool. Empty cluster = handle spelling or tools not installed (Doctor)."},
+ 'darkweb-mention': {
+  'when': "Use to check whether a domain, email or username is being mentioned in dark-web indexes — e.g. after hearing data may be for sale, before engaging incident response.",
+  'before': "Built-in DNS module needs nothing. Ahmia is a web search — it does NOT auto-run; open its pivot manually. OnionScan is active probing of onion services: only scan services you are authorized to test. SpiderFoot optional API keys expand modules. CLI tools run only if installed + checkbox ticked.",
+  'target': "Domain, email or username — one at a time. Example: example.com",
+  'steps': ["Pick recipe, select/create case.", "Type the domain/email/username, press ENUMERATE.", "DNS context runs first, then installed CLI tools (OnionScan, SpiderFoot) in card order.", "Search Ahmia manually from the pivot for the exact string, then variants (with/without TLD, common misspellings).", "Record hits with dates/screenshots into the case; do not buy, download or engage with sellers."],
+  'output': "Onion search results, leak findings/fingerprints (authorized OnionScan), SpiderFoot entities — results + packs.",
+  'read': "A mention is not proof of a breach — scammers resell old/fake data constantly. No mention proves nothing: indexes cover a fraction of onion services. Treat any 'sample' data as toxic: verify via your own logs, not by downloading it.",
+  'fix': "No Ahmia hits: try shorter strings and variants. SpiderFoot thin results = missing module API keys. Never visit onion links from your everyday browser profile."},
+ 'crypto-trail': {
+  'when': "Use to identify which chain a wallet address belongs to and trace its public flows with graph analytics — following donations, payments or stolen funds on public ledgers.",
+  'before': "Built-in Wallet Identify needs nothing and works offline from address format. GraphSense is a console/service tool — it does NOT auto-run; launch it from its card instructions and load the address there. No API key per catalog. Public ledger data only.",
+  'target': "The full wallet address, exact case. Example: 0x followed by 40 hex characters, or a bc1... Bitcoin address.",
+  'steps': ["Pick recipe, select/create case.", "Paste the address, press ENUMERATE: chain identification runs.", "Launch GraphSense from its card, load the address, expand counterparties hop by hop.", "Label known endpoints (exchanges, mixers, services) and record tx hashes for every claim.", "Export/screenshot the graph into the evidence pack with dates."],
+  'output': "Chain identification; manually in GraphSense: transaction graph, clusters, flows.",
+  'read': "Clustering is heuristic — a cluster is not a person. Funds reaching an exchange is an investigative lead for legal process, not an identity. Change addresses and peel chains make naive following misleading; verify amounts/fees per hop.",
+  'fix': "Unidentified format = check for truncated copy/paste or a chain the identifier doesn't cover. GraphSense not installed: Doctor/installer, or use the card's launch note."},
+ 'phone-surface': {
+  'when': "Use to get carrier/format intel on a phone number and see which services it is registered with — without sending a single SMS — e.g. documenting repeated silent calls.",
+  'before': "No built-in modules in this recipe. PhoneInfoga optional API keys enable some lookup providers; Ignorant needs none. Both run only if installed + checkbox ticked. Registration checks query public endpoints; do not use results to harass or SIM-swap — that is a crime.",
+  'target': "Full number with country code. Example: +1-555-0100",
+  'steps': ["Pick recipe, select/create case.", "Type the number with country code, press ENUMERATE.", "PhoneInfoga runs first (carrier, line type, search links), then Ignorant (registered platforms).", "Follow PhoneInfoga search links manually for public mentions of the number.", "Report abuse to the identified carrier with call timestamps from your own logs."],
+  'output': "Carrier, line type, search links, registered platforms — results + packs.",
+  'read': "Carrier data lags number porting — the current carrier may differ. A platform registration means the number was used there once, not who holds it now. VoIP line type explains a lot of spam patterns.",
+  'fix': "No carrier result: recheck country code/format. Tools missing: Doctor. Provider-key warnings in PhoneInfoga are optional features, not failures."},
+ 'person-footprint': {
+  'when': "Use to assemble a person's PUBLIC footprint from a name and the handles they use openly — verifying a guest's claimed credits, vetting a public-facing collaborator. Public sources only.",
+  'before': "Built-ins: People Search (active — it queries many public doors) then Username Sweep. Maigret/User-Scanner/Sherlock need no API keys, run only if installed + checkbox ticked. Have a legitimate purpose; do not build dossiers on private people, and never publish home addresses/personal data you may encounter.",
+  'target': "Full name works best; a known handle also works. Example: Jane Doe",
+  'steps': ["Pick recipe, select/create case; note your purpose in the case.", "Type the name, press ENUMERATE: People Search doors first, then Username Sweep on derived variations, then installed tools.", "Separate same-name strangers ruthlessly: match on city, employer, photo, linked handles.", "Verify each claimed account by its own bio/links before adding it to the footprint.", "Record sources per fact in evidence packs; mark unverified items as leads."],
+  'output': "People-search door links/results, username-variation hits, account URLs, linked identifiers — results, graph, packs.",
+  'read': "People-search aggregators mix multiple same-name people into one profile — assume contamination until proven otherwise. Court/records hits need jurisdiction + DOB-level confirmation before attributing. Absence of footprint is also a finding; report it plainly.",
+  'fix': "Overwhelming same-name noise: add a known handle instead and use Username Footprint. Thin results: try name variations (middle initial, maiden/professional names) as separate runs."},
+ 'exec-exposure': {
+  'when': "Use to audit how exposed leadership emails and the org domain are to phishing/account takeover — the evidence pack behind a 2FA mandate.",
+  'before': "Run it on your own org or with written authorization. Built-ins: Email Surface, DNS, HTTP Probe (touches the site once). Holehe needs no API key; h8mail optional API keys unlock more breach sources; theHarvester some sources need API keys; SpiderFoot optional module API keys. CLI tools run only if installed + checkbox ticked.",
+  'target': "One executive email, or the org domain. Example: jane@example.com — repeat per executive; domain run first for the overall picture.",
+  'steps': ["Record authorization/scope in the case (below the target box) before auditing people.", "Pick recipe, select case, type domain first, ENUMERATE; then repeat per executive email.", "Built-ins run Email → DNS → HTTP Probe, then installed tools in card order.", "Score exposure: registered services, breach presence, harvested naming pattern, domain mail protections (MX/TXT).", "Deliver findings as fixes: 2FA, password rotation, alias addresses, DMARC/SPF/DKIM gaps."],
+  'output': "Registered sites, breach names/fields, harvested emails/hosts, SpiderFoot entities, domain records — results + packs.",
+  'read': "Registration on many services + any breach hit = assume credential-stuffing risk. Partial recovery hints show what an attacker sees on 'forgot password' screens. Do not test passwords or attempt logins — exposure audit is observation only.",
+  'fix': "No breach data without h8mail keys is a coverage gap, not a clean bill. Harvester thin: add its source API keys. Re-run after remediation to prove improvement."},
+ 'lookalike-domain': {
+  'when': "Use to find typosquat/lookalike domains impersonating a brand and whether they are live — fake ticket shops, phishing clones, brand abuse.",
+  'before': "Built-ins: DNS, RDAP, HTTP Probe (touches each probed host once). Subfinder optional provider API keys improve coverage; dnsx/httpx/nuclei need no API key. CLI tools run only if installed + checkbox ticked. Only probe lookalikes passively — do not submit forms or credentials to suspected phishing sites.",
+  'target': "Your real bare domain. Example: example.com — the recipe hunts variants around it.",
+  'steps': ["Pick recipe, select/create case.", "Type the real domain, press ENUMERATE.", "Built-ins establish the genuine baseline (DNS/RDAP/HTTP), then Subfinder/dnsx/httpx enumerate and probe related hosts, Nuclei checks findings.", "Manually generate/check obvious typosquats (missing letter, swapped letters, hyphen, other TLDs) via RDAP lookups.", "For live impersonators: record registrar/host from RDAP, screenshot, file registrar/hosting abuse + safe-browsing reports."],
+  'output': "Baseline records, subdomains, resolved/live hosts with titles, Nuclei findings; registrar data for takedown.",
+  'read': "A registered lookalike that doesn't resolve is dormant, not harmless — monitor it. Live + cloned branding + credential form = active phishing; prioritize takedown. Legitimate resellers/fan sites exist: verify before accusing.",
+  'fix': "Few candidates found means enumeration coverage, not safety: add Subfinder provider API keys and hand-check typosquat variants. Nuclei findings need manual confirmation before reporting."},
+ 'subdomain-takeover': {
+  'when': "AUTHORIZED ASSESSMENTS ONLY. Use to find dangling subdomains pointing at unclaimed third-party services (deleted buckets/apps) that someone else could claim.",
+  'before': "Authorization required: record scope + attestation in the selected case first — the built-in Subdomain Enum module is offensive-gated and refuses without it, and 'include offensive' must be ticked. Subfinder optional API keys; dnsx/httpx/nuclei need no API key. CLI tools run only if installed + checkbox ticked. Never actually claim a dangling resource without explicit written permission to do so.",
+  'target': "The in-scope bare domain only. Example: example.com",
+  'steps': ["Record authorization + exact scope in the case; confirm the domain is in scope.", "Pick recipe (offensive checkbox auto-ticks), select the authorized case.", "Type the domain, press ENUMERATE: DNS → TLS → HTTP Probe → Subdomain Enum wordlist, then installed tools.", "For each subdomain: check CNAME target — dangling = CNAME to a service hostname that returns unclaimed/not-found fingerprints (httpx/Nuclei flag candidates).", "Report dangling records with evidence; fix is removing the DNS record or reclaiming the resource by the owner."],
+  'output': "Subdomains, CNAME/resolution data, live-host fingerprints, Nuclei takeover-candidate findings — results + packs.",
+  'read': "A Nuclei/httpx fingerprint is a candidate, not proof: confirm the CNAME chain and the service's unclaimed response manually. Some services prevent takeover by design. Severity depends on what the subdomain's cookies/trust allow.",
+  'fix': "Offensive module refused = authorization not recorded in the SELECTED case, or scope doesn't cover the target. No candidates with wordlist only: add Subfinder API keys for passive sources."},
+ 'webapp-sweep': {
+  'when': "AUTHORIZED TESTING ONLY. Template-based vulnerability scanning, crawling and fuzzing of a web app you own or are contracted to test, e.g. pre-launch.",
+  'before': "Authorization required: record scope + attestation in the case first — built-in Port Scan is offensive-gated. 'Include offensive' must be ticked for offensive pieces. Nuclei/ZAP/ffuf/Katana need no API keys and run only if installed + checkbox ticked; sqlmap is offensive and console-driven — it does NOT auto-run here, launch it manually from its card only within scope. Expect noise in target logs; agree testing windows first.",
+  'target': "The in-scope URL or domain. Example: https://example.com",
+  'steps': ["Record authorization + scope (exact hosts/paths, window, exclusions) in the case.", "Pick recipe, select authorized case, type the URL, press ENUMERATE.", "Built-ins: HTTP Probe → TLS → Port Scan (common ports), then installed tools: Nuclei templates, ZAP, ffuf path fuzzing, Katana crawl, in card order.", "Triage findings by severity; manually verify each before reporting — templates false-positive.", "Re-scan after fixes and diff results in the evidence packs."],
+  'output': "HTTP/TLS posture, open common ports, Nuclei findings + severity, ZAP alerts, discovered paths, crawled endpoints/forms/parameters.",
+  'read': "Scanner severity is a starting rank, not risk: an exposed admin panel outranks a missing header. ffuf hits need status/length comparison against soft-404 behavior. Authenticated areas are untested unless you separately configure the tools — say so in reports.",
+  'fix': "Tools silently absent = not installed (Doctor) or offensive toggle off. WAF blocking scans: coordinate allowlisting with the owner rather than evading. Port Scan refused = authorization missing in selected case."},
+ 'ad-recon': {
+  'when': "AUTHORIZED LAB/ENGAGEMENT ONLY. Map Active Directory attack paths in your own domain or a contracted assessment: graph first, credentials never guessed.",
+  'before': "Authorization required: record scope + attestation in the case; built-in Port Scan and Banner Grab are offensive-gated, 'include offensive' must be ticked. BloodHound CE, NetExec, Impacket and Responder are offensive console tools — they do NOT auto-run from ENUMERATE; launch each manually from its card inside the lab/engagement network only. Responder-style poisoning is disruptive: lab or explicitly authorized windows only, never production by default.",
+  'target': "In-scope domain or host. Example: corp.local",
+  'steps': ["Record authorization + scope; confirm you are on the lab/engagement network.", "Pick recipe, select authorized case, type domain/host, press ENUMERATE for built-ins: DNS → Port Scan → Banner Grab.", "Launch BloodHound CE from its card, collect with your authorized account, and analyze shortest paths to high-value groups.", "Use NetExec/Impacket manually only for the specific in-scope checks your rules of engagement allow; document every action.", "Report paths as fixable edges (ACLs, group memberships, delegation) with owners, then re-collect after remediation."],
+  'output': "DNS/port/banner baseline; manually: BloodHound attack paths/principals/relationships, host/share enumeration results.",
+  'read': "A graph path is potential, not compromise: each edge needs its preconditions checked. Helpdesk-to-DA paths through forgotten ACLs are the classic finding. Collection account privilege shapes what you can see — note it in the report.",
+  'fix': "Built-ins refused = authorization not in selected case. Empty BloodHound graph = collection failed or wrong domain context; check the collector output before concluding 'no paths'. Console tools absent: installer/Doctor."},
+ 'c2-lab': {
+  'when': "ISOLATED LAB ONLY. Stand up open-source C2/adversary-emulation (Sliver, Mythic, CALDERA, Atomic Red Team) to test whether your detections see known techniques.",
+  'before': "Authorization + isolation required: record scope in the case, use a segmented lab network with no route to production or the internet except what the lab design explicitly allows. All four tools are offensive console/service tools — NONE auto-run from ENUMERATE; launch each manually from its card. Never deploy implants outside the lab or on systems you don't own.",
+  'target': "The lab host identifier for your records. Example: lab-host-01 — the real work happens in each tool's own console.",
+  'steps': ["Record authorization/scope; verify lab isolation (snapshots taken, egress blocked).", "Pick recipe and read every tool card's launch instructions before starting anything.", "Launch ONE framework at a time from its card (e.g. CALDERA or Sliver server in the lab).", "Run Atomic Red Team tests mapped to the techniques you want detections for; keep a timestamped action log.", "Compare blue-team telemetry/alerts against your action log; tear down implants and revert snapshots after."],
+  'output': "Manually: C2 sessions/callbacks, operation reports, Atomic test execution results, detection-validation notes.",
+  'read': "No alert ≠ no telemetry: check raw logs before declaring a detection gap. Lab success doesn't prove production coverage (different EDR policy, egress, identity). Measure time-to-detect per technique, not just yes/no.",
+  'fix': "Callbacks failing in-lab is usually lab networking/firewall, by design — fix the lab segment, never punch holes to production. Tools missing: installer/Doctor; Docker-based ones need Docker running."},
+ 'disk-triage': {
+  'when': "Use for first-pass forensic triage of a disk image or file: partitions, deleted files, timeline, hashes, chain of custody — before anyone boots the original media.",
+  'before': "Work on a forensic IMAGE or copy, never the original; write-block originals. Built-in File Fingerprint needs nothing. Sleuth Kit/osquery run only if installed + checkbox ticked; Autopsy and Velociraptor are console/service tools — launch manually from their cards. No API keys. Document authorization/ownership and hash everything first.",
+  'target': "Path to the image/file on this machine. Example: D:/images/laptop01.E01 or path/to/file",
+  'steps': ["Record case, authorization/ownership, and source hashes before analysis.", "Pick recipe, select case, type the image/file path, press ENUMERATE.", "File Fingerprint runs (hashes, magic bytes, embedded URLs), then installed CLI tools (Sleuth Kit listings, osquery tables where applicable).", "Open Autopsy manually from its card for artifacts/timeline/keyword search on the image.", "Export timeline + artifact lists into evidence packs; keep original image untouched and re-verify hashes at the end."],
+  'output': "Hashes, file type, embedded URLs; file listings incl. deleted files + metadata; manually: Autopsy artifacts/timeline/keyword hits.",
+  'read': "Deleted ≠ unrecoverable and timestamps lie (clock skew, copying). A hash match proves identity of data, not who created it. Triage answers 'what's here and what's next', not final attribution.",
+  'fix': "Unreadable image: verify format support in Sleuth Kit/Autopsy and that the path has no smart quotes. osquery against a file target returns little — it queries live hosts; run it on the host itself if authorized."},
+ 'mobile-triage': {
+  'when': "Use to parse an Android/iOS extraction and check for spyware indicators — e.g. a phone behaving strangely after travel or a suspected compromise.",
+  'before': "You need an existing extraction/backup file and the device owner's consent (or legal authority). Built-in File Fingerprint needs nothing. ALEAPP/iLEAPP/MVT need no API keys and run only if installed + checkbox ticked. Keep extractions encrypted at rest; they contain a person's whole life.",
+  'target': "Path to the extraction/backup file. Example: path/to/extraction.zip",
+  'steps': ["Record consent/authority and hash the extraction before parsing.", "Pick recipe, select case, type the file path, press ENUMERATE.", "File Fingerprint first, then ALEAPP (Android) / iLEAPP (iOS) artifact parsing and MVT IOC checks, in card order.", "Open the generated HTML reports; review app artifacts, messages, locations with the owner present where possible.", "For MVT hits: follow MVT guidance, preserve the device, and escalate to specialists before wiping anything."],
+  'output': "Hashes/fingerprint; app artifacts, messages, locations, HTML reports; MVT IOC matches + artifact dumps.",
+  'read': "MVT matches known indicators — a match is serious, no match is not proof of cleanliness. Artifact timestamps mix device/user timezones; normalize before building timelines. Missing app data often means encryption/backup settings, not deletion.",
+  'fix': "Parser errors usually = wrong tool for platform (ALEAPP vs iLEAPP) or encrypted backup without password. MVT needs current IOC feeds; update via its own instructions before concluding."},
+ 'soc-hunt': {
+  'when': "Use to hunt suspicious traffic in your own network telemetry: Zeek/Suricata logs, packet search, SIEM correlation around an IP/domain indicator.",
+  'before': "You need telemetry to hunt in: Zeek/Suricata need pcaps or a monitored interface; Arkime/Wazuh are services you launch/query manually from their cards; Shuffle connected apps use their own API keys. Built-ins (Reverse DNS, RDAP IP) need nothing. CLI tools run only if installed + checkbox ticked. Only hunt networks you operate or are authorized to monitor.",
+  'target': "The indicator IP or domain. Example: 8.8.8.8",
+  'steps': ["Pick recipe, select/create case, type the indicator, press ENUMERATE for Reverse DNS + RDAP context.", "Search Zeek logs and Suricata alerts for the indicator across your retention window; note first/last seen and internal hosts.", "Pivot in Arkime to sessions/pcap for the exact flows; check Wazuh alerts/FIM on involved endpoints.", "Use Shuffle workflows manually to enrich/notify if configured.", "Scope: every internal host that touched the indicator, then contain per your IR process."],
+  'output': "Owner/PTR context; protocol logs, alerts/EVE JSON, sessions + pcap retrieval, SIEM alerts, workflow runs.",
+  'read': "Beaconing regularity and rare destinations outrank single alerts. CDN/shared IPs create false associations — hunt by hostname + SNI too. Absence in logs may mean retention gaps or encrypted DNS bypassing your sensors.",
+  'fix': "No Zeek/Suricata data = sensors not feeding or wrong pcap path; verify with a known-good query first. Arkime/Wazuh unreachable: services not running — launch from their cards."},
+ 'threat-intel': {
+  'when': "Use to enrich an indicator (domain/IP/hash) with intel platforms and case management: known-bad verdicts, campaigns, related IOCs.",
+  'before': "Built-ins (DNS, RDAP IP, Hash Identify) need nothing. OpenCTI/MISP/IntelOwl/TheHive are services — they do NOT auto-run; launch/query each manually from its card. Feed/analyzer API keys: OpenCTI connectors and MISP feeds often need keys, most IntelOwl analyzers need their service keys, TheHive needs none.",
+  'target': "One indicator: domain, IP or hash. Example: example.com or a 64-hex SHA-256.",
+  'steps': ["Pick recipe, select/create case, type the indicator, press ENUMERATE for built-in context.", "Query IntelOwl analyzers for verdicts, OpenCTI/MISP for campaign/relationship context.", "Open/track the investigation in TheHive: observables, tasks, timeline.", "Record verdicts WITH source + date per platform; disagreements are information.", "Feed confirmed IOCs back to your blocking/detection stack."],
+  'output': "DNS/RDAP/hash-type context; manually: analyzer verdicts, STIX objects/relationships, MISP events/correlations, TheHive case records.",
+  'read': "A single vendor 'malicious' with no context is weak; corroboration + recency is strength. Hash verdicts say nothing about the domain that delivered it. Intel ages fast — note last-seen dates before blocking.",
+  'fix': "Empty platform results usually = feeds/keys not configured, not 'clean'. Hash Identify only names the algorithm by format; it does not check reputation."},
+ 'source-verification': {
+  'when': "Use to verify a source's media and identity claims: image provenance, archived versions, account history — before publishing or acting on a tip.",
+  'before': "Built-ins: Image pivots/EXIF, Username Sweep, HTTP Probe (touches the site once). TinEye/Google Lens/Wayback CDX/archive.today are web tools — open pivots manually; Maigret runs only if installed + checkbox ticked. No API keys. Protect sources: verification must not expose them.",
+  'target': "Image URL/file, page URL, or username — one claim at a time. Example: https://example.com/story or drop the image file.",
+  'steps': ["Pick recipe, select/create case; write the exact claim being tested in the case notes.", "Submit the media/URL/handle and press ENUMERATE.", "Reverse-image pivots for earliest appearance; Wayback CDX + archive.today for page history and changes.", "Username Sweep + Maigret for the source handle's account history and consistency.", "Verdict per claim: confirmed / contradicted / unverifiable, each with dated evidence links."],
+  'output': "EXIF, matching copies + earliest appearance, snapshot timestamps/archived URLs, account URLs/history — results + manual pivots.",
+  'read': "Real media with a false caption is the common failure — verify context, date and place separately. Archive absence doesn't prove a page never existed. Account age/history inconsistencies matter more than follower counts.",
+  'fix': "No archive snapshots: try URL variants (http/https, www, trailing paths) in Wayback manually. Reverse-image no-hits: least-edited version, per Image Provenance."},
+ 'voice-provenance': {
+  'when': "Use to identify a voice clip or song fragment with free reverse-audio services, hash the clip, and understand the honest limits of speaker identification.",
+  'before': "Built-ins: Reverse Voice pivots + File Fingerprint (clip hashing). AHA Music, AudioTag, Shazam, SoundHound, WhoSampled are web services — they do NOT auto-run; upload/play the clip to each manually. pyannote-audio is local/console and some pretrained models need a Hugging Face token (API key). No service here reliably identifies an unknown speaker — anyone claiming otherwise is selling something.",
+  'target': "Audio file via drag & drop, or its path. Example: drop clip.wav on the drop zone.",
+  'steps': ["Pick recipe, select/create case, drop the clip, press ENUMERATE.", "Record the clip hash from File Fingerprint so every later copy can be matched.", "Submit the clip to each reverse-audio pivot (AHA Music, AudioTag, Shazam, SoundHound, WhoSampled) and note candidates + confidence.", "Separate music ID from voice claims: identifying the background track is not identifying the speaker.", "Corroborate with context (venue, lyrics, timestamps) before drawing conclusions."],
+  'output': "Clip hashes, pivot links; manually: song/sample identification candidates per service.",
+  'read': "Multiple services agreeing on a track is strong; one service's guess is a lead. Speaker-ID from short/noisy clips is unreliable and easily spoofed by voice cloning — treat voice as weak evidence. Hash equality proves same file, not same event.",
+  'fix': "No ID: try a longer/cleaner segment, remove silence, and try the section with music rather than speech. pyannote model errors usually = missing Hugging Face token for gated models."},
+ 'loud-mode': {
+  'when': "Self-test easter egg ONLY: submit YOUR OWN username/email to see the simulated notification storm a loud enumeration would generate, and whether your account alerting would catch it.",
+  'before': "Nothing to install, no modules or tools run, nothing is actually sent to anyone in the simulation. It makes loud sounds and flashing visuals — lower volume and skip it if flashing lights affect you. Only ever enter your own identifiers; the optional real-alert button sends only to your own configured webhook/email.",
+  'target': "Your own username or email. Example: yourhandle",
+  'steps': ["Pick LOUD MODE, type YOUR OWN username/email in the target box.", "Press ENUMERATE and confirm the self-test prompt.", "Watch the simulated alert feed; note which alerts your real accounts would/wouldn't have generated.", "Use MAKE IT STOP / Silence the klaxon to end it.", "Optional: send a REAL loud alert only to your own webhook/email to test your notification plumbing."],
+  'output': "Simulated alert feed + report card on your alerting coverage; optional real alert to your own endpoint.",
+  'read': "The lesson is defensive: if none of those simulated alerts would reach you in real life, enable login alerts/2FA on the accounts that matter. The simulation sends no resets and touches no accounts.",
+  'fix': "No sound: browser audio needs a user gesture — click once and retry. Entered someone else's identifier by mistake: stop immediately; nothing was sent, but don't repeat it."},
+}
+for _r in RECIPES:
+    _r["instructions"] = RECIPE_INSTRUCTIONS[_r["id"]]
+
 def recipe_by_id(rid):
     return next((r for r in RECIPES if r['id']==rid), None)
 
@@ -1605,7 +1832,7 @@ body.loud-flash{animation:loudflash .5s steps(2) infinite}
   <a class="btn2" href="/api/export_catalog.html" download>⬇ Standalone HTML catalog</a></div>
  <p class="mut small" id="catCount"></p></div>
  <div class="grid" id="catGrid"></div>
- <div class="card"><h3 style="margin-top:0">🧪 Enumeration recipe gallery <span class="mut small">— 25 investigation presets, click to load</span></h3>
+ <div class="card"><h3 style="margin-top:0">🧪 Enumeration recipe gallery <span class="mut small">— 27 investigation presets, click to load</span></h3>
  <div class="grid" id="recipeGrid"></div></div>
 </section>
 
@@ -2158,6 +2385,49 @@ function filterDD(listId,q){ q=(q||"").toLowerCase();
 function markSel(listId,id){ $(listId).querySelectorAll(".ddItem").forEach(el=>
  el.classList.toggle("sel",el.dataset.id===id)); }
 
+
+/* verbose recipe instructions (v1.1.7) */
+function recipeInstructionsHTML(r){ const i=r.instructions||{};
+ const sec=(t,b)=>b?`<div style="margin-top:8px"><b>${t}</b><div>${esc(b)}</div></div>`:"";
+ return `<div style="margin-top:10px;border-top:1px solid #ffb300;padding-top:8px">
+  <b>📖 How to properly use this recipe</b>
+  ${sec("When to use it:",i.when)}
+  ${sec("Before you run it (prerequisites):",i.before)}
+  ${sec("Exactly what to type as the target:",i.target)}
+  ${(i.steps||[]).length?`<div style="margin-top:8px"><b>Step by step:</b>
+   <ol style="margin:6px 0 0 18px;padding:0">${i.steps.map(s=>`<li>${esc(s)}</li>`).join("")}</ol></div>`:""}
+  ${sec("What you get, and where it lands:",i.output)}
+  ${sec("How to read the results:",i.read)}
+  ${sec("If it comes back empty or errors:",i.fix)}
+ </div>`; }
+function howRecipesWorkHTML(){ return `<div class="card" style="margin:0">
+ <b>🧪 How recipes work, step by step:</b>
+ <ol style="margin:6px 0 0 18px;padding:0">
+  <li>Open the <b>Enumeration recipe</b> dropdown above and click a recipe. A recipe is a preset
+      investigation: a fixed list of built-in modules plus catalog tools, in a fixed order,
+      for one kind of target (username, email, domain, image…).</li>
+  <li><b>Read the recipe card that appears.</b> Every recipe now carries verbose instructions:
+      when to use it, prerequisites (installs, API keys, authorization), exactly what to type
+      as the target with an example, step-by-step running order, what output to expect and
+      where it lands, how to interpret it, and what to do if it comes back empty.</li>
+  <li>Select or create a <b>case</b> below the target box first, so every result files into
+      cases.db + evidence_packs/ and builds the Workspace graph. Offensive recipes also need
+      an authorization + scope recorded in that case, or their offensive steps refuse to run.</li>
+  <li>Type the <b>target</b> exactly as the card specifies (bare domain, bare handle, full email,
+      or drag &amp; drop an image/audio file) and press <b>ENUMERATE</b>.</li>
+  <li><b>Built-in modules always run</b>, in the order listed on the card. <b>Catalog tools run
+      only if</b> they are installed (Doctor tab tells you), have a one-shot CLI, and
+      “also run installed catalog tools” is ticked. Console / web / service tools never
+      auto-run — their card section gives exact launch or pivot-link instructions to follow
+      manually after ENUMERATE, and says so plainly.</li>
+  <li>Watch the live log and result chips; each finished piece toasts and files an evidence
+      pack. Final results land in the results area, packs in Workspace, entities in the graph.</li>
+  <li>Every module/tool on the card also shows its <b>exact individual command</b>, so you can
+      re-run any single piece later from the command bar or a terminal without the whole recipe.</li>
+ </ol>
+ <div class="mut" style="margin-top:6px">No recipe = auto-detect: the suite detects the target type and runs every
+ applicable module instead. Recipes are how you run a deliberate, repeatable investigation.</div></div>`; }
+
 /* enumeration recipes */
 function chooseRecipe(id){ const r=RECIPES.find(x=>x.id===id);
  $("recipeSel").value=id||"";
@@ -2173,6 +2443,7 @@ function recipeOptions(){ $("recipeList").innerHTML=
  RECIPES.map(r=>`<div class="ddItem" data-id="${r.id}" tabindex="0" onclick="chooseRecipe('${r.id}')">
    <b>${esc(r.name)}</b> · ${esc(r.style)} · for ${esc(r.target_types.join("/"))}
    <span class="ddSub">${esc(r.description)}</span>
+   <span class="ddSub">📖 verbose how-to instructions on its card: when, prerequisites, exact target, steps, output, interpretation, fixes</span>
    ${r.modules.length?`<span class="ddSub">modules: ${esc(recipeModuleNames(r))}</span>`:""}
    <span class="ddSub">tools: ${r.tools.length?esc(recipeToolNames(r)):"none"}</span></div>`).join("");
  $("recipeGrid").innerHTML=RECIPES.map(r=>`<div class="card tool" style="margin:0"
@@ -2183,13 +2454,17 @@ function recipeOptions(){ $("recipeList").innerHTML=
   <div class="small">Modules: ${esc(r.modules.map(m=>(NATIVE[m]||{}).name||m).join(", ")||"none")}<br>
   Tools: ${esc(r.tools.map(id=>(toolById(id)||{}).name||id).join(", ")||"none")}</div>
   <details class="small" onclick="event.stopPropagation()">
+   <summary>📖 How to properly use this recipe (verbose instructions)</summary>
+   ${recipeInstructionsHTML(r)}
+  </details>
+  <details class="small" onclick="event.stopPropagation()">
    <summary>Exact tools + exact commands to run each one by itself later</summary>
    ${r.modules.map(m=>`<div style="margin:6px 0"><b>${esc((NATIVE[m]||{}).name||m)}</b> (built-in module <code>${esc(m)}</code>)<br>
      Run it alone: <code>${esc(MODULE_CMD[m]||m)}</code></div>`).join("")}
    ${r.tools.map(id=>{const t=toolById(id);return t?`<div style="margin:6px 0"><b>${esc(t.name)}</b> (<code>${esc(t.id)}</code>)${toolCommandLines(t)}</div>`:"";}).join("")}
   </details></div>`).join(""); }
 function showRecipe(){ const r=RECIPES.find(x=>x.id===$("recipeSel").value);
- if(!r){$("recipeCard").innerHTML="";return;}
+ if(!r){$("recipeCard").innerHTML=howRecipesWorkHTML();return;}
  const offensive=r.modules.some(m=>NATIVE[m]&&NATIVE[m].risk==="offensive")
    ||r.tools.some(id=>{const t=toolById(id);return t&&t.risk==="offensive";});
  if(offensive)$("incOff").checked=true;
@@ -2197,6 +2472,7 @@ function showRecipe(){ const r=RECIPES.find(x=>x.id===$("recipeSel").value);
   <b>${esc(r.name)}</b> <span class="pill p-div">${esc(r.style)}</span>
   ${offensive?'<span class="pill p-offensive">offensive steps — authorization required</span>':""}
   <div>${esc(r.description)}</div><div class="mut">${esc(r.scenario)}</div>
+  ${recipeInstructionsHTML(r)}
   <div style="margin-top:8px"><b>Exactly what this recipe runs</b> — type a ${esc(r.target_types.join(" or "))} in the target box
    below and press ENUMERATE. Built-in modules always run; catalog tools run only if they are installed
    (Doctor tab tells you) and “also run installed catalog tools” is ticked. Every piece can also be
@@ -2320,7 +2596,7 @@ function initDrop(){ const z=$("dropZone"); if(!z)return;
  document.addEventListener("dragover",e=>e.preventDefault());
  document.addEventListener("drop",e=>e.preventDefault()); }
 
-async function init(){ tickClock(); recipeOptions(); toolOptions(); initDrop(); $("modeBadge").textContent=STANDALONE?"standalone catalog":"local suite";
+async function init(){ tickClock(); recipeOptions(); toolOptions(); showRecipe(); initDrop(); $("modeBadge").textContent=STANDALONE?"standalone catalog":"local suite";
  const divs=[...new Set(CATALOG.map(t=>t.division))].sort();
  $("catDiv").innerHTML='<option value="">all divisions</option>'+divs.map(d=>`<option>${esc(d)}</option>`).join("");
  renderCatalog(); renderGlossary();

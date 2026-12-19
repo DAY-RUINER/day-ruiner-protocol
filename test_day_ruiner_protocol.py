@@ -635,3 +635,55 @@ class InstalledStateV116(unittest.TestCase):
         inst = self.inst
         assets = [{"name": "john-windows-x64.7z"}]
         self.assertIsNone(inst._pick_release_asset(assets, "windows", "amd64"))
+
+
+class RecipeInstructionsV117(unittest.TestCase):
+    SECTIONS = ("when", "before", "target", "steps", "output", "read", "fix")
+
+    def test_version_bumped(self):
+        self.assertEqual(drp.VERSION, "1.1.7")
+
+    def test_every_recipe_has_all_instruction_sections(self):
+        self.assertEqual(len(drp.RECIPES), 27)
+        self.assertEqual(set(drp.RECIPE_INSTRUCTIONS),
+                         {r["id"] for r in drp.RECIPES})
+        for r in drp.RECIPES:
+            ins = r["instructions"]
+            self.assertEqual(ins, drp.RECIPE_INSTRUCTIONS[r["id"]], r["id"])
+            for section in self.SECTIONS:
+                self.assertIn(section, ins, (r["id"], section))
+            for section in ("when", "before", "target", "output", "read", "fix"):
+                self.assertGreater(len(ins[section]), 40, (r["id"], section))
+            self.assertGreaterEqual(len(ins["steps"]), 4, r["id"])
+            for step in ins["steps"]:
+                self.assertGreater(len(step), 20, (r["id"], step))
+
+    def test_authorization_recipes_say_so_plainly(self):
+        for rid in ("subdomain-takeover", "webapp-sweep", "ad-recon", "c2-lab"):
+            ins = drp.recipe_by_id(rid)["instructions"]
+            blob = (ins["when"] + ins["before"]).lower()
+            self.assertIn("authorization", blob, rid)
+        face = drp.recipe_by_id("face-lookup")["instructions"]
+        self.assertIn("lawful basis", (face["when"] + face["before"]).lower())
+        loud = drp.recipe_by_id("loud-mode")["instructions"]
+        self.assertIn("your own", loud["target"].lower())
+
+    def test_api_key_notes_surfaced(self):
+        # Recipes whose catalog tools carry API-key notes must mention keys.
+        cat = {t["id"]: t for t in drp.catalog()}
+        for r in drp.RECIPES:
+            keyed = [tid for tid in r["tools"]
+                     if cat.get(tid, {}).get("api_key")]
+            if keyed:
+                self.assertIn("api key", r["instructions"]["before"].lower(),
+                              (r["id"], keyed))
+
+    def test_instructions_render_in_ui(self):
+        html = drp.render_ui(standalone=True)
+        self.assertIn("How recipes work, step by step", html)
+        self.assertIn("How to properly use this recipe", html)
+        self.assertIn("recipeInstructionsHTML", html)
+        self.assertIn("v1.1.7", html)
+        # instructions travel with the embedded RECIPES JSON
+        self.assertIn("When to use it", html)
+        self.assertIn("If it comes back empty or errors", html)

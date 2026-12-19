@@ -1,19 +1,25 @@
-HOW TO UPDATE TO v1.1.6 (installer remembers what's installed)
-==============================================================
+HOW TO UPDATE TO v1.1.7 (verbose recipe instructions)
+=====================================================
 
-What this fixes: the installer picker used to forget tools that were
-already on disk. It checked tools/bin/<name> with no Windows extension,
-so .bat shims and .exe binaries were invisible to it, and it never
-looked at tools/git or tools/docker clones. Closing and reopening it
-reverted to "~98 tools left to download" even though everything was
-retained in your tools\ folder. Nothing was in a temp directory.
+What this adds: every one of the 27 enumeration recipes now carries
+verbose instructions on how to properly utilize it, right on its card
+in the recipe dropdown and in the Catalog recipe gallery:
 
-v1.1.6 recognizes existing installs from disk (shims, venv executables,
-git/docker clones), remembers winget/OS/Docker-image installs in a new
-install_state.json registry, skips already-installed tools on re-run
-(no duplicate downloads; --force reinstalls), keeps incomplete Docker
-outcomes on the retry list, and cleans stranded release archives out
-of tools\bin when a tool installs or is skipped as already installed.
+- When to use it (and when not to)
+- Before you run it: prerequisites — which tools must be installed,
+  which need API keys, and which recipes require a recorded
+  authorization + scope before their offensive steps will run
+- Exactly what to type as the target, with a concrete example
+- Step by step: the order built-in modules and catalog tools run in,
+  and which console/web tools you launch manually from pivot links
+  (they never auto-run, and the card says so plainly)
+- What you get and where it lands (results area, evidence packs,
+  Workspace graph, cases.db)
+- How to read the results without fooling yourself
+- If it comes back empty or errors: the usual causes and fixes
+
+Plus a general "How recipes work, step by step" explainer above the
+recipe picker, in the same style as the single-tool picker.
 
 Updating:
 1. Download day-ruiner-protocol-tool-commands.zip from the Drive folder
@@ -21,14 +27,12 @@ Updating:
 2. Extract the zip INTO your existing DRP folder (the one with drp.bat
    and your tools\ folder). Choose "Replace the files in the
    destination" / overwrite. Do not delete the folder first.
-   - install_all_tools.py and day_ruiner_protocol.py are the important
-     files in this update.
+   - day_ruiner_protocol.py is the important file in this update.
    - Your cases.db, evidence_packs\, tools\, install_choices.json and
      install_state.json are NOT in the zip, so nothing of yours is
      touched or wiped.
+   - Do NOT extract any old day-ruiner-protocol*.zip from D:\ — an old
+     v1.0.0 zip overwrote the install once already.
 3. Double-click UPDATE-CHECK.bat to confirm the new code landed.
-4. Run drp.bat — the badge should say v1.1.6.
-5. Reopen the installer (INSTALL-ALL-TOOLS.bat). It should now show
-   your real installed count right away, without re-downloading
-   anything. Tools still genuinely missing or incomplete (for example
-   Docker stacks whose images never pulled) stay selectable/retryable.
+4. Run drp.bat — the badge should say v1.1.7. Pick any recipe: its
+   card shows the verbose instructions.
